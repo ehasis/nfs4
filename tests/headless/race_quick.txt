@@ -1,0 +1,33 @@
+# race_quick: the single race of race.txt, but leaving from the pause straight to the system (no return to the
+# frontend): Esc -> pause -> PSE_QUITBUTTON (Enter opens [Quit to:], focus Cancel) -> up: System -> Enter opens
+# [Exit to System?] (focus No) -> left: Yes -> Enter -> the game exits by itself with code 0
+
+# frontend: single race
+waitmenu setup
+select B01 20 left
+key enter
+waitui
+key enter
+waitmenu main
+select racenow 20 left
+key enter
+
+# race: throttle held through the start countdown (the car can go ~525 simulation ticks after waitrace), then
+# 15 s of driving (960 ticks)
+waitrace
+holdsim up 1490
+
+# pause: quit to the system
+key esc
+select PSE_QUITBUTTON 10 right
+key enter
+waitui
+key up
+key enter
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after quit to system
+kill 4

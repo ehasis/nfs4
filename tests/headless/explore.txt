@@ -1,0 +1,7 @@
+# explore: walk down the main menu entries, logging each selection
+wait 12000
+key enter
+wait 4000
+key down 14
+wait 1000
+close

@@ -1,0 +1,66 @@
+# race_options (spec A09 T05): a single race with the options race.txt leaves as they are, and the restart from the
+# pause. location: the track list right 2 from Hills (Coastal), laps (twice), direction, mirror, night and weather
+# (the sky ini TrNW.ini: night with weather, rain on Coastal; the log names it); opponent: the AI level, the number
+# of opponents and the traffic; level (the assists): braking, collision, traction and damage. Not selectable in the
+# single race, so left out: main's gamelevel1 and level's copassist1. The race: the throttle for ~10 s, the pause's
+# restart (its dialog: button 0, Yes) and ~6 s more, then the pause's quit to the system, as race_quick.txt.
+
+# frontend: single race; location, opponent and level (the assists)
+waitmenu setup
+click B01
+waitui
+answer 0
+waitmenu main
+click MAIN_LOCATION_BUTTON
+waitmenu location
+focus LOCATION_TRACKS_LIST
+key right 2
+wait 1000
+click LOCATION_LAPS_BUTTON
+click LOCATION_LAPS_BUTTON
+click LOCATION_DIR_BUTTON
+click LOCATION_MIR_BUTTON
+click LOCATION_NIGHT_BUTTON
+click LOCATION_WEATHER_BUTTON
+key esc
+waitmenu main
+click MAIN_OPPONENT_BUTTON
+waitmenu opponent
+click #1
+click OPPNUM
+click TRAFFIC_BUTTON
+key esc
+waitmenu main
+click ASSISTS_BUTTON
+waitmenu level
+click braking1
+click collision1
+click traction1
+click #8
+
+# race, restart from the pause, race again
+click racenow
+waitrace
+holdsim up 600
+key esc
+waitmenu pause
+click PSE_RESTARTBUTTON
+waitui
+answer 0
+waitrace
+holdsim up 400
+key esc
+waitmenu pause
+
+# pause: quit to the system
+click PSE_QUITBUTTON
+waitui
+key up
+key enter
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after quit to system
+kill 4

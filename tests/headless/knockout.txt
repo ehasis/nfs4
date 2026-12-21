@@ -1,0 +1,64 @@
+#! timeout 300
+# knockout (spec R05 T05): the first race of a knockout driven to the finish by the AI (spec A02, mode 2) and its
+# results. The next round is not run (spec R09c D45): whether the player goes on depends on the result of the race,
+# which the float of each build changes (eliminated in the SSE build).
+# setup -> B01 -> [Select race type:] (0 Single Race, 1 Hot Pursuit, 2 Knockout, 3 Tournament, 4 Cancel): down x2,
+# Enter -> main -> racenow -> race (every lap) -> the game replays it -> Esc -> pause ->
+# PSE_QUITBUTTON -> [Quit to:] (0 Race Results, 1 Main Menu, 2 System, 3 Cancel; opens on Cancel): up x3 = Race
+# Results -> postgame -> Main Menu (codelink "escape Main_Menu") -> [Forfeit Knockout?] on Yes, only when the player
+# goes on -> main -> exitprogram -> exit code 0
+autodrive 2
+
+# frontend: a knockout (the dialog takes one key at a time)
+waitmenu setup
+select B01 20 left
+key enter
+waitui
+wait 500
+key down
+wait 600
+key down
+wait 600
+key enter
+waitmenu main
+select racenow 30 down
+key enter
+
+# the first race: the AI drives every lap; after the finish line the game plays the race back
+waitrace
+waitreplay 900000
+waitsim 200
+
+# pause: quit the replay to the race results
+key esc
+select PSE_QUITBUTTON 10 right
+key enter
+waitui
+key up
+wait 600
+key up
+wait 600
+key up
+wait 600
+key enter
+
+# results: back to the main menu
+waitmenu postgame
+select escape 30 down
+key enter
+# [Forfeit Knockout?] (0 Yes, 1 Cancel; opens on Cancel) only when the player goes on to the next round
+wait 1000
+dismissui left
+
+# frontend: quit the game
+waitmenu main
+select exitprogram 20 right
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

@@ -1,0 +1,33 @@
+# loadsave: the load screen of the setup menu (SETUP_LOADBUTTON -> loadsave), which loads the replay of the
+# SaveData snapshot (SAVES/Henrque.rp4) with loadnow: replay playback for ~19 s of race (1200 simulation ticks),
+# then Esc -> pause -> PSE_QUITBUTTON ([Quit to:] on Cancel: up = System) -> [Quit Need For Speed: High Stakes?]
+# on No: left = Yes -> the game exits by itself with code 0.
+
+waitmenu setup
+select SETUP_LOADBUTTON 20 left
+key enter
+waitmenu loadsave
+wait 3000
+select loadnow 20 left
+key enter
+
+# the replay
+waitrace 60000
+waitsim 1200
+
+# pause: quit to the system
+key esc
+wait 2000
+select PSE_QUITBUTTON 10 right
+key enter
+waitui
+key up
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after the quit
+kill 4

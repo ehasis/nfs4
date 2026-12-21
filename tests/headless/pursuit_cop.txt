@@ -1,0 +1,88 @@
+# pursuit_cop (spec R05 T05, D14): Hot Pursuit with the player as the cop, short and without the autopilot (it does
+# not drive a cop car): throttle held, as race.txt. The player is a cop when the chosen car is a police car (cardb
+# flag 0x10, seg103 game setup: then two AI racers instead of one). The way to choose it was recorded from the user:
+# on MAIN_CAR_SELECTOR, right enters the selector, down moves through the cars (15 from the one the menu starts on
+# reach a police car), Enter takes it.
+# setup -> B01 -> [Select race type:] down = Hot Pursuit -> main -> MAIN_CAR_SELECTOR: right, down x15, Enter ->
+# racenow -> race (up = throttle) -> Esc -> pause -> PSE_QUITBUTTON ([Quit to:] up up = Main Menu, then left = Yes)
+# -> main -> exitprogram -> exit code 0
+
+# frontend: Hot Pursuit (the dialog takes one key at a time)
+waitmenu setup
+select B01 20 left
+key enter
+waitui
+wait 500
+key down
+wait 600
+key enter
+waitmenu main
+wait 1500
+
+# a police car: the selector takes one key at a time
+select MAIN_CAR_SELECTOR 30 down
+key right
+wait 500
+key down
+wait 300
+key down
+wait 300
+key down
+wait 300
+key down
+wait 300
+key down
+wait 300
+key down
+wait 300
+key down
+wait 300
+key down
+wait 300
+key down
+wait 300
+key down
+wait 300
+key down
+wait 300
+key down
+wait 300
+key down
+wait 300
+key down
+wait 300
+key down
+wait 300
+key enter
+wait 500
+select racenow 30 down
+key enter
+
+# race: throttle held through the start countdown, then about 15 s of driving after the racers
+waitrace
+holdsim up 1490
+
+# pause: quit the race
+key esc
+select PSE_QUITBUTTON 10 right
+key enter
+waitui
+key up
+key up
+key enter
+key left
+key enter
+waitover
+
+# frontend: quit the game
+waitmenu main
+select exitprogram 20 right
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

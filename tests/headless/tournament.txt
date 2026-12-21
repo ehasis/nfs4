@@ -1,0 +1,77 @@
+#! timeout 300
+# tournament (spec R05 T05): the first race of a tournament driven to the finish by the AI (spec A02, mode 2), its
+# results and the start of the second race, which is the advance of the tournament.
+# setup -> B01 -> [Select race type:] (0 Single Race, 1 Hot Pursuit, 2 Knockout, 3 Tournament, 4 Cancel): down x3,
+# Enter -> main -> racenow -> race (every lap, ~443 s of race) -> the game replays it -> Esc -> pause ->
+# PSE_QUITBUTTON -> [Quit to:] (0 Race Results, 1 Main Menu, 2 System, 3 Cancel; opens on Cancel): up x3 = Race
+# Results -> postgame -> racenow -> the second race (Esc only after the start countdown) -> Esc -> pause -> [Quit to:]
+# up up = Main Menu -> [Forfeit Tournament?] on Yes -> main -> exitprogram -> exit code 0
+
+autodrive 2
+
+# frontend: a tournament (the dialog takes one key at a time)
+waitmenu setup
+select B01 20 left
+key enter
+waitui
+wait 500
+key down
+wait 600
+key down
+wait 600
+key down
+wait 600
+key enter
+waitmenu main
+select racenow 30 down
+key enter
+
+# the first race: the AI drives every lap; after the finish line the game plays the race back
+waitrace
+waitreplay 900000
+waitsim 200
+
+# pause: quit the replay to the race results
+key esc
+select PSE_QUITBUTTON 10 right
+key enter
+waitui
+key up
+wait 600
+key up
+wait 600
+key up
+wait 600
+key enter
+
+# results: the next race of the tournament
+waitmenu postgame
+select racenow 10 down
+key enter
+waitrace
+waitsim 900
+
+# pause: quit to the main menu, forfeiting the tournament
+key esc
+select PSE_QUITBUTTON 10 right
+key enter
+waitui
+key up
+key up
+key enter
+key left
+key enter
+waitover
+
+# frontend: quit the game
+waitmenu main
+select exitprogram 20 right
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

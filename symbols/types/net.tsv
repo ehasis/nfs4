@@ -1,0 +1,214 @@
+struct	offset	type	name	confidence	evidence
+NetPeerAddr	size	0x14		medium	20-byte transport peer address (IP/IPX); copies of 5 dwords in net_fill_player_record, net_add_peer_addr_if_new, net_enqueue_packet; table 7x0x14 memclear 0x8c at 0x824448
+NetPeerAddr	0x0	uchar[20]	raw	medium	compared with 0x14-byte repe cmpsb in net_peer_addr_equals; opaque to the game (provider format: IP sockaddr or IPX net/node/socket, see sock_sockaddr_to_peer)
+NetConn	size	0x70		medium	connection/peer record (provider-agnostic) of table g_packet_conns 8 x 0x70 at 0x826140; size from memclear(&DAT_00826140,0x380) in packet_init; also the generic conn object of netconn_*/pktlink/pktrel
+NetConn	0x8	void*	provider	medium	netconn_open stores provider at conn+8; netconn_poll_one/netconn_call_provider_slot_0c call through it
+NetConn	0x14	void*	link_state	medium	pktlink_open/pktrel_open store the PKTBUF state block (PktLinkState) at conn[5]; netconn_close/pktlink_* test it
+NetConn	0x18	fnptr	cancel_cb	high	packet_init_conn_callbacks stores packet_should_cancel; netconn_open default; pktlink_open handshake loop calls conn[6]()
+NetConn	0x1c	fnptr	on_closed_cb	high	packet_init_conn_callbacks stores packet_on_conn_closed; netconn_open default netconn_default_callback
+NetConn	0x20	fnptr	aux_cb	medium	packet_init_conn_callbacks stores 0; netconn_open fills netconn_default_callback if 0
+NetConn	0x24	fnptr	dispatch_cb	high	packet_init_conn_callbacks stores packet_dispatch_message (called with conn,msg,len); netconn_open default
+NetConn	0x28	int	active	high	active flag tested by packet_send, packet_on_conn_closed (cleared), npsq_find_conn_by_id; net_fill_player_record sets 1; pktlink sets it to timeout DAT_005c5790 (0xc80) on rx
+NetConn	0x2e	ushort	timeout_a	medium	netconn_open default 2; net_fill_player_record sets to g_timer_rate_hz/4 (copied to +0x30,+0x32)
+NetConn	0x30	ushort	timeout_b	medium	netconn_open default 4; net_fill_player_record copies from +0x2e
+NetConn	0x32	ushort	timeout_c	medium	netconn_open default 6; net_fill_player_record copies from +0x30
+NetConn	0x34	void*	layer_stack	medium	netconn_open zeroes it; netconn_close calls layer_stack_destroy(conn) when nonzero
+NetConn	0x38	NetPeerAddr	addr	high	20-byte peer address: net_fill_player_record copies 5 dwords to +0x38; npsq_find_conn_by_id/npsq_send_message use first 4 bytes as id; netconn_add_registration copies it
+NetConn	0x4c	int	recv_state	low	netconn_add_registration sets -1; netconn_recv_with_backoff counts it down to -5; netconn_attach_provider sets 0
+NetConn	0x50	void*	provider_ref	low	netconn_attach_provider stores 4th arg (provider) here; netconn_receive_dispatch/query_48 call through it
+NetConn	0x6c	char*	phone	medium	seg152 netstart_init_packet_session: the modem number (&g_phone or NULL); read by seg327 in g_t_link+0x6c (R09b T07)
+NetConn	0xc	fnptr	reg_cb	high	seg309 netconn_add_registration stores cb at conn+0xc; netconn_dispatch_registration calls it (R09b T08)
+PktLinkHeader	size	0x4		high	wire header of pktlink frames (serial/modem simple layer): sync 0xfe, len/ctrl, CRC16 big-endian; payload follows at +4 (pktlink_build_data_frame, pktlink_send_ctrl)
+PktLinkHeader	0x0	uchar	sync	high	0xfe written by pktlink_build_data_frame/pktlink_send_ctrl, scanned by pktlink_parse_frame
+PktLinkHeader	0x1	uchar	len	high	payload length (<= max) or control code (0xff = disconnect) when frame is 4 bytes: pktlink_parse_frame, pktlink_send_ctrl
+PktLinkHeader	0x2	uchar	crc_hi	high	pktlink_set_crc: crc16_calc over whole frame with crc zeroed, stored big-endian at +2
+PktLinkHeader	0x3	uchar	crc_lo	high	pktlink_set_crc/pktlink_check_crc
+PktRelHeader	size	0x6		high	wire header of pktrel frames (reliable layer): sync, len, seq, ack, CRC16; payload at +6 (pktrel_build_data_frame writes at frame+0xc, payload frame+0x12)
+PktRelHeader	0x0	uchar	sync	high	0xfe: pktrel_build_data_frame, pktrel_send_control; parse scans for it
+PktRelHeader	0x1	uchar	len	high	payload length; 0 = control frame: pktrel_send_control, pktrel_parse_frame
+PktRelHeader	0x2	uchar	seq	high	seq&0x7f for reliable data, 0xfc unreliable data, control code when len==0 (0xff disconnect, <0x80 nack): pktrel_build_data_frame/parse_frame; pktrel_unwrap_seq
+PktRelHeader	0x3	uchar	ack	high	last received seq (pktrel_get_ack_seq) written by pktrel_send_control; pktrel_parse_frame calls pktrel_handle_ack when <0x80
+PktRelHeader	0x4	uchar	crc_hi	high	pktrel_set_crc stores crc16 big-endian at +4
+PktRelHeader	0x5	uchar	crc_lo	high	pktrel_set_crc/pktrel_check_crc
+PktLinkState	size	0x24		medium	PKTBUF state block of a pktlink connection, pointed to by NetConn.link_state; frame buffer follows at +0x24; size from mem_alloc(PKTBUF, max+0x24) in pktlink_open
+PktLinkState	0x0	NetConn*	conn	high	pktlink_open: *p = conn; pktlink_parse_frame obj=*conn
+PktLinkState	0x4	void*	transport	medium	pktlink_open p[1]=transport; vtable: +0 open, +4 close, +0xc tx_free, +0x18 write, bytes +0x1e/+0x1f used by parse/open
+PktLinkState	0x8	uint	bufsize	medium	pktlink_open p[2]=bufsize (>=6); pktlink_parse_frame rejects len byte > conn[2]
+PktLinkState	0xc	uchar	owns_buffer	medium	pktlink_open: *(bool*)(p+3) = buffer was allocated here
+PktLinkState	0xd	uchar	rx_seen	medium	pktlink_open clears; pktlink_parse_frame sets 1 on good frame; handshake loop watches it
+PktLinkState	0xe	short	link_id	low	pktlink_open: counter DAT_005c79f4++
+PktLinkState	0x10	void*	lock	medium	pktlink_open: cs_create result
+PktLinkState	0x14	void*	frame_buf	medium	pktlink_open: p[5] = p+9 (buffer right after this header)
+PktLinkState	0x18	int	max_payload	medium	pktlink_open: p[6] = 0xfe or 0x1fc
+PktLinkState	0x1c	int	unk_1c	low	pktlink_open zeroes p[7]
+PktLinkState	0x20	int	timeout	low	pktlink_open: p[8] = conn+0x2e (ushort)
+NetSock	size	0x1520		high	UDP/IPX datagram socket object (mem_alloc "socket" 0x1520 + memclear in sock_create) with recv and send threads and 4 packet lists
+NetSock	0x4	void*	owner	medium	(R09a: a pointer, was int) sock_create stores arg 1; owner/session pointer: passed as EAX to recv_cb and send_idle_cb and as sess to ntrans_prov_vcall_40; nonzero also means "start threads" (lib2 seg422)
+NetSock	0x8	NetPeerAddr	local_addr	high	sock_create fills via sock_sockaddr_to_peer(dst+8); sock_get_local_addr copies 5 dwords +8..+0x18
+NetSock	0x1c	uint	socket	high	SOCKET: recvfrom/sendto/closesocket in sock_recv_packet/sock_send_thread/sock_destroy
+NetSock	0x20	fnptr	recv_cb	high	called by sock_recv_thread after queueing a packet
+NetSock	0x24	fnptr	send_idle_cb	medium	called by sock_send_thread when send queue empty
+NetSock	0x28	uchar	running	high	thread loop flag set by sock_create, cleared by sock_destroy
+NetSock	0x29	uchar	recv_thread_alive	high	sock_recv_thread / sock_destroy
+NetSock	0x2a	uchar	send_thread_alive	high	sock_send_thread / sock_destroy
+NetSock	0x2c	void*	send_event	high	HANDLE: event_create in sock_send_thread, event_set in sock_queue_send
+NetSock	0x30	int	addr_type	high	0 = IP, 1 = IPX: sock_sockaddr_to_peer, sock_recv_packet
+NetSock	0x34	int	addrlen	high	sock_create: sockaddr length; sock_sockaddr_to_peer bcopy length
+NetSock	0x38	int	local_port	medium	sock_create stores sock_sockaddr_to_peer result (ntohs port)
+NetSock	0x70	int[7]	free_recv_list	medium	elist_init at +0x70 (0x1c bytes each): free packet pool for recv; sock_recv_thread pops, sock_dequeue_recv recycles
+NetSock	0x8c	int[7]	free_send_list	medium	elist at +0x8c: free pool for send; sock_queue_send pops, sock_send_thread pushes back
+NetSock	0xa8	int[7]	recv_queue	medium	elist at +0xa8: received packets; sock_dequeue_recv elist_remove_first_match
+NetSock	0xc4	int[7]	send_queue	medium	elist at +0xc4: pending sends; sock_queue_send push, sock_send_thread pop
+NetSock	0xe0	SockPacket[16]	packets	high	2 pools of 8 SockPacket pushed to the lists in sock_create (0xe0..0xb00 recv, 0xb00..0x1520 send)
+SockPacket	size	0x144		high	datagram buffer node in the NetSock pools (stride 0x144 in sock_create, 16 per socket)
+SockPacket	0x4	NetPeerAddr	addr	high	sock_recv_packet sock_sockaddr_to_peer(pkt+4); sock_queue_send copies 5 dwords to node[1]
+SockPacket	0x18	int	broadcast	high	sock_queue_send node[6] = (addr==NULL); sock_send_thread chooses broadcast addr
+SockPacket	0x1c	uchar*	chan_ptr	high	sock_create sets to node+0x28; first byte of buffer = channel (sock_queue_send, sock_pkt_match_*)
+SockPacket	0x20	uchar*	data_ptr	high	sock_create sets node+0x29; payload copy target (sock_queue_send/sock_dequeue_recv)
+SockPacket	0x24	int	len	high	sock_recv_packet stores recvfrom length; sock_queue_send stores len+1
+SockPacket	0x28	uchar[284]	buf	medium	sock_recv_packet recvfrom(pkt+0x28,0x11a); 0x144-0x28 = 0x11c bytes (channel byte + payload)
+PktSessionInfo	size	0x3c		high	session description packet type 1 (host broadcasts to peers) and local copy g_packet_session_info at 0x826544; packet_broadcast_session_info copies 0xf dwords = 0x3c, packet_send(...,0x3c)
+PktSessionInfo	0x0	uchar	type	high	packet_broadcast_session_info sets DAT_00826544 byte = 1
+PktSessionInfo	0x4	uint[8]	user_ids	medium	[0]=npsq_get_game_user_id; mode 2 copies conn+0x38 ids; packet_on_session_info compares with npsq_get_game_user_id
+PktSessionInfo	0x24	short	num_players	high	DAT_00826566>>16 (0x826568): loop bound over peer connections (packet_wait_all_acks, packet_find_conn_index, chat/netsync relays)
+PktSessionInfo	0x26	short	local_slot	high	0x82656a: host sets 0; loop writes peer index before each packet_send; used in netsync_send_car_state byte 1, packet_find_slot_by_id
+PktSessionInfo	0x28	short[8]	slot_ids	high	0x82656c: packet_find_slot_by_id scans 8 shorts; broadcast fills with packet_find_conn_index of conn i-1
+PktSessionInfo	0x38	int	net_mode	high	DAT_0082657c = DAT_0082651c (2 = NPS online, 1 = direct host/join)
+PktSessionOptions	size	0x28		high	session options packet type 4 (menucom_send_session_options packet_send 0x28); receive copy g_menucom_session_options at 0x821574 unpacked by menucom_apply_session_settings
+PktSessionOptions	0x0	uchar	type	high	DAT_00821574 byte0 = 4
+PktSessionOptions	0x1	uchar	option_bits	high	bitfield: bit0 DAT_007c4d0c, bit1 DAT_007c4cf4, bit2 DAT_007c4cfc, bit3 DAT_007c4cf8, bit4 DAT_007c4cf0 (send/apply)
+PktSessionOptions	0x2	uchar	opt_02	medium	DAT_007c4bf4 <-> byte (send/apply)
+PktSessionOptions	0x3	uchar	opt_03	medium	DAT_007c4ce4 <-> byte
+PktSessionOptions	0x4	uchar	opt_04	medium	DAT_007c4d38 <-> byte
+PktSessionOptions	0x5	uchar	opt_05	medium	DAT_007c4cec <-> byte (also raceres_map_value_a input)
+PktSessionOptions	0x6	uchar	car_select	medium	DAT_007c4d04: value<5 plain, else car index+5; apply remaps via cardb_id_to_index(+7)
+PktSessionOptions	0x7	uchar	car_id	medium	send: cardb_get_id_ptr(sel-5) byte; apply: cardb_id_to_index
+PktSessionOptions	0x8	uchar	opt_08	medium	DAT_007c4d00 <-> byte
+PktSessionOptions	0xc	uint	opt_0c	low	DAT_007c4bf0 <-> dword (width inferred from adjacent separately named DATs)
+PktSessionOptions	0x10	uchar	opt_10	low	apply: _DAT_007c4c9c = (uint)DAT_00821584 (cast suggests narrower than int); width unverified
+PktSessionOptions	0x14	int	opt_14	medium	_DAT_007c4cb4 <-> dword
+PktSessionOptions	0x18	int	opt_18	medium	DAT_007c4cb8 <-> dword
+PktSessionOptions	0x1c	int	opt_1c	medium	DAT_007c4cbc <-> dword
+PktSessionOptions	0x20	int	opt_20	medium	DAT_007c4cc0 <-> dword
+PktSessionOptions	0x24	int	opt_24	medium	DAT_007c4cc4 <-> dword
+PktPlayerInfo	size	0x3c		high	player info packet type 5 (menucom_send_local_player_info, packet_send 0x3c); table g_menucom_player_info 8 x 0x3c at 0x82159c (0x82177c-0x82159c = 0x1e0) indexed by slot
+PktPlayerInfo	0x0	uchar	type	high	DAT_0082177c = 5
+PktPlayerInfo	0x4	int	slot	high	packet_find_slot_by_id result; menucom_on_player_info_packet indexes table with pkt+4
+PktPlayerInfo	0x8	uchar	unk_08	low	DAT_007c4d3c byte
+PktPlayerInfo	0xa	short	latency	medium	copies DAT_00826510 (set by packet_update_latency)
+PktPlayerInfo	0xc	char[11]	name	high	strcpy of local player name DAT_007c4b30 into 0x821788..
+PktPlayerInfo	0x17	uchar	car_id	high	cardb_get_id_ptr(DAT_007c4b40) byte
+PktPlayerInfo	0x18	char[30]	car_name	high	strncpy(...,cardb_get_string(car,2),0x1e)
+PktPlayerInfo	0x36	uchar	name_term	low	set to 0 after strncpy
+PktPlayerInfo	0x37	uchar[4]	color_rgba	medium	DAT_007c4b50..53 copied byte by byte after game_apply_player_colors
+PktPlayerInfo	0x3b	uchar	flags	medium	bit0 = DAT_007c4b48&1, bit1 = car record flag (0x378 & 0x10)
+PktCarAttrs	size	0x1c		high	car attributes packet type 6 (menucom_send_car_attrs packet_send 0x1c); table g_menucom_car_attrs 8 x 0x1c at 0x8217b8
+PktCarAttrs	0x0	uchar	type	high	local_34[0] = 6
+PktCarAttrs	0x4	int	slot	high	packet_find_slot_by_id; menucom_on_car_attrs_packet indexes table with pkt+4
+PktCarAttrs	0x8	uint	car_flags	medium	CarRecord +0x378 copied
+PktCarAttrs	0xc	uint[3]	color_table	medium	12 bytes from cardb_get_color_table_ptr
+PktCarAttrs	0x18	uchar	option_bits	medium	bit0 DAT_007c4b60, bit1 DAT_007c4b4c, bit2 DAT_007c4b54, bit3 DAT_007c4b58, bit4 DAT_007c4b5c
+PktCarHeader	size	0xc		medium	car transfer header packet (menucom_send_car_header packet_send 0xc): which car and size of its car.VIV data
+PktCarHeader	0x0	uchar	type	medium	byte 0 set by caller
+PktCarHeader	0x1	uchar	car_id	high	cardb_get_id_ptr byte; menucom_on_car_header_host reads +1
+PktCarHeader	0x2	uchar	car_field_3b9	medium	cardb_get_field_3b9
+PktCarHeader	0x3	uchar	car_class	medium	cardb_get_class
+PktCarHeader	0x4	uint	car_flags	medium	CarRecord +0x378
+PktCarHeader	0x8	uint	data_size	high	VIV entry size; host passes to menucom_open_car_transfer as total
+PktDataChunk	size	0xf9		high	generic data chunk packet: type byte + up to 0xf8 payload bytes (menucom_send_car_data, netsetup_send_setup_table; packet_send(len+1)); receivers copy len-1 bytes from +1
+PktDataChunk	0x0	uchar	type	high	type byte (8 for setup table in netsetup_send_setup_table)
+PktDataChunk	0x1	uchar[248]	data	high	netsetup_recv_setup_chunk/menucom_on_car_chunk_client copy pkt+1, len-1
+NetCarTransfer	size	0x14		medium	car file receive state g_menucom_car_transfer at 0x5bcfb0 (5 dwords set by menucom_open_car_transfer, used by menucom_receive_car_chunk)
+NetCarTransfer	0x0	int	done	high	0 while receiving; menucom_receive_car_chunk sets 1 when finished/failed; menucom_on_car_header_host sets 1 if car already known
+NetCarTransfer	0x4	uint	total_size	high	menucom_open_car_transfer param_3; chunk handler compares received == total
+NetCarTransfer	0x8	uchar*	buffer	high	memory buffer when size!=0 (param_2)
+NetCarTransfer	0xc	uint	received	high	bytes received so far
+NetCarTransfer	0x10	void*	file	high	FILE* of Data\Carp.txt temp file when param_2==0; NULL when in memory
+PktVersion	size	0x33		medium	version message type 0 (packet_exchange_version builds 0x33 bytes: type + 0x32-byte version string; handler packet_on_version_message bcopy 0x32 from +1)
+PktVersion	0x0	uchar	type	medium	local_54 = 0
+PktVersion	0x1	char[50]	version	high	strncpy(local_53,DAT_005bd110,0x32); compared with peer string
+PktWordMsg	size	0x8		medium	8-byte packet with one int at +4: type 2 (packet_send_type2) and type 3 time request (packet_send_time_request, reflected by packet_update_latency)
+PktWordMsg	0x0	uchar	type	high	2 or 3
+PktWordMsg	0x4	int	value	high	type 3: timestamp DAT_009e6d54; packet_update_latency reads msg+4
+PktAck	size	0x4		high	sync/ack packet type 7: packet_wait_all_acks sends 4 bytes {7,?,seq}; peers echo (packet_on_ack stores msg+2)
+PktAck	0x0	uchar	type	high	local_18[0] = 7
+PktAck	0x2	short	seq	high	local_16 = seq; 0xc = abort/timeout marker
+PktPause	size	0xc		medium	pause sync packet type 0xb (netsetup_pause_sync sends 0xc bytes; handled by netsetup_handle_pause_packet switch on +4)
+PktPause	0x0	uchar	type	high	0x0b
+PktPause	0x4	int	cmd	high	netsetup_handle_pause_packet switch 0..3
+PktPause	0x8	int	lead_frames	medium	case 0: DAT_0085545c = pkt+8 (inpsync_get_lead_frames)
+PktInput	size	0x6		medium	client input packet type 9 (netsetup_send_input, packet_send 6)
+PktInput	0x0	uchar	type	high	DAT_00855448 = 9
+PktInput	0x1	uchar	queue_lag	medium	inpsync_get_queue_lag; receiver inpsync_note_peak_lag(pkt[1])
+PktInput	0x2	uint	input	high	input word copied to 0x85544a; receiver inpsync_push_input(..., pkt+2)
+PktInputAll	size	0x21		medium	host input broadcast packet type 9 (netsetup_send_input packet_send 0x21): 8 input words, one per player
+PktInputAll	0x0	uchar	type	high	local_40 = 9
+PktInputAll	0x1	uint[8]	inputs	high	inpsync_collect_frame_inputs(local_3f); netsetup_recv_input pushes pkt+1+i*4
+PktCtrlSettings	size	0x14		medium	controller settings packet type 0xc (ctrlcfg_send_settings_packet packet_send 0x14)
+PktCtrlSettings	0x0	uchar	type	high	0x0c
+PktCtrlSettings	0x1	uchar	slot	high	DAT_007c4d24 (local slot); receiver indexes table by pkt[1]
+PktCtrlSettings	0x4	uint	setting_a	medium	DAT_007c4b54; recv stores to 0x7c4d90[slot*0x1c]
+PktCtrlSettings	0x8	uint	setting_b	medium	DAT_007c4b58
+PktCtrlSettings	0xc	uint	setting_c	medium	DAT_007c4b5c
+NetCarStateRec	size	0x21		high	packed per-car state in car state packets (netsync_pack_car_state/unpack; bcopy 0x21 in netsync_on_car_state_packet). Byte-packed, unaligned fields
+NetCarStateRec	0x0	uchar[9]	pos_hi	high	netsync_pack_vec3_hi: 3 floats as sign+23-bit fixed (shorts at +0,+2,+4, bytes at +6,+7,+8); source car+8 (position)
+NetCarStateRec	0x9	uchar[6]	vel_lo	high	netsync_pack_vec3_lo(car+0x14 velocity)
+NetCarStateRec	0xf	uchar[6]	angvel_lo	high	netsync_pack_vec3_lo(car+0x58)
+NetCarStateRec	0x15	short[4]	quat	high	quat_from_mat3(car+0x34) * const >>2 stored at +0x15,+0x17,+0x19,+0x1b
+NetCarStateRec	0x1d	short	lap_pos	medium	lap difference clamp(-10..10)*DAT_0065a9d0 + car+0xf8 (mirrored if reversed); unpack: >>16 of int at +0x1b
+NetCarStateRec	0x1f	ushort	flags	high	bits: 0=car+0x456&1, 1=car+0xa08>0x3f, 2-3=car+0x5f4&3, 4=car+0x451!=0, 5/6=car+0x510/+0x514>0.1f, 7-10=car+0x453 nibble, 11=car+0x470!=0, 12=car+0x1a4!=0
+NetPktCarState	size	0x27		high	car state packet type 0x0e (netsync_send_car_state: len 0x27 for local car; +0x21 per extra AI car when host, so size is the minimum)
+NetPktCarState	0x0	uchar	type	high	local_250 = 0x0e
+NetPktCarState	0x1	uchar	car_slot	high	DAT_0082656a local slot id; handler uses pkt[1] as index into rx slots
+NetPktCarState	0x2	int	time	high	DAT_00853b34 tick; handler compares with slot timestamp and stores pkt+2
+NetPktCarState	0x6	NetCarStateRec	car	high	local car record; AI cars follow at +0x27 + i*0x21 (i < DAT_007c4d54), only when host
+NetPktFinish	size	0xa		high	car finished packet type 0x10 (netsync_send_finish_packet packet_send 10)
+NetPktFinish	0x0	uchar	type	high	0x10
+NetPktFinish	0x1	uchar	car_slot	high	car index
+NetPktFinish	0x2	int	finish_time	medium	copied from car+0x220; handler stores to car+0x220
+NetPktFinish	0x6	int	finish_aux	medium	copied from car+0x230
+NetPktCarData	size	0xb2		high	final car data packet type 0x0f (netsync_broadcast_final_car_data packet_send 0xb2): bcopy 0xb0 bytes from car+0x21c
+NetPktCarData	0x0	uchar	type	high	0x0f
+NetPktCarData	0x1	uchar	car_slot	high	car index
+NetPktCarData	0x2	uchar[176]	data	high	bcopy 0xb0 bytes of Car+0x21c..0x2cc; netsync_on_car_data_packet copies back
+NetRemoteCar	size	0x80		high	unpacked remote car state (netsync_unpack_car_state out); 16 entries in NetRemoteState.cars, stride 0x80 in netsync_apply_remote_state_to_car/refresh
+NetRemoteCar	0x0	vec3	pos	high	unpack_vec3_hi; copied to Car+0x780
+NetRemoteCar	0xc	vec3	vel	high	unpack_vec3_lo; copied to Car+0x7b0
+NetRemoteCar	0x18	vec3	angvel	high	unpack_vec3_lo; copied to Car+0x7bc
+NetRemoteCar	0x24	float[9]	orient	high	quat_to_mat3(out+9); 9 dwords copied to Car+0x78c
+NetRemoteCar	0x48	int	lap_pos	low	unpack: out[0x12]=(float)(short); apply reads it as int (adds extrapolation) and as short for Car+0x77c; int/float unresolved
+NetRemoteCar	0x4c	ushort	flags	high	copy of packet flags; Car+0x77e; bit0->car+0x456, bits2-3->car+0x5f4
+NetRemoteCar	0x50	float[9]	road_frame	medium	bworldsm_get_node_frame result (9 dwords) -> Car+0x7d0; row at +0x18 used by netsync_dot_vec3_at_0x18
+NetRemoteCar	0x74	float	road_speed	medium	dot(vel, road forward); apply copies to Car+0x7f4
+NetRemoteCar	0x78	float	unk_78	low	unpack: out[0x1e] = lap_pos mod node count (mirrored); not read by apply
+NetRemoteCar	0x7c	uint	timestamp	high	netsync_refresh_remote_car stores local_1c (slot time); apply copies to Car+0x778
+NetRxCarSlot	size	0x28		high	raw received car state per slot: 0x21 bytes + timestamp; stride 0x28 in netsync_on_car_state_packet/refresh (bcopy 0x28)
+NetRxCarSlot	0x0	NetCarStateRec	state	high	bcopy(pkt+6,...,0x21)
+NetRxCarSlot	0x24	uint	timestamp	high	*(uint*)(pkt+2); handler drops older packets
+NetRemoteState	size	0xa88		high	remote-car state block at 0x87e3b4: memclear(&DAT_0087e3b4,0xa88) in netsync_clear_remote_state keeping the lock; 8+16*0x80+16*0x28 = 0xa88
+NetRemoteState	0x0	void*	lock	high	LPCRITICAL_SECTION: netsync_init_lock_and_nps cs_create, preserved across memclear
+NetRemoteState	0x4	int	finish_sent	medium	DAT_0087e3b8: netsync_send_finish_packet once-flag
+NetRemoteState	0x8	NetRemoteCar[16]	cars	high	0x87e3bc stride 0x80
+NetRemoteState	0x808	NetRxCarSlot[16]	rx	high	0x87ebbc stride 0x28; ends at 0x87ee3c = 0x87e3b4+0xa88
+NpsServerConfig	size	0x30c		high	Network Play System server config read from registry by nps_read_server_config (memset 0x30c)
+NpsServerConfig	0x0	char[256]	login_ip	high	RegQueryValueEx LoginServerIP into param_2
+NpsServerConfig	0x100	char[256]	lobby_ip	high	LobbyServerIP into param_2+0x100
+NpsServerConfig	0x200	char[256]	patch_ip	high	PatchServerIP into param_2+0x200
+NpsServerConfig	0x300	int	login_port	high	atoi(LoginServerPort)
+NpsServerConfig	0x304	int	lobby_port	high	atoi(LobbyServerPort)
+NpsServerConfig	0x308	int	patch_port	high	atoi(PatchServerPort)
+RasEntryName	size	0x108		medium	RASENTRYNAME element (dwSize + szEntryName[257], padded) from RasEnumEntriesA into 25-entry buffer (0x19c0 bytes) at 0x824678; stride 0x108 in ras_get_entry_names/ras_dial_entry
+RasEntryName	0x0	uint	size	high	_DAT_00824678 = 0x108 set before RasEnumEntriesA
+RasEntryName	0x4	char[257]	name	high	ras_get_entry_names strncpy(...,0x14); ras_dial_entry copies as dial entry name
+NetProviderEntry	size	0x2c		medium	network provider list entry (g_net_providers at 0x823e08, count DAT_00823dfc) built by net_gather_providers; stride 0x2c
+NetProviderEntry	0x0	char[15]	name	medium	strncpy(...,0xf) and [0xe]=0
+NetProviderEntry	0x10	int	type	medium	2 or 3 (net_gather_providers)
+NetProviderEntry	0x14	int	unk_14	low	set 0
+NetProviderEntry	0x18	uchar[16]	guid	low	16 bytes copied from DAT_005bd04c
+NetSessionEntry	size	0x40		high	enumerated session list entry (g_net_session_list at 0x823f40, max 20, count short at 0x823f3c); 20*0x40 ends at 0x824440 = next list head
+NetSessionEntry	0x0	char[28]	name	medium	strcpy of session name in net_add_session_if_new
+NetSessionEntry	0x1c	uint[4]	info	low	4 bytes of the session info widened to dwords
+NetSessionEntry	0x2c	NetPeerAddr	addr	high	5 dwords copied; compared by ntrans_prov_vcall_40
+NetQueueEntry	size	0x1f		medium	queued peer/join request (descriptor size 0x1f in net_init_packet_queue; list at 0x824444): name + address
+NetQueueEntry	0x0	char[11]	name	medium	net_enqueue_packet copies name into local_38[11]
+NetQueueEntry	0xb	NetPeerAddr	addr	high	net_peer_addr_equals compares 0x14 bytes at rec+0xb

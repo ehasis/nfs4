@@ -1,0 +1,185 @@
+# opt_display (spec A09 T04): the display options, in the frontend and in the pause of a race, by focus/click.
+# - Frontend (main -> Options): camera (the four views), graphics -> advgrph (gamma slider and the lists), hud (the
+#   preset and the gauges); each screen once with changes and cancel, then with one change and done (config.dat:
+#   channel F). The buttons with a list change value with Enter (click).
+# - Race (the single race of race.txt, 600 simulation ticks of throttle), then the pause: psaudio (sliders, the music
+#   type: its "Please Wait" turns into a dialog, button 1 is Game Music; the tune), pscntl1 (cancel), pscamera,
+#   psgraph, pshud1p (lists and the map scale slider), back to the race, and the quit to the system of
+#   race_quick.txt (exit code 0).
+# - Not selectable in the headless, so left out: advgrph's PROJ_TEXT_BUTTON and GRAPH_PERSP, psgraph's PROJ_TEX and
+#   GRAPH_PERSP.
+
+# frontend: single race, then main -> Options -> camera
+waitmenu setup
+click B01
+waitui
+answer 0
+waitmenu main
+click >options
+waitmenu options
+click >camera
+waitmenu camera
+click cam1
+click cam2
+click cam3
+click cam4
+click CANCEL_CAMERA
+waitmenu options
+click >camera
+waitmenu camera
+click cam2
+click DONE_CAMERA
+waitmenu options
+
+# graphics -> advgrph: gamma, the lists; cancel, then one change and done
+click >graphics
+waitmenu graphics
+click >advgrph
+waitmenu advgrph
+focus GAMMA_INTENSITY
+key left 3
+key right
+click #2
+click Z_BUFFER
+click #6
+click GRAPH_FOG
+click GRAPH_LENSFLARE
+click CANCEL_ADVGRAPHICS
+waitmenu graphics
+click >advgrph
+waitmenu advgrph
+click GRAPH_LENSFLARE
+click DONE_ADVGRAPHICS
+waitmenu graphics
+click DONE_GRAPHICS
+waitmenu options
+
+# hud: the preset and every gauge; cancel, then the preset and done
+click >hud
+waitmenu hud
+click presetButton
+click showHudButton
+click speedoButton
+click tachButton
+click damageButton
+click mapButton
+click splitTimeButton
+click opponentListButton
+click rearViewButton
+click CANCEL_HUD
+waitmenu options
+click >hud
+waitmenu hud
+click presetButton
+click DONE_HUD
+waitmenu options
+
+# the race, then the pause
+key esc
+waitmenu main
+click racenow
+waitrace
+holdsim up 600
+key esc
+waitmenu pause
+
+# psaudio: four sliders, the music type and the tune; cancel, then one slider and done
+click >psaudio
+waitmenu psaudio
+focus ASLD_RACEMUSIC
+key left 2
+focus ASLD_SOUNDFX
+key right
+focus ASLD_ENGINEVOLUME
+key left
+focus ASLD_SPEECHVOLUME
+key left
+click #7
+waitui
+answer 1
+waitui off
+click racetune1
+click CANCEL_AUDIO
+waitmenu pause
+click >psaudio
+waitmenu psaudio
+focus ASLD_SOUNDFX
+key left
+click DONE_AUDIO
+waitmenu pause
+
+# pscntl1, pscamera
+click PS_CONTROLS
+waitmenu pscntl1
+click cancel
+waitmenu pause
+click >pscamera
+waitmenu pscamera
+click #0
+click #1
+click #2
+click #3
+click DONE_CAMERA
+waitmenu pause
+
+# psgraph: the lists and gamma; cancel, then one change and done
+click >psgraph
+waitmenu psgraph
+click WIDESCREEN_BUTTON
+click #1
+click CARSHADE
+click #3
+click #4
+click #5
+click #6
+click Z_BUFFER
+click VIEW_ANGLE
+click GRAPH_FOG
+click GRAPH_LENSFLARE
+focus GAMMA_INTENSITY
+key right 2
+click PSGRAPH_CANCEL
+waitmenu pause
+click >psgraph
+waitmenu psgraph
+click CARSHADE
+click PSGRAPH_DONE
+waitmenu pause
+
+# pshud1p: the lists and the map scale; cancel, then one change and done (its done is escape)
+click Hud
+waitmenu pshud1p
+click presetButton
+click speedoButton
+click tachomButton
+click damageListButton
+click mapButton
+focus MAP_SCALE
+key left 2
+click opponentListButton
+click splittimeButton
+click mirrorButton
+click PSHUD_CANCEL
+waitmenu pause
+click Hud
+waitmenu pshud1p
+click speedoButton
+click escape
+waitmenu pause
+
+# back to the race for a moment, then quit to the system (as race_quick.txt)
+click PSE_CONTINUE
+waitsim 200
+key esc
+waitmenu pause
+click PSE_QUITBUTTON
+waitui
+key up
+key enter
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after quit to system
+kill 4

@@ -1,0 +1,472 @@
+seg	slug	origin	share	group	dir	anchor	prefixes	files	sample
+000	heap	prefix	5/5	game	game/core		heap 5	src/game/core/seg000_heap.c	heap_init_arena, heap_alloc_and_init, heap_init_default_16mb, heap_init_size, heap_free_block
+001	fatal_error	prefix	1/1	game	game/core		fatal 1	src/game/core/seg001_fatal_error.c	fatal_error
+002	aispawn	prefix	3/3	game	game/ai		aispawn 3	src/game/ai/seg002_aispawn.c	aispawn_noop_a, aispawn_noop_b, aispawn_gate_update
+003	copbeh	prefix	57/80	game	game/ai		copbeh 57, aiheli 23	src/game/ai/seg003_copbeh.c	copbeh_level_init, copbeh_noop, copbeh_is_valid_target, copbeh_dec_level, copbeh_inc_level, copbeh_get_speed_cap
+004	copdisp	prefix	26/26	game	game/ai		copdisp 26	src/game/ai/seg004_copdisp.c	copdisp_set_heli_order, copdisp_set_cop_order, copdisp_clear_order_latch, copdisp_begin_first_pursuit, copdisp_restore_cop_order, copdisp_assign_patrol_order
+005	aistub	prefix	9/9	game	game/ai		aistub 9	src/game/ai/seg005_aistub.c	aistub_identity_a, aistub_noop_a, aistub_noop_b, aistub_noop_c, aistub_noop_d, aistub_noop_e
+006	aidrv	prefix	18/18	game	game/ai		aidrv 18	src/game/ai/seg006_aidrv.c	aidrv_list_group_members, aidrv_pop_signal_nodes, aidrv_queue_push, aidrv_queue_pop, aidrv_get_profile_level_clamped, aidrv_init_node_pools
+007	aicop	prefix	26/26	game	game/ai		aicop 26	src/game/ai/seg007_aicop.c	aicop_noop, aicop_reset_state, aicop_find_lead_racer, aicop_get_slot_segment_and_offset, aicop_dispatch_target_messages, aicop_compare_cars_by_segment
+008	aiphys	prefix	27/27	game	game/ai		aiphys 27	src/game/ai/seg008_aiphys.c	aiphys_noop, aiphys_level_init, aiphys_init_params, aiphys_identity_stub, aiphys_set_recovery_state, aiphys_expire_recovery_state
+009	airace	prefix	33/33	game	game/ai		airace 33	src/game/ai/seg009_airace.c	airace_noop, airace_reset_state, airace_init_car_flags, airace_arm_pursuit_if_near, airace_set_pursuit_state_2, airace_stop_if_flagged
+010	airadio	ea	58/58	game	game/ai	game\airadio.c	airadio 58	src/game/ai/seg010_airadio.c	airadio_load_car_speech_bank, airadio_toggle_on_input, airadio_load_all_car_speech, airadio_noop, airadio_is_alt_track_mode, airadio_play_random_pitch_sfx
+011	aisync	prefix	18/18	game	game/ai		aisync 18	src/game/ai/seg011_aisync.c	aisync_init_stub, aisync_noop_a, aisync_apply_synced_speed_a, aisync_apply_synced_speed_b, aisync_apply_synced_speed_c, aisync_apply_synced_dir_and_speed
+012	aitraf	prefix	22/22	game	game/ai		aitraf 22	src/game/ai/seg012_aitraf.c	aitraf_get_speed_cap, aitraf_match_car_ahead_speed, aitraf_noop_b, aitraf_noop_c, aitraf_choose_spawn_segment, aitraf_should_spawn_traffic
+013	aitrack	prefix	81/81	game	game/ai		aitrack 81	src/game/ai/seg013_aitrack.c	aitrack_reset_lane_state, aitrack_init_clear_counter, aitrack_init_car, aitrack_reset_car_state, aitrack_place_on_road_and_set_velocity, aitrack_try_activate_car
+014	anim	prefix	15/15	game	game/render		anim 15	src/game/render/seg014_anim.c	anim_clear_instances, anim_load_files, anim_free_files, anim_find_free_instance, anim_start, anim_set_instance_params
+015	audio	manual	46/46	game	game/audio		audio 46	src/game/audio/seg015_audio.c	audio_query_flag_0x20000_wrapper, audio_query_flag_0x20000, audio_apply_quality_setting, audio_set_music_volume, audio_set_cd_mixer_volume, audio_get_cd_mixer_volume
+016	racesnd	prefix	56/56	game	game/audio		racesnd 56	src/game/audio/seg016_racesnd.c	racesnd_roll_random_state, racesnd_silence_ambient_loops, racesnd_play_event_at_point, racesnd_schedule_delayed_event, racesnd_play_delayed_event, racesnd_tick_delayed_event
+017	racesnd	prefix	46/46	game	game/audio		racesnd 46	src/game/audio/seg017_racesnd.c	racesnd_get_announce_interval, racesnd_noop2, racesnd_reset_session_music_on, racesnd_reset_session, racesnd_start_race_music, racesnd_shutdown_race_audio
+018	siren	prefix	15/15	game	game/audio		siren 15	src/game/audio/seg018_siren.c	siren_reset_beep_counters, siren_is_active, siren_start_tone_a, siren_stop_to_tone_b_phase, siren_start_tone_b, siren_start_sample_9
+019	audioeng	ea	7/7	game	game/audio	game\audioeng.c	audioeng 7	src/game/audio/seg019_audioeng.c	audioeng_set_params, audioeng_mix_callback, audioeng_load_file_or_die, audioeng_load_engine, audioeng_mute, audioeng_noop
+020	flare	prefix	6/6	game	game/race		flare 6	src/game/race/seg020_flare.c	flare_init, flare_free_shared_assets, flare_collide_with_car, flare_update_all, flare_draw_all, flare_spawn_particles
+021	dynprop	prefix	10/10	game	game/race		dynprop 10	src/game/race/seg021_dynprop.c	dynprop_cb_update_ground_state, dynprop_cb_step_bodies, dynprop_cb_apply_impulse_accum, dynprop_cb_collide_bodies, dynprop_cb_integrate_orientation, dynprop_cb_integrate_position
+022	url_shell_open	prefix	1/1	game	game/core		url 1	src/game/core/seg022_url_shell_open.c	url_shell_open
+023	bigf	prefix	23/23	game	game/db		bigf 23	src/game/db/seg023_bigf.c	bigf_swap32, bigf_alloc_node, bigf_free_node, bigf_is_last_node, bigf_find_node_by_name, bigf_find_last_node
+024	trkload	prefix	14/14	game	game/render		trkload 14	src/game/render/seg024_trkload.c	trkload_adjust_colors, trkload_adjust_colors_table, trkload_adjust_all_colors, trkload_grayscale_colors, trkload_grayscale_table, trkload_grayscale_all
+025	trkproj	prefix	2/2	game	game/render		trkproj 2	src/game/render/seg025_trkproj.c	trkproj_transform_project_verts, trkproj_set_depth_range
+026	world	prefix	38/38	game	game/render		world 38	src/game/render/seg026_world.c	world_pick_detail_level, world_select_view_sector, world_max_quad_vertex_colors, world_build_chunk_quads_a, world_build_chunk_quads_b, world_build_poly_records
+027	grmem	prefix	2/2	game	game/render		grmem 2	src/game/render/seg027_grmem.c	grmem_alloc_aligned, grmem_can_alloc
+028	sectvis_near_linked	prefix	1/1	game	game/render		sectvis 1	src/game/render/seg028_sectvis_near_linked.c	sectvis_is_near_or_linked
+029	bworldsm	ea	21/21	game	game/race	game\bworldsm.c	bworldsm 21	src/game/race/seg029_bworldsm.c	bworldsm_reset_moving_objects, bworldsm_update_moving_objects, bworldsm_start_moving_objects, bworldsm_reset_moving_objects_wrapper, bworldsm_sectors_adjacent, bworldsm_init_track_pos
+030	camera	prefix	41/41	game	game/render		camera 41	src/game/render/seg030_camera.c	camera_stub_nop_a, camera_stub_nop_b, camera_view_pre_callback, camera_view_post_restore, camera_view_hook, camera_stub_nop_c
+031	camera	prefix	8/8	game	game/render		camera 8	src/game/render/seg031_camera.c	camera_set_mode, camera_set_override_mode, camera_next_enabled_mode, camera_build_mode_cycle, camera_mode_in_cycle, camera_remember_mode
+032	camera	prefix	38/38	game	game/render		camera 38	src/game/render/seg032_camera.c	camera_find_track_cam_index, camera_scale_if_target, camera_bits_gap_check, camera_apply_drag, camera_update_mode1, camera_update_mount_view
+033	cardump	prefix	4/4	game	game/render		cardump 4	src/game/render/seg033_cardump.c	cardump_save_frame_tga, cardump_save_traffic_frame_tga, cardump_run_car_capture, cardump_run_traffic_capture
+034	carsel	prefix	18/18	game	game/frontend		carsel 18	src/game/frontend/seg034_carsel.c	carsel_set_p1_edit_flag, carsel_set_p2_edit_flag, carsel_next_color_p1, carsel_next_color_p2, carsel_load_car_damage, carsel_init_p1
+035	cartune	prefix	24/24	game	game/frontend		cartune 24	src/game/frontend/seg035_cartune.c	cartune_load_from_car, cartune_save_to_car, cartune_slider_engine_cb, cartune_slider_brake_cb, cartune_slider_steering_cb, cartune_slider_gears_cb
+036	carsetup	prefix	19/19	game	game/race		carsetup 19	src/game/race/seg036_carsetup.c	carsetup_load_all, carsetup_reset_car_state, carsetup_register_car, carsetup_build_grid_slots, carsetup_get_grid_slot, carsetup_clear_damage_state
+037	carshow	prefix	18/18	game	game/frontend		carshow 18	src/game/frontend/seg037_carshow.c	carshow_pattern_chase_dot, carshow_pattern_mirror_chase, carshow_pattern_mirror_chase_dim, carshow_pattern_fade_down, carshow_pattern_fade_up, carshow_pattern_fade_up_blend
+038	carupd	prefix	43/43	game	game/race		carupd 43	src/game/race/seg038_carupd.c	carupd_call_input_callback, carupd_queue_effect_event, carupd_reset_car_state, carupd_find_blocking_car, carupd_find_free_spot, carupd_respawn_car
+039	hook_stub	prefix	6/6	game	game/core		hook 6	src/game/core/seg039_hook_stub.c	hook_stub_identity_a, hook_stub_return_arg2, hook_stub_return_arg3, hook_stub_identity_b, hook_stub_identity_c, hook_stub_identity_d
+040	chat	ea	15/15	game	game/net	frontend\chat.c	chat 15	src/game/net/seg040_chat.c	chat_handle_incoming_packet, chat_post_local_message, chat_post_system_notice, chat_init_lists, chat_destroy_lists, chat_clear_lists
+041	cdb	prefix	122/122	game	game/db		cdb 122	src/game/db/seg041_cdb.c	cdb_invalidate_cache, cdb_cache_lookup, cdb_cache_touch, cdb_cache_store, cdb_cache_reset, cdb_build_table_path
+042	exc	prefix	7/7	game	game/core		exc 7	src/game/core/seg042_exc.c	exc_call_guarded, exc_log_and_fatal, exc_get_code_name, exc_format_registers, exc_build_message_filter, exc_set_error_mode_guarded
+043	clip	prefix	18/18	game	game/render		clip 18	src/game/render/seg043_clip.c	clip_init_recip_table, clip_calc_depth_scale, clip_set_window, clip_set_projection, clip_project_verts, clip_transform_project_verts
+044	tick	prefix	5/5	game	game/core		tick 5	src/game/core/seg044_tick.c	tick_worker_thread_loop, tick_signal_worker, tick_timer_callback, tick_start_timer, tick_stop_timer
+045	collide	prefix	26/26	game	game/race		collide 26	src/game/race/seg045_collide.c	collide_probe_b_face_in_a, collide_probe_a_face_in_b, collide_probe_b_corner_in_a, collide_probe_a_corner_in_b, collide_clamp_angular_velocity, collide_apply_impulse_to_body
+046	nearpt	prefix	2/2	game	game/core		nearpt 2	src/game/core/seg046_nearpt.c	nearpt_dist_sq, nearpt_find_nearest_value
+047	blob	prefix	6/6	game	game/db		blob 6	src/game/db/seg047_blob.c	blob_open_checked, blob_close, blob_get_size, blob_read_body, blob_get_field_8, blob_offset_table_get
+048	chatpnl	prefix	31/31	game	game/net		chatpnl 31	src/game/net/seg048_chatpnl.c	chatpnl_load_images, chatpnl_init_geom_a, chatpnl_init_geom_b, chatpnl_clear_input, chatpnl_return_zero, chatpnl_init_screen
+049	input_to_car	manual	1/1	game	game/input		input 1	src/game/input/seg049_input_to_car.c	input_apply_state_to_car
+050	copter	ea	24/24	game	game/ai	game\copter.c	copter 24	src/game/ai/seg050_copter.c	copter_reset_to_track_start, copter_reset, copter_free_resources, copter_calc_angle_wrapper, copter_calc_pitch_roll, copter_load_viv_archive
+051	crtier	prefix	30/30	game	game/frontend		crtier 30	src/game/frontend/seg051_crtier.c	crtier_update_circuit_buttons, crtier_set_tier_name_text, crtier_refresh_tier_screen, crtier_stub_return0, crtier_update_continue_flag, crtier_sync_selection_and_refresh
+052	cr_garag	ea	8/8	game	game/frontend	frontend\cr_garag.c	cr 8	src/game/frontend/seg052_cr_garag.c	cr_garag_on_sell_confirm, cr_garag_show_sell_prompt, cr_garag_carview_handler, cr_garag_bind_widget_table, cr_garag_refresh_car_info, cr_garag_init_screen
+053	crbuy	prefix	11/11	game	game/frontend		crbuy 11	src/game/frontend/seg053_crbuy.c	crbuy_purchase_car, crbuy_cycle_car_color, crbuy_on_buy_confirm, crbuy_show_buy_prompt, crbuy_update_list_colors, crbuy_bind_widget_table
+054	crcirc	prefix	8/8	game	game/frontend		crcirc 8	src/game/frontend/seg054_crcirc.c	crcirc_get_current_tier, crcirc_load_circdef, crcirc_fill_standings_list, crcirc_update_standings_view, crcirc_bind_widget_table, crcirc_init_screen
+055	crtsel	prefix	15/15	game	game/frontend		crtsel 15	src/game/frontend/seg055_crtsel.c	crtsel_update_tier_locks, crtsel_on_tier_chosen, crtsel_draw_cheat_row, crtsel_close_overlay, crtsel_draw_cheat_list, crtsel_show_cheat_list
+056	crupg	prefix	15/15	game	game/frontend		crupg 15	src/game/frontend/seg056_crupg.c	crupg_get_level_price, crupg_build_level_labels, crupg_format_price_label, crupg_refresh_screen, crupg_get_stat_level, crupg_get_stat_after_damage
+057	ctrlin	prefix	9/9	game	game/input		ctrlin 9	src/game/input/seg057_ctrlin.c	ctrlin_init, ctrlin_poll_joysticks, ctrlin_register_device, ctrlin_joy_button_down, ctrlin_joy_pov_matches, ctrlin_get_axis_value
+058	patchui	prefix	25/25	game	game/net		patchui 25	src/game/net/seg058_patchui.c	patchui_build_restart_cmdline, patchui_get_restart_cmdline, patchui_get_patch_path, patchui_show_dialog, patchui_load_spinner_images, patchui_load_button_images
+059	render	manual	50/50	game	game/render		render 50	src/game/render/seg059_render.c	render_talloc, render_reset_textures, render_invalidate_state_cache, render_setstate, render_set_states_default_a, render_set_states_default_b
+060	dinput	prefix	32/32	game	game/input		dinput 32	src/game/input/seg060_dinput.c	dinput_init, dinput_shutdown, dinput_init_mouse, dinput_set_mouse_pos, dinput_set_mouse_bounds, dinput_poll_mouse
+061	rand	prefix	3/3	game	game/core		rand 3	src/game/core/seg061_rand.c	rand_set_seed_pair, rand_nop_stub, rand_seed
+062	uianim	prefix	13/13	game	game/frontend		uianim 13	src/game/frontend/seg062_uianim.c	uianim_reset, uianim_pause, uianim_resume, uianim_set_rate, uianim_draw, uianim_nop_ret0_a
+063	audioopt	prefix	16/16	game	game/frontend		audioopt 16	src/game/frontend/seg063_audioopt.c	audioopt_audio_dedupe_slots, audioopt_audio_cb_fix_slot_a, audioopt_audio_cycle_slot_a, audioopt_audio_cb_fix_slot_b, audioopt_audio_cycle_slot_b, audioopt_audio_cb_fix_slot_c
+064	audioopt_audio_cb	prefix	15/24	game	game/frontend		audioopt 24	src/game/frontend/seg064_audioopt_audio_cb.c	audioopt_audio_restore_settings, audioopt_audio_set_item_table_b, audioopt_audio_cb_set_slider_cf0, audioopt_audio_cb_set_slider_cfc, audioopt_audio_cb_set_slider_d00, audioopt_audio_cb_set_slider_a
+065	camopt	prefix	5/6	game	game/frontend		camopt 6	src/game/frontend/seg065_camopt.c	camopt_camopt_confirm_cb, camopt_camopt_check_duplicates, camopt_nop_ret0_b, camopt_camopt_screen_init, camopt_camopt_ensure_default, camopt_camopt_on_menu_select
+066	cardb	prefix	145/145	game	game/db		cardb 145	src/game/db/seg066_cardb.c	cardb_consume_exist_marker, cardb_find_free_slot_name, cardb_alloc_user_car_dir_name, cardb_find_first_subdir, cardb_find_next_subdir, cardb_find_first_file
+067	career	prefix	33/37	game	game/frontend		career 33, cardb 4	src/game/frontend/seg067_career.c	career_parse_circuit_name, career_select_event_slot, career_fill_event_text, career_fill_event_entries, career_set_handler_table, career_enter_event_results
+068	ctrlcfg	prefix	29/29	game	game/frontend		ctrlcfg 29	src/game/frontend/seg068_ctrlcfg.c	ctrlcfg_all_actions_bound, ctrlcfg_poll_input_event, ctrlcfg_binding_device_ok, ctrlcfg_update_binding_status, ctrlcfg_draw_binding, ctrlcfg_draw_screen
+069	colpick	prefix	26/26	game	game/frontend		colpick 26	src/game/frontend/seg069_colpick.c	colpick_build_hue_texture, colpick_load_current_color, colpick_validate_state, colpick_apply_color, colpick_open, colpick_accept
+070	netmenu	prefix	39/39	game	game/net		netmenu 39	src/game/net/seg070_netmenu.c	netmenu_set_flag_ptr, netmenu_text_not_blank, netmenu_enum_draw_frame_cb, netmenu_refresh_session_list, netmenu_show_version_mismatch, netmenu_show_game_options
+071	ui_credits	manual	37/37	game	game/frontend		ui 37	src/game/frontend/seg071_ui_credits.c	ui_draw_text_shadow, ui_draw_number_shadow, ui_minigame_reset, ui_minigame_pick_photo, ui_minigame_draw, ui_credits_step_entry
+072	ui_dialog	manual	108/108	game	game/frontend		ui 108	src/game/frontend/seg072_ui_dialog.c	ui_point_in_rect, ui_is_printable_char, ui_is_printable_char_wrap1, ui_str_all_printable, ui_is_alpha_or_space, ui_str_all_alpha_or_space
+073	feflag	ea	2/2	game	game/frontend	frontend\feflag.c	feflag 2	src/game/frontend/seg073_feflag.c	feflag_parse_flag, feflag_parse_flag_obj
+074	fesliders	prefix	17/17	game	game/frontend		fesliders 17	src/game/frontend/seg074_fesliders.c	fesliders_restore_saved, fesliders_master_changed, fesliders_set_value1, fesliders_set_value0, fesliders_set_value2, fesliders_set_value3_exclusive
+075	fefx	ea	3/3	game	game/frontend	frontend\fefx.c	fefx 3	src/game/frontend/seg075_fefx.c	fefx_transition_init, fefx_transition_done, fefx_transition_draw
+076	gfxopt	prefix	27/27	game	game/frontend		gfxopt 27	src/game/frontend/seg076_gfxopt.c	gfxopt_enable_if_mode_flag_clear, gfxopt_hide_if_mode_flag_clear, gfxopt_show_if_setting_is_1, gfxopt_disable_if_hw_flag, gfxopt_hide_if_hw_flag, gfxopt_disable_and_hide_if_hw_flag
+077	grid	prefix	109/109	game	game/frontend		grid 109	src/game/frontend/seg077_grid.c	grid_get_row_count, grid_get_col_count, grid_get_sort_column, grid_free_column_node, grid_free_cell, grid_free_row
+078	hudopt	prefix	17/17	game	game/frontend		hudopt 17	src/game/frontend/seg078_hudopt.c	hudopt_screen_init, hudopt_update_entries, hudopt_cancel_handler, hudopt_apply_player, hudopt_layout_images, hudopt_layout_full_screen
+079	mnuload	prefix	19/28	game	game/frontend		mnuload 19, trksel 9	src/game/frontend/seg079_mnuload.c	trksel_update_label_text, trksel_enable_by_game_mode_a, trksel_disable_if_mode_1_2_4, trksel_update_description_speech, trksel_set_screen_data, trksel_reset_description_state
+080	setupscr	prefix	14/14	game	game/frontend		setupscr 14	src/game/frontend/seg080_setupscr.c	setupscr_enable_and_show_entry, setupscr_disable_if_mode_1_or_2, setupscr_disable_and_hide_if_mode_1_or_2, setupscr_show_message_a, setupscr_show_message_b, setupscr_pre_update_a
+081	menu	manual	71/71	game	game/frontend		menu 71	src/game/frontend/seg081_menu.c	menu_draw_hint_box, menu_set_hint_text, menu_clear_hint_text, menu_disable_escape, menu_enable_escape, menu_is_escape_disabled
+082	fxpart	prefix	9/9	game	game/render		fxpart 9	src/game/render/seg082_fxpart.c	fxpart_find_free_slot, fxpart_update_all, fxpart_draw_all, fxpart_stub_return_arg_a, fxpart_clear_all_a, fxpart_stub_return_arg_b
+083	pause	prefix	24/24	game	game/frontend		pause 24	src/game/frontend/seg083_pause.c	pause_hide_ghideme_entries, pause_confirm_menu_cb, pause_show_confirm_menu, pause_menu_cb, pause_show_menu, pause_show_confirm_menu_40d
+084	barw	prefix	16/16	game	game/frontend		barw 16	src/game/frontend/seg084_barw.c	barw_load_images, barw_set_value, barw_set_value2, barw_set_text_id, barw_set_text_ptr, barw_set_hit_rect
+085	results	prefix	59/59	game	game/frontend		results 59	src/game/frontend/seg085_results.c	results_show_message_text, results_clear_pending_tier, results_set_pending_tier, results_delete_pending_tier, results_process_career_progress, results_save_ko_cb
+086	fe_repair	prefix	18/19	game	game/frontend		fe 19	src/game/frontend/seg086_fe_repair.c	fe_repair_refresh_bars, fe_repair_summarize_damage, fe_repair_calc_costs, fe_repair_update_buttons, fe_repair_body_callback, fe_repair_engine_callback
+087	fe_text	manual	57/57	game	game/frontend		fe 57	src/game/frontend/seg087_fe_text.c	fe_font_free_all, fe_font_load_all, fe_font_reload_if_lost, fe_color_apply_alpha, fe_text_set_color, fe_text_set_param1
+088	fe_dialogs	manual	62/62	game	game/frontend		fe 62	src/game/frontend/seg088_fe_dialogs.c	fe_set_entry_flag1_if_enabled, fe_show_dialog_ok_cancel, fe_career_driver_confirm_cb, fe_driver_delete_confirm_cb, fe_driver_name_entry_cb, fe_save_name_entry_cb_a
+089	fe_results	manual	29/29	game	game/frontend		fe 29	src/game/frontend/seg089_fe_results.c	fe_racer_is_remote_human, fe_award_race_points, fe_clear_race_tables, fe_update_race_results_mode4, fe_update_points_mode1, fe_update_points_mode2
+090	fe_textbox	manual	7/7	game	game/frontend		fe 7	src/game/frontend/seg090_fe_textbox.c	fe_textbox_draw, fe_textbox_input, fe_textbox_init_scrollbar_rect, fe_return_arg_d, fe_lookup_icon_ids, fe_return_arg_c
+091	colorsel	prefix	14/22	game	game/frontend		colorsel 14, evdesc 8	src/game/frontend/seg091_colorsel.c	evdesc_load_page_images, evdesc_update_fade, evdesc_draw_title, evdesc_draw, evdesc_render_page_image, evdesc_start_intro_speech
+092	dpad	prefix	11/11	game	game/frontend		dpad 11	src/game/frontend/seg092_dpad.c	dpad_hit_test_arrow, dpad_hit_test_center, dpad_get_hover_dir, dpad_send_direction, dpad_draw, dpad_input
+093	uiedit	prefix	36/36	game	game/frontend		uiedit 36	src/game/frontend/seg093_uiedit.c	uiedit_numeric_key_filter, uiedit_int_draw, uiedit_int_show_range_msg, uiedit_int_key, uiedit_int_layout, uiedit_int_init
+094	fewid	prefix	68/68	game	game/frontend		fewid 68	src/game/frontend/seg094_fewid.c	fewid_trans_set_enter, fewid_trans_set_leave, fewid_trans_set_idle, fewid_trans_set_hidden, fewid_trans_is_enter, fewid_trans_is_leave
+095	carview	prefix	15/15	game	game/frontend		carview 15	src/game/frontend/seg095_carview.c	carview_set_scale_offset, carview_load_textures, carview_update_textures, carview_draw_quads, carview_refresh_selection, carview_draw
+096	txtlist	prefix	13/13	game	game/frontend		txtlist 13	src/game/frontend/seg096_txtlist.c	txtlist_draw, txtlist_move_mouse_to_selection, txtlist_select_next, txtlist_select_prev, txtlist_hit_scrollbar, txtlist_in_scrollbar
+097	car3d	prefix	53/53	game	game/render		car3d 53	src/game/render/seg097_car3d.c	car3d_darken_image_by_max_channel, car3d_load_3dobj_archive, car3d_create_light_textures, car3d_free_3dobj_archive, car3d_clear_light_textures, car3d_build_glow_quad
+098	slider	prefix	38/38	game	game/frontend		slider 38	src/game/frontend/seg098_slider.c	slider_layout_parts, slider_load_images, slider_hit_test_part, slider_find_part_under_mouse, slider_get_track_left, slider_get_track_right
+099	standings	prefix	21/21	game	game/frontend		standings 21	src/game/frontend/seg099_standings.c	standings_draw_scroll_arrow, standings_fill_hover_rect, standings_highlight_row, standings_hit_test_rows, standings_draw_lap_value_popup, standings_draw_lap_time_popup
+100	fog	prefix	7/7	game	game/render		fog 7	src/game/render/seg100_fog.c	fog_get_amount, fog_get_gray_color, fog_set_color, fog_set_amount, fog_set_amount_scaled, fog_set
+101	fhandle	prefix	3/3	game	game/core		fhandle 3	src/game/core/seg101_fhandle.c	fhandle_set_vtable, fhandle_init_table, fhandle_free_table
+102	ffb	prefix	30/30	game	game/input		ffb 30	src/game/input/seg102_ffb.c	ffb_reset_vibration_effect, ffb_start_vibration_effect, ffb_unload_vibration_effect, ffb_set_gain, ffb_find_device, ffb_create_effects
+103	game_setup	manual	44/44	game	game/core		game 44	src/game/core/seg103_game_setup.c	game_name_length_ok, game_noop_a, game_init_locale_from_language, game_init_option_lookup_values, game_apply_player_colors, game_reset_config_to_defaults
+104	ghost	prefix	17/17	game	game/race		ghost 17	src/game/race/seg104_ghost.c	ghost_save_file, ghost_pack_rotation, ghost_unpack_position, ghost_pack_position, ghost_interpolate_poses, ghost_get_record_ptr
+105	gamedata	prefix	12/12	game	game/db		gamedata 12	src/game/db/seg105_gamedata.c	gamedata_get_track_dir_name, gamedata_get_track_text, gamedata_init_input_after_load, gamedata_load_track_audio, gamedata_unload_noop, gamedata_config_ids_from_indices
+106	sky	prefix	37/37	game	game/render		sky 37	src/game/render/seg106_sky.c	sky_load_config, sky_noop_a, sky_load_cloud_textures, sky_load_sun_texture, sky_load_textures, sky_init_cloud_grid
+107	hud	prefix	31/31	game	game/hud		hud 31	src/game/hud/seg107_hud.c	hud_reset_state, hud_reset_player, hud_load_font, hud_init, hud_free_font, hud_set_layout
+108	hudclip	prefix	3/3	game	game/hud		hudclip 3	src/game/hud/seg108_hudclip.c	hudclip_line_to_rect, hudclip_set_rect, hudclip_draw_textured_quad
+109	dash	prefix	10/10	game	game/hud		dash 10	src/game/hud/seg109_dash.c	dash_parse_part_ranges, dash_is_loaded, dash_load, dash_unload, dash_draw_part, dash_get_eye_offset
+110	hud_draw	prefix	31/38	game	game/hud		hud 38	src/game/hud/seg110_hud_draw.c	hud_measure_layout, hud_draw_panel_frame, hud_draw_panel_corners, hud_draw_lap_text, hud_draw_speedometer, hud_draw_speedo_needle_a
+111	minimap	prefix	17/17	game	game/hud		minimap 17	src/game/hud/seg111_minimap.c	minimap_world_to_screen, minimap_draw_marker, minimap_draw_car_heading, minimap_draw_car_marker, minimap_update_clip_flag, minimap_init_outline_and_colors
+112	ctrlpoll	prefix	15/15	game	game/input		ctrlpoll 15	src/game/input/seg112_ctrlpoll.c	ctrlpoll_load_bindings_from_config, ctrlpoll_init, ctrlpoll_poll_inputs, ctrlpoll_fetch_remote_state, ctrlpoll_nav_step_index, ctrlpoll_nav_step_value
+113	ctrlpreset	prefix	23/25	game	game/input		ctrlpreset 23, panorama 2	src/game/input/seg113_ctrlpreset.c	panorama_load_textures, panorama_draw, ctrlpreset_get_settings, ctrlpreset_apply_defaults_for_devices, ctrlpreset_store_settings, ctrlpreset_get_settings_copy
+114	glow	prefix	8/8	game	game/render		glow 8	src/game/render/seg114_glow.c	glow_save_table_to_ini, glow_load_table_from_ini, glow_get_active_color, glow_queue_sprite, glow_queue_car_ground_quad, glow_queue_billboard
+115	list	prefix	19/19	game	game/core		list 19	src/game/core/seg115_list.c	list_stub_noop_a, list_stub_noop_b, list_stub_noop_c, list_stub_noop_d, list_stub_noop_e, list_create
+116	listbox	prefix	12/12	game	game/frontend		listbox 12	src/game/frontend/seg116_listbox.c	listbox_stub_noop_a, listbox_stub_noop_b, listbox_init, listbox_stub_noop_c, listbox_draw, listbox_update_scrollbar
+117	lightning	prefix	7/7	game	game/render		lightning 7	src/game/render/seg117_lightning.c	lightning_clear_pool, lightning_get_active_params, lightning_alloc_node, lightning_build_branch, lightning_spawn, lightning_update
+118	loadscr	prefix	7/7	game	game/frontend		loadscr 7	src/game/frontend/seg118_loadscr.c	loadscr_draw_status_text, loadscr_draw_slide, loadscr_build_slide_tiles, loadscr_show_slide, loadscr_scale_quad_to_screen, loadscr_draw_progress_bar
+119	mad	prefix	15/15	game	game/render		mad 15	src/game/render/seg119_mad.c	mad_init_frame_buffers, mad_free_frame_buffers, mad_get_free_frame_buffer, mad_queue_frame, mad_present_due_frame, mad_get_display_status
+120	vmath	prefix	10/10	game	game/core		vmath 10	src/game/core/seg120_vmath.c	vmath_lerp_argb, vmath_vec3_distance, vmath_rotate_vec3_by_axes, vmath_wrap_unit_float, vmath_point_height_in_frame, vmath_triangle_to_basis
+121	menucom	ea	25/25	game	game/net	frontend\menucom.c	menucom 25	src/game/net/seg121_menucom.c	menucom_init, menucom_shutdown, menucom_apply_session_settings, menucom_poll_state_changes, menucom_publish_players_to_ui, menucom_toggle_slot_flag
+122	uibind	prefix	9/9	game	game/frontend		uibind 9	src/game/frontend/seg122_uibind.c	uibind_find_entry_index, uibind_call_init_callbacks, uibind_bind_table, uibind_bind_screen_table, uibind_dispatch_cb18, uibind_dispatch_cb0c_a
+123	vbuf	prefix	10/10	game	game/render		vbuf 10	src/game/render/seg123_vbuf.c	vbuf_flush_quads, vbuf_reset_pool, vbuf_alloc_vertex_top, vbuf_alloc_vertex_bottom, vbuf_alloc_vertices_bottom, vbuf_add_quad
+124	mouse	prefix	12/12	game	game/input		mouse 12	src/game/input/seg124_mouse.c	mouse_add_button_flags, mouse_set_position, mouse_poll_wheel_key, mouse_poll_click_key, mouse_get_cursor_type, mouse_set_cursor_type
+125	mrc	prefix	65/65	game	game/render		mrc 65	src/game/render/seg125_mrc.c	mrc_get_part_size, mrc_mirror_model_x, mrc_scale_part_verts, mrc_set_texture_mem_limit, mrc_set_texture_alloc_hook, mrc_classify_part_name
+126	net	manual	34/34	game	game/net		net 34	src/game/net/seg126_net.c	net_reset_state, net_join_game, net_host_game, net_select_provider, net_enum_sessions, net_create_session
+127	ras	prefix	10/10	game	game/net		ras 10	src/game/net/seg127_ras.c	ras_has_network_connection, ras_check_winsock_socket, ras_get_entry_names, ras_dial_entry, ras_hangup_and_wait, ras_all_functions_loaded
+128	rbody	prefix	37/37	game	game/race		rbody 37	src/game/race/seg128_rbody.c	rbody_calc_up_in_local_axes, rbody_is_settled_on_ground, rbody_damp_velocity_in_ground_frame, rbody_save_last_valid_pos, rbody_scale_float_to_int, rbody_update_ground_point
+129	main	prefix	20/21	game	game/core		main 20, game 1	src/game/core/seg129_main.c	main_disable_audiocd_autoplay, main_restore_audiocd_autoplay, main_init_subsystems, main_shutdown_subsystems, main_free_game_resources, main_poll_load_abort
+130	main_parse_cmd_line	prefix	1/1	game	game/core		main 1	src/game/core/seg130_main_parse_cmd_line.c	main_parse_command_line
+131	nps	prefix	13/13	game	game/net		nps 13	src/game/net/seg131_nps.c	nps_stub_missing_export, nps_stub_unloaded_dll, nps_load_dlls, nps_load_dll, nps_is_develop_mode, nps_read_reg_path_value
+132	packet	ea	38/62	game	game/net	game\packet.c	cardyn 38, packet 22, main 1, lang 1	src/game/net/seg132_packet.c	packet_send, packet_reset_state, packet_init_conn_callbacks, packet_dispatch_message, packet_on_conn_closed, packet_should_cancel
+133	cfgtbl	prefix	10/10	game	game/db		cfgtbl 10	src/game/db/seg133_cfgtbl.c	cfgtbl_parse_int_array, cfgtbl_parse_float_array, cfgtbl_find_first_type_c_entry, cfgtbl_match_line_key, cfgtbl_read_line_upper, cfgtbl_apply_defaults
+134	platform	ea	30/30	game	game/core	game\platform.c	platform 30	src/game/core/seg134_platform.c	platform_get_tick_count, platform_alloc_8mb_block, platform_free_block, platform_check_directx_and_load_driver, platform_probe_thrash_states, platform_init_thrash_driver
+135	evpanel	prefix	28/28	game	game/frontend		evpanel 28	src/game/frontend/seg135_evpanel.c	evpanel_update_cash_text, evpanel_cb_return_0, evpanel_set_entry_flag80, evpanel_clear_entry_flag80, evpanel_show_hide_group, evpanel_select_page
+136	quat_mat3	manual	11/25	game	game/core		quat 11, mat3 10, pres3d 4	src/game/core/seg136_quat_mat3.c	pres3d_cb_return_0, pres3d_init_screen, pres3d_cb_return_0_b, pres3d_finish_speech, quat_fx_lerp_pose, quat_fx_lerp
+137	cardraw	prefix	39/39	game	game/render		cardraw 39	src/game/render/seg137_cardraw.c	cardraw_draw_license_plate, cardraw_plate_char_upper, cardraw_load_plate_textures, cardraw_calc_driver_offset, cardraw_set_siren_colors, cardraw_recolor_texture
+138	netscore	prefix	10/10	game	game/net		netscore 10	src/game/net/seg138_netscore.c	netscore_fetch_highscore_data, netscore_fetch_ranking, netscore_report_race_result, netscore_poll_and_compare_stats, netscore_store_stats_to_record, netscore_reset_highscore_data
+139	viv	prefix	4/4	game	game/db		viv 4	src/game/db/seg139_viv.c	viv_load_header, viv_close, viv_find_entry_by_path, viv_find_entry
+140	rframe	prefix	38/38	game	game/render		rframe 38	src/game/render/seg140_rframe.c	rframe_reset_arena, rframe_init_arena, rframe_free_arena, rframe_make_list_range, rframe_select_list_range, rframe_clear_list
+141	replay	prefix	29/29	game	game/race		replay 29	src/game/race/seg141_replay.c	replay_reset_mode, replay_update_auto_camera, replay_rle_encode_block, replay_camera_hold_expired, replay_start_camera_hold, replay_rle_decode_block
+142	csv	prefix	5/5	game	game/db		csv 5	src/game/db/seg142_csv.c	csv_is_number_char, csv_read_number, csv_count_rows_cols, csv_find_cell, csv_get_cell
+143	logon	prefix	9/9	game	game/net		logon 9	src/game/net/seg143_logon.c	logon_screen_init, logon_stub_return_0_a, logon_stub_return_0_b, logon_on_escape, logon_draw_account_info, logon_show_login_dialog
+144	persona	prefix	19/29	game	game/net		persona 19, lobby 10	src/game/net/seg144_persona.c	persona_screen_init, persona_screen_update, persona_screen_free, persona_load_list, persona_on_escape, persona_on_create_pressed
+145	lobby	prefix	18/18	game	game/net		lobby 18	src/game/net/seg145_lobby.c	lobby_screen_init, lobby_screen_update, lobby_screen_free, lobby_on_escape, lobby_connect_selected, lobby_list_take_dirty
+146	room	prefix	15/15	game	game/net		room 15	src/game/net/seg146_room.c	room_screen_init, room_screen_update, room_noop_ret0, room_leave, room_join_selected, room_create_hosted
+147	npsq	prefix	61/61	game	game/net		npsq 61	src/game/net/seg147_npsq.c	npsq_thread_main, npsq_start, npsq_stop, npsq_post_command, npsq_dispatch_pending, npsq_is_queue_idle
+148	roger_launch	prefix	3/3	game	game/net		roger 3	src/game/net/seg148_roger_launch.c	roger_launch_app, roger_launch_for_ip, roger_launch_leave
+149	cblist	prefix	6/6	game	game/core		cblist 6	src/game/core/seg149_cblist.c	cblist_skip_this_frame, cblist_create, cblist_destroy, cblist_insert, cblist_remove, cblist_call_all
+150	screen	ea	22/22	game	game/render	game\screen.c	screen 22	src/game/render/seg150_screen.c	screen_update_border_quads, screen_get_mode_size, screen_update_letterbox, screen_setup_view_rects, screen_draw_border_quads, screen_step_view_size
+151	scrollbar	prefix	7/7	game	game/frontend		scrollbar 7	src/game/frontend/seg151_scrollbar.c	scrollbar_clear_callback, scrollbar_cb_nop_a, scrollbar_init, scrollbar_cb_nop_b, scrollbar_draw, scrollbar_key_handler
+152	netstart	prefix	5/5	game	game/net		netstart 5	src/game/net/seg152_netstart.c	netstart_begin_session, netstart_store_peer_info, netstart_fill_name_list, netstart_init_packet_session, netstart_negotiate_roles
+153	sim	ea	15/15	game	game/race	game\sim.c	sim 15	src/game/race/seg153_sim.c	sim_save_screenshot_tga, sim_init_race, sim_reset_race, sim_call_4c1ea0, sim_free_game_resources, sim_run_tick
+154	netsetup	prefix	11/11	game	game/net		netsetup 11	src/game/net/seg154_netsetup.c	netsetup_init_lock, netsetup_clear_state, netsetup_shutdown, netsetup_pause_sync, netsetup_poll_peers, netsetup_handle_pause_packet
+155	ovlpanel_draw	prefix	15/18	game	game/hud		ovlpanel 18	src/game/hud/seg155_ovlpanel_draw.c	ovlpanel_draw_flat_quad, ovlpanel_draw_textured_quad, ovlpanel_draw_textured_rect, ovlpanel_draw_flat_rect, ovlpanel_draw_bevel_frame, ovlpanel_draw_frame_and_header
+156	loadstg_run_race	prefix	1/1	game	game/race		loadstg 1	src/game/race/seg156_loadstg_run_race.c	loadstg_run_race_load_stage
+157	inpsync	prefix	15/15	game	game/input		inpsync 15	src/game/input/seg157_inpsync.c	inpsync_init_session, inpsync_reset_queues, inpsync_shutdown, inpsync_push_input, inpsync_push_input_catchup, inpsync_commit_frame
+158	skid	prefix	6/6	game	game/render		skid 6	src/game/render/seg158_skid.c	skid_project_mark_verts, skid_add_mark_segment, skid_draw_view, skid_alloc_buffers, skid_reset_buffers, skid_free_buffers
+159	prop	prefix	14/14	game	game/race		prop 14	src/game/race/seg159_prop.c	prop_reset_all, prop_noop, prop_free_all, prop_find_free_slot, prop_place_on_track_node, prop_load_fce
+160	zsort	prefix	18/18	game	game/render		zsort 18	src/game/render/seg160_zsort.c	zsort_compute_depth_range, zsort_bucket_insert_sorted, zsort_concat_buckets, zsort_sort_poly_list, zsort_clear_far_buckets, zsort_merge_list_at_depth
+161	netsync	prefix	19/19	game	game/net		netsync 19	src/game/net/seg161_netsync.c	netsync_init_lock_and_nps, netsync_clear_remote_state, netsync_shutdown, netsync_send_car_state, netsync_on_car_state_packet, netsync_send_finish_packet
+162	sound	prefix	29/29	game	game/audio		sound 29	src/game/audio/seg162_sound.c	sound_reset_state, sound_stop_aux_sound, sound_clear_mute_flag, sound_stop_channel_sounds, sound_play_queued_sound, sound_update_channel
+163	spikes	prefix	9/9	game	game/race		spikes 9	src/game/race/seg163_spikes.c	spikes_calc_lane_offset, spikes_calc_edge_point, spikes_clear_all_a, spikes_clear_all_b, spikes_clear_all_c, spikes_deploy
+164	particle	prefix	21/21	game	game/render		particle 21	src/game/render/seg164_particle.c	particle_alloc_slot, particle_emit_rotated, particle_spawn, particle_spawn_children, particle_emit_directed_spray, particle_emit_random_spin
+165	madstrm	prefix	17/17	game	game/render		madstrm 17	src/game/render/seg165_madstrm.c	madstrm_init_frame_buffers, madstrm_free_frame_buffers, madstrm_get_free_frame_buffer, madstrm_queue_frame_by_time, madstrm_start_clock, madstrm_get_elapsed_time
+166	standing	prefix	17/17	game	game/race		standing 17	src/game/race/seg166_standing.c	standing_reset_and_sort, standing_compare_racers, standing_sort_racers, standing_get_racer_place, standing_get_ranked_count, standing_get_racer_by_place
+167	raceres	prefix	10/10	game	game/race		raceres 10	src/game/race/seg167_raceres.c	raceres_format_scaled_value, raceres_format_time, raceres_get_string_by_id, raceres_peek_flag_0x10, raceres_count_leading_flag_0x20, raceres_any_racer_flag_0x28
+168	stream	prefix	36/36	game	game/core		stream 36	src/game/core/seg168_stream.c	stream_validate_handle, stream_ring_pos_outside, stream_release_bytes, stream_alloc_request, stream_enqueue_request, stream_find_request
+169	font	prefix	7/7	game	game/frontend		font 7	src/game/frontend/seg169_font.c	font_unused_mouse_cell_index, font_draw_dropdown_list, font_unused_return_zero, font_unused_identity, font_init_dropdown_list, font_dropdown_handle_key
+170	font	prefix	18/18	game	game/frontend		font 18	src/game/frontend/seg170_font.c	font_nop_a, font_nop_b, font_queue_text, font_free, font_load, font_draw_text
+171	textsys	ea	2/4	game	game/frontend	frontend\textsys.c	textsys 2, text 2	src/game/frontend/seg171_textsys.c	textsys_free_table, text_load, textsys_get_special_string, text_get
+172	texture	prefix	47/47	game	game/render		texture 47	src/game/render/seg172_texture.c	texture_format_bits_per_pixel, texture_classify_alpha_4444, texture_classify_alpha_8888, texture_has_zero_nibble_4bpp, texture_classify_alpha_8bit_palette, texture_has_transparent_1555
+173	thrashed	ea	50/50	game	game/frontend	frontend\thrashed.c	thrashed 50	src/game/frontend/seg173_thrashed.c	thrashed_compute_vertex_outcodes, thrashed_compute_triangle_outcodes, thrashed_clear_cursor_textures, thrashed_clear_window, thrashed_clear_all_pages, thrashed_release_clear_guard
+174	trkfx	prefix	5/5	game	game/render		trkfx 5	src/game/render/seg174_trkfx.c	trkfx_spawn_emitter_burst, trkfx_update_emitters, trkfx_queue_special_glow, trkfx_reset, trkfx_noop
+175	skidemit	prefix	6/6	game	game/render		skidemit 6	src/game/render/seg175_skidemit.c	skidemit_clear_wheel_chain, skidemit_compute_edge_points, skidemit_update_wheel_mark, skidemit_init_wheel_state, skidemit_reset_wheel_state, skidemit_noop
+176	loadstg2_run_final	prefix	1/1	game	game/race		loadstg2 1	src/game/race/seg176_loadstg2_run_final.c	loadstg2_run_final_load_stage
+177	camview	prefix	5/5	game	game/render		camview 5	src/game/render/seg177_camview.c	camview_get_fov_degrees, camview_setup_projection, camview_apply_player_view, camview_apply_camera_view, camview_project_verts_with_attr
+178	chatlist	prefix	55/55	game	game/net		chatlist 55	src/game/net/seg178_chatlist.c	chatlist_init, chatlist_return_zero, chatlist_select_default_tab, chatlist_update, chatlist_poll_server, chatlist_update_buttons
+179	carspec	prefix	16/16	game	game/db		carspec 16	src/game/db/seg179_carspec.c	carspec_set_valid, carspec_get_valid, carspec_get_id_ptr, carspec_find_by_id, carspec_find_free_slot, carspec_get_data_by_id
+180	vidwall	prefix	37/37	game	game/render		vidwall 37	src/game/render/seg180_vidwall.c	vidwall_noop_a, vidwall_noop_b, vidwall_reset_tiles, vidwall_shade_cell, vidwall_setup_layout, vidwall_fade_color
+181	weather	prefix	17/17	game	game/render		weather 17	src/game/render/seg181_weather.c	weather_reset, weather_load_textures, weather_get_type, weather_init_params, weather_update_wind_offset, weather_reset_view_particles
+182	prof	prefix	6/11		game/core		prof 6, ddovl 5	src/game/core/seg182_prof.c	ddovl_blit_frame, ddovl_init, ddovl_present_frame, ddovl_release_surface, ddovl_get_mode, prof_find_free_slot
+183	heap	prefix	16/20	plat	lib/plat		heap 16, mem 4	src/lib/plat/seg183_heap.c	heap_find_free_block_fit, heap_find_largest_free_block, heap_insert_free_block, heap_unlink_free_block, heap_return_one, heap_write_block_header
+191	event	prefix	15/29	plat	lib/plat		event 15, thread 11, plat 3	src/lib/plat/seg191_event.c	event_wait_any, thread_entry_trampoline, thread_init_main_info, thread_create, thread_create_ex, thread_terminate
+192	exit	prefix	2/3	rt	lib/rt		exit 2, rt 1	src/lib/rt/seg192_exit.c	rt_nop_stub, exit, _exit
+194	mat3_make	prefix	4/4	math	lib/math		mat3 4	src/lib/math/seg194_mat3_make.c	mat3_make_rot_x, mat3_make_rot_y, mat3_make_rot_z, mat3_make_axis_angle
+195	vec3	prefix	4/4	math	lib/math		vec3 4	src/lib/math/seg195_vec3.c	vec3_array_add, vec3_array_sub, vec3_array_scale, vec3_distance
+196	mat3	prefix	2/2	math	lib/math		mat3 2	src/lib/math/seg196_mat3.c	mat3_scale_columns, mat3_transpose
+197	vec3	prefix	6/6	math	lib/math		vec3 6	src/lib/math/seg197_vec3.c	vec3_cross, vec3_cross_normalize, vec3_normalize, vec3_dot, vec3_array_dot, vec3_normalize_scale
+198	math	prefix	5/9	math	lib/math		math 5, sin 1, cos 1, sincos 1	src/lib/math/seg198_math.c	math_fmul, math_fdiv, math_frecip, math_fpass, sin_rev, cos_rev
+199	mat3	prefix	3/5	math	lib/math		mat3 3, rand 2	src/lib/math/seg199_mat3.c	mat3_rotate_x, mat3_rotate_y, mat3_rotate_z, rand_step, rand_set_seed
+201	vec3	prefix	2/2	math	lib/math		vec3 2	src/lib/math/seg201_vec3.c	vec3_angle_between, vec3_length
+203	math	prefix	3/6	math	lib/math		math 3, memfill 2, memclear 1	src/lib/math/seg203_math.c	memclear, memfill_byte, memfill, math_fpatan, math_stub_547d96, math_fpatan_b
+204	file_exists	prefix	1/1	plat	lib/plat		file 1	src/lib/plat/seg204_file_exists.c	file_exists
+207	sndbank_open	prefix	1/1	sound	lib/snd		sndbank 1	src/lib/snd/seg207_sndbank_open.c	sndbank_open
+208	sndbank_get_size	prefix	1/1	sound	lib/snd		sndbank 1	src/lib/snd/seg208_sndbank_get_size.c	sndbank_get_size
+209	sndbank_relocate_to	prefix	1/1	sound	lib/snd		sndbank 1	src/lib/snd/seg209_sndbank_relocate_to.c	sndbank_relocate_to
+210	sndbank_add_sample	prefix	1/1	sound	lib/snd		sndbank 1	src/lib/snd/seg210_sndbank_add_sample.c	sndbank_add_sample
+211	sndbank_entry_size	prefix	1/1	sound	lib/snd		sndbank 1	src/lib/snd/seg211_sndbank_entry_size.c	sndbank_get_entry_size
+212	sndbank_move_entry	prefix	1/1	sound	lib/snd		sndbank 1	src/lib/snd/seg212_sndbank_move_entry.c	sndbank_move_entry_to
+214	file_load_alloc	prefix	2/2	plat	lib/plat		file 2	src/lib/plat/seg214_file_load_alloc.c	file_load_alloc, file_load_alloc_nohook
+215	bcopy	prefix	1/1	plat	lib/plat		bcopy 1	src/lib/plat/seg215_bcopy.c	bcopy
+216	timer	prefix	7/7	plat	lib/plat		timer 7	src/lib/plat/seg216_timer.c	timer_thread_main, timer_callback_thread_main, timer_set_callback, timer_mm_callback, timer_dec_pause, timer_stop
+217	snd_driver	manual	12/13	sound	lib/snd		snd 12, plat 1	src/lib/snd/seg217_snd_driver.c	snd_voice_update_thunk, snd_calc_pan_vector_thunk, plat_wprintf_flush, snd_decode_to_pcm16, snd_load_driver, snd_unload_driver
+218	cpu	prefix	2/3	plat	lib/plat		cpu 2, snd 1	src/lib/plat/seg218_cpu.c	cpu_detect_features, cpu_test_flag_stub, snd_set_quality_byte
+219	snd_fade_stream	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg219_snd_fade_stream.c	snd_fade_stream
+220	snd_set_stream_level	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg220_snd_set_stream_level.c	snd_set_stream_level
+221	snd_init	manual	3/3	sound	lib/snd		snd 3	src/lib/snd/seg221_snd_init.c	snd_init, snd_shutdown, snd_pick_output_format
+222	snd_init_play_params	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg222_snd_init_play_params.c	snd_init_play_params
+223	snd_calc	prefix	2/2	sound	lib/snd		snd 2	src/lib/snd/seg223_snd_calc.c	snd_calc_buffer_size_a, snd_calc_stream_buffer_size
+224	sndplay	prefix	18/18	sound	lib/snd		sndplay 18	src/lib/snd/seg224_sndplay.c	sndplay_destroy_all, sndplay_get_player, sndplay_remove_queue_entry, sndplay_consume_cb, sndplay_handle_header_chunk, sndplay_handle_count_chunk
+225	sndplay_get_info	prefix	1/1	sound	lib/snd		sndplay 1	src/lib/snd/seg225_sndplay_get_info.c	sndplay_get_info
+226	snd_master_volume	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg226_snd_master_volume.c	snd_set_master_volume
+227	sndplay_voice_pan	prefix	1/1	sound	lib/snd		sndplay 1	src/lib/snd/seg227_sndplay_voice_pan.c	sndplay_get_voice_pan
+228	timer	prefix	4/4	plat	lib/plat		timer 4	src/lib/plat/seg228_timer.c	timer_register, timer_unregister, timer_dispatch, timer_run_ticks
+229	snd_unload	prefix	2/3	sound	lib/snd		snd 3	src/lib/snd/seg229_snd_unload.c	snd_clear_bank_entries, snd_unload_bank_wrap, snd_unload_bank
+231	atoi	prefix	1/2	rt	lib/rt		atoi 1, plat 1	src/lib/rt/seg231_atoi.c	atoi, plat_return_zero
+232	file_find	prefix	2/2	plat	lib/plat		file 2	src/lib/plat/seg232_file_find.c	file_find_next, file_find_first
+233	snd_set_volume	prefix	2/2	sound	lib/snd		snd 2	src/lib/snd/seg233_snd_set_volume.c	snd_set_volume_unlocked, snd_set_volume
+234	snd_fade_volume	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg234_snd_fade_volume.c	snd_fade_volume
+235	snd_dispatch_octant	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg235_snd_dispatch_octant.c	snd_dispatch_by_octant
+236	snd_handle_expired	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg236_snd_handle_expired.c	snd_handle_expired
+237	snd_stop_all_voices	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg237_snd_stop_all_voices.c	snd_stop_all_voices
+238	snd_stop_voice	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg238_snd_stop_voice.c	snd_stop_voice
+239	snd_set_pitch	prefix	2/2	sound	lib/snd		snd 2	src/lib/snd/seg239_snd_set_pitch.c	snd_set_pitch_unlocked, snd_set_pitch
+240	snd_set_pan	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg240_snd_set_pan.c	snd_set_pan
+241	snd_play	prefix	1/2	sound	lib/snd		snd 2	src/lib/snd/seg241_snd_play.c	snd_play_sound, snd_start_voice_from_desc
+242	snd_mix	manual	6/6	sound	lib/snd		snd 6	src/lib/snd/seg242_snd_mix.c	snd_s16_stereo_to_float, snd_float_to_s16_stereo_clamp, snd_mix_call_stage, snd_mix_float_stage, snd_set_flag_9e7f94_on, snd_set_flag_9e7f94_off
+243	snd_set_fx	prefix	1/2	sound	lib/snd		snd 2	src/lib/snd/seg243_snd_set_fx.c	snd_set_fx_slot, snd_apply_fx_slot
+244	snd_set_bend	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg244_snd_set_bend.c	snd_set_bend
+245	snd_update	manual	5/5	sound	lib/snd		snd 5	src/lib/snd/seg245_snd_update.c	snd_update_voices, snd_lock, snd_unlock, snd_add_update_callback, snd_remove_update_callback
+246	rand_step_keep_arg	prefix	1/1	rt	lib/rt		rand 1	src/lib/rt/seg246_rand_step_keep_arg.c	rand_step_keep_arg
+247	mat3	prefix	6/6	math	lib/math		mat3 6	src/lib/math/seg247_mat3.c	mat3_mul, mat3_xform_vec3_array, mat3_xform_vec3_array_add, mat3_xform_vec3_array_add_strided, mat3_to_mat4, mat3_pos_to_mat4
+248	archive	prefix	10/11	plat	lib/plat		archive 10, fx 1	src/lib/plat/seg248_archive.c	archive_get_format, archive_get_header_size, archive_find_entry, archive_find_entry_wrap, archive_find_offset_by_name, archive_get_entry_ptr_by_index
+249	fsh_get_entry	prefix	2/3	plat	lib/gfx		fsh 3	src/lib/gfx/seg249_fsh_get_entry.c	fsh_get_count, fsh_get_entry_data, fsh_get_entry_tag
+250	fsh	prefix	2/3	rt	lib/gfx		fsh 2, strstr 1	src/lib/gfx/seg250_fsh.c	fsh_find_chunk_7c, fsh_find_chunk_6f, strstr
+251	file_default_ext	prefix	1/1	plat	lib/plat		file 1	src/lib/plat/seg251_file_default_ext.c	file_load_with_default_ext
+252	mat3_rotate	prefix	3/3	math	lib/math		mat3 3	src/lib/math/seg252_mat3_rotate.c	mat3_rotate_x_54c560, mat3_rotate_y_54c630, mat3_rotate_z_54c700
+253	gfx_surface	manual	6/10	math	lib/gfx		gfx 6, mat3 4	src/lib/gfx/seg253_gfx_surface.c	mat3_make_rot_x_54c7d0, mat3_make_rot_y_54c830, mat3_make_rot_z_54c890, mat3_make_axis_angle_54c8f0, gfx_set_surface_a, gfx_set_surface_default
+254	tga	prefix	4/4	plat	lib/gfx		tga 4	src/lib/gfx/seg254_tga.c	tga_copy_pixels, tga_calc_size, tga_build_image, tga_save_file
+255	input_get_key_state	prefix	1/1	rt	lib/plat		input 1	src/lib/plat/seg255_input_get_key_state.c	input_get_key_state
+257	fx_sin	prefix	1/2	plat	lib/math		fx 2	src/lib/math/seg257_fx_sin.c	fx_sin, fx_cos
+258	fsh_find_entry	prefix	2/2	plat	lib/gfx		fsh 2	src/lib/gfx/seg258_fsh_find_entry.c	fsh_find_entry_by_tag, fsh_find_entry_by_tag_b
+265	tickreg	prefix	4/5	plat	lib/plat		tickreg 4, fflush 1	src/lib/plat/seg265_tickreg.c	fflush, tickreg_add, tickreg_remove, tickreg_clear, tickreg_count
+266	file	prefix	9/9	plat	lib/plat		file 9	src/lib/plat/seg266_file.c	file_init_handle_table, file_open_read, file_open_read_with_flag, file_open_write, file_open_mapped, file_close
+270	fx_init_reciprocal	prefix	1/1	plat	lib/math		fx 1	src/lib/math/seg270_fx_init_reciprocal.c	fx_init_reciprocal_table
+271	win	manual	41/85	plat	lib/plat		ddraw 41, win 39, kbd 5	src/lib/plat/seg271_win.c	win_msg_entry_compare, win_msg_handler_find, win_msg_handler_set, win_post_msg, win_unlock, win_lock
+274	char_to_upper	prefix	1/1	rt	lib/rt		char 1	src/lib/rt/seg274_char_to_upper.c	char_to_upper
+277	file_save_buffer	prefix	2/2	plat	lib/plat		file 2	src/lib/plat/seg277_file_save_buffer.c	file_save_buffer, file_save_buffer_quiet
+279	surf_alloc	prefix	3/3	plat	lib/gfx		surf 3	src/lib/gfx/seg279_surf_alloc.c	surf_alloc_ex, surf_alloc, surf_alloc_quiet
+280	gfx_draw	prefix	5/9	plat	lib/gfx		gfx 9	src/lib/gfx/seg280_gfx_draw.c	gfx_copy_rgb_a, gfx_copy_rgb_b, gfx_copy_rgb_c, gfx_copy_rgb_d, gfx_draw_sprite, gfx_draw_sprite_at_origin
+281	gfx_draw	prefix	5/10	plat	lib/gfx		gfx 10	src/lib/gfx/seg281_gfx_draw.c	gfx_merge_4bpp_nonzero, gfx_copy_8bpp_skip_ff, gfx_copy_16bpp_skip_zero, gfx_copy_24bpp_skip_zero, gfx_copy_32bpp_skip_alpha0, gfx_draw_sprite_keyed
+282	surf_free	prefix	1/1	plat	lib/gfx		surf 1	src/lib/gfx/seg282_surf_free.c	surf_free
+284	kbd	prefix	7/12	plat	lib/plat		kbd 7, plat 5	src/lib/plat/seg284_kbd.c	kbd_scancode_to_char, kbd_get_char, kbd_get_char_pass, plat_set_poll_callback, plat_call_poll_callback, plat_wait_poll_true
+285	timer	prefix	8/9	plat	lib/plat		timer 8, ceil 1	src/lib/plat/seg285_timer.c	timer_get_ticks, timer_elapsed_since, timer_get_delta, timer_reset, timer_set_deadline, timer_wait_deadline
+286	sfont	prefix	13/13	plat	lib/gfx		sfont 13	src/lib/gfx/seg286_sfont.c	sfont_get_bits_per_pixel, sfont_create, sfont_destroy, sfont_set_param, sfont_get_param, sfont_get_color
+287	sfont	prefix	2/2	plat	lib/gfx		sfont 2	src/lib/gfx/seg287_sfont.c	sfont_set_clip_rect, sfont_get_clip_rect
+288	sfont	prefix	2/2	plat	lib/gfx		sfont 2	src/lib/gfx/seg288_sfont.c	sfont_upload_texture, sfont_release_texture
+290	sfont	prefix	18/18	plat	lib/gfx		sfont 18	src/lib/gfx/seg290_sfont.c	sfont_init_index_table, sfont_grow_index_table, sfont_free_index_table, sfont_clip_quad, sfont_flush_draw, sfont_build_glyph_quad
+293	async	prefix	17/23	plat	lib/plat		async 17, file 3, plat 2, floor 1	src/lib/plat/seg293_async.c	file_peek_unpacked_size, file_load_unpacked, file_load_unpacked_nodefer, plat_return_zero_553c30, async_cancel_current, async_dispatch_completed
+294	sfsoft	prefix	10/10	sound	lib/gfx		sfsoft 10	src/lib/gfx/seg294_sfsoft.c	sfsoft_build_glyph_ramp, sfsoft_blit_glyph_4bpp, sfsoft_premultiply_argb, sfsoft_argb_to_565, sfsoft_create_font_obj, sfsoft_set_font_palette
+297	file_get_size	prefix	3/3	plat	lib/plat		file 3	src/lib/plat/seg297_file_get_size.c	file_get_size_and_free, file_get_size_a, file_get_size_b
+298	file_read_whole	prefix	2/2	plat	lib/plat		file 2	src/lib/plat/seg298_file_read_whole.c	file_read_whole, file_read_whole_nodefer
+299	img_bitmap_chunk	prefix	1/1	plat	lib/gfx		img 1	src/lib/gfx/seg299_img_bitmap_chunk.c	img_find_bitmap_chunk
+300	critsec	manual	5/5	plat	lib/plat		cs 5	src/lib/plat/seg300_critsec.c	cs_grow_pool, cs_create, cs_enter, cs_leave, cs_destroy
+301	blit	prefix	7/14	plat	lib/gfx		blit 7, img 6, sfsoft 1	src/lib/gfx/seg301_blit.c	sfsoft_find_nearest_palette, img_color_to_pixel, blit_copy_forward_unrolled, blit_memmove, blit_copy_half, blit_copy_8bpp
+302	yuv	prefix	2/2	video	lib/video		yuv 2	src/lib/video/seg302_yuv.c	yuv_build_tables, yuv_blit_frame
+303	timer	prefix	7/7	plat	lib/plat		timer 7	src/lib/plat/seg303_timer.c	timer_get_tick_ms, timer_thread_proc, timer_shutdown, timer_init, timer_add_callback, timer_remove_callback
+304	astrm_get_info	prefix	1/1	plat	lib/snd		astrm 1	src/lib/snd/seg304_astrm_get_info.c	astrm_get_info
+305	madcodec	prefix	8/8	video	lib/video		madcodec 8	src/lib/video/seg305_madcodec.c	madcodec_init_tables, madcodec_skip_bits, madcodec_read_vlc, madcodec_fill_block, madcodec_add_block_dc, madcodec_add_block_dc_b
+306	astrm_stream_mode1	prefix	1/1	plat	lib/snd		astrm 1	src/lib/snd/seg306_astrm_stream_mode1.c	astrm_open_stream_mode1
+307	astrm_q_item_mode2	prefix	1/1	plat	lib/snd		astrm 1	src/lib/snd/seg307_astrm_q_item_mode2.c	astrm_queue_item_mode2
+308	ntrans	prefix	23/23	net	lib/net		ntrans 23	src/lib/net/seg308_ntrans.c	ntrans_addr_equal, ntrans_close_all_sessions, ntrans_foreach_provider, ntrans_open_session, ntrans_close_session, ntrans_sess_vcall_10
+309	netconn	prefix	19/19	net	lib/net		netconn 19	src/lib/net/seg309_netconn.c	netconn_default_callback, netconn_shutdown, netconn_poll_one, netconn_poll_all, netconn_open, netconn_init_lists
+310	ipx	prefix	16/16	net	lib/net		ipx 16	src/lib/net/seg310_ipx.c	ipx_create_socket_object, ipx_get_field_38, ipx_start_advertise_for_conn, ipx_set_advert_name_and_broadcast, ipx_parse_address, ipx_format_address
+311	tcp	prefix	28/29	net	lib/net		tcp 28, plat 1	src/lib/net/seg311_tcp.c	tcp_create_bound_socket, tcp_set_socket_options, tcp_collect_conn_sockets, tcp_recv_message, tcp_flush_send_queue, tcp_handle_except_fd
+316	thrash	prefix	3/3	plat	lib/gfx		thrash 3	src/lib/gfx/seg316_thrash.c	thrash_load_driver, thrash_unload_driver, thrash_init_driver
+317	vid	prefix	2/2	plat	lib/gfx		vid 2	src/lib/gfx/seg317_vid.c	vid_install_backend_hooks, vid_clear_backend_hooks
+319	vid	prefix	7/8	plat	lib/gfx		vid 7, plat 1	src/lib/gfx/seg319_vid.c	vid_inc_counter, vid_has_ddraw_state, vid_get_flag_ab3, vid_get_flag_ab6, vid_update_hooked_or_ddraw, vid_is_window_ready
+320	thfont	prefix	6/12	plat	lib/gfx		thfont 6, thrash 6	src/lib/gfx/seg320_thfont.c	thfont_pick_tex_size, thrash_caps_flag4, thrash_pick_texture_format, thrash_pick_vram_font_format, thfont_expand_4bpp_to_8bit, thfont_expand_4bpp_to_4444
+322	vid	prefix	16/16	plat	lib/gfx		vid 16	src/lib/gfx/seg322_vid.c	vid_on_msg_init, vid_on_msg_setmode, vid_send_request_wait, vid_deactivate_window, vid_select_display_mode, vid_apply_config_flags
+323	vid	prefix	6/6	plat	lib/gfx		vid 6	src/lib/gfx/seg323_vid.c	vid_commit_palette_range, vid_set_palette_conv, vid_set_palette_rgba, vid_get_palette_rgb, vid_get_palette_rgba, vid_set_palette_rgb6
+324	plat_state	manual	3/5	plat	lib/plat		plat 3, mouse 1, kbd 1	src/lib/plat/seg324_plat_state.c	plat_init_state_block, plat_shutdown_state_block, mouse_init_limits, plat_mouse_set_position, kbd_detect_nec_keyboard
+325	aio	prefix	32/32	plat	lib/plat		aio 32	src/lib/plat/seg325_aio.c	aio_cache_open_member, aio_request_sort_key, aio_channel_init, aio_request_alloc, aio_request_submit, aio_request_set_path
+326	mem	prefix	4/4	plat	lib/plat		mem 4	src/lib/plat/seg326_mem.c	mem_block_has_tail_magic, mem_block_crc_ok, mem_verify_block, mem_install_verify_hook
+327	modem	prefix	24/26	net	lib/net		modem 24, if 1, difftime 1	src/lib/net/seg327_modem.c	IF_DACOS, difftime, modem_tapi_line_callback, modem_tapi_shutdown, modem_open_line, modem_tapi_init
+328	serial_link	prefix	8/8	net	lib/net		serial 8	src/lib/net/seg328_serial_link.c	serial_link_connect, serial_link_close, serial_link_poll, serial_link_tx_free, serial_link_rx_count, serial_link_read
+329	invcmap	prefix	10/10	plat	lib/gfx		invcmap 10	src/lib/gfx/seg329_invcmap.c	invcmap_build, invcmap_scan_cube, invcmap_scan_plane, invcmap_scan_row, invcmap_init_distances, invcmap_free_global
+330	snd_bank_has_entry	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg330_snd_bank_has_entry.c	snd_bank_has_entry
+331	aio_sync	prefix	11/12	plat	lib/plat		aio 12	src/lib/plat/seg331_aio_sync.c	aio_chunk_done_cb, aio_sync_transfer, aio_sync_open, aio_sync_read, aio_sync_write, aio_sync_close
+332	screenproj	prefix	4/4	plat	lib/gfx		screenproj 4	src/lib/gfx/seg332_screenproj.c	screenproj_set_origin, screenproj_set_fov, screenproj_set_fov_degrees, screenproj_project_point
+334	fillspan	prefix	6/6	plat	lib/gfx		fillspan 6	src/lib/gfx/seg334_fillspan.c	fillspan_4bpp, fillspan_8bpp, fillspan_16bpp, fillspan_24bpp, fillspan_32bpp, fillspan_rect_setup
+335	yuv	prefix	6/10	video	lib/video		yuv 6, rt 2, ntinit 1, exit 1	src/lib/video/seg335_yuv.c	yuv_row_to_rgb16, yuv_row_to_rgb32, yuv_rows_avg_to_rgb32, yuv_rgb_upscale2x_row, yuv_rgb_upscale2x_avg_row, yuv_rgb_brighten_swap_rb_row
+339	rt_stub	manual	1/1	rt	lib/rt		rt 1	src/lib/rt/seg339_rt_stub.c	rt_stub_ret0
+357	sndeng_free_slot	prefix	1/1	sound	lib/snd		sndeng 1	src/lib/snd/seg357_sndeng_free_slot.c	sndeng_find_free_bank_slot
+358	sndeng_bank_register	manual	1/1	sound	lib/snd		sndeng 1	src/lib/snd/seg358_sndeng_bank_register.c	sndeng_bank_register_entries
+359	sndeng_bank_handle	prefix	1/1	sound	lib/snd		sndeng 1	src/lib/snd/seg359_sndeng_bank_handle.c	sndeng_check_bank_handle
+360	sndeng	prefix	14/14	sound	lib/snd		sndeng 14	src/lib/snd/seg360_sndeng.c	sndeng_init_zone_header, sndeng_reset_zone_params, sndeng_add_zone_modifiers, sndeng_next_voice_generation, sndeng_start_voice_from_zone, sndeng_play_entry
+361	bcopy_copy_fpu	prefix	2/2	plat	lib/plat		bcopy 2	src/lib/plat/seg361_bcopy_copy_fpu.c	bcopy_copy_fpu_swapped, bcopy_copy_fpu
+362	bcopy_copy_mmx	prefix	2/2	plat	lib/plat		bcopy 2	src/lib/plat/seg362_bcopy_copy_mmx.c	bcopy_copy_mmx_swapped, bcopy_copy_mmx
+363	bcopy_copy_dword	prefix	2/2	plat	lib/plat		bcopy 2	src/lib/plat/seg363_bcopy_copy_dword.c	bcopy_copy_dword_swapped, bcopy_copy_dword
+364	sndeng	prefix	4/4	sound	lib/snd		sndeng 4	src/lib/snd/seg364_sndeng.c	sndeng_list_has_voice, sndeng_alloc_voice, sndeng_release_voice_state, sndeng_voice_index_from_handle
+365	mixer	prefix	10/11	sound	lib/snd		mixer 10, sndeng 1	src/lib/snd/seg365_mixer.c	sndeng_calc_pan_gains, mixer_select_kernels, mixer_init, mixer_select_output_format, mixer_start_channel, mixer_ramp_channel
+367	mixer_cvt_u8_float	prefix	1/1	sound	lib/snd		mixer 1	src/lib/snd/seg367_mixer_cvt_u8_float.c	mixer_convert_u8_to_float
+368	mixer_cvt_s16_float	prefix	1/1	sound	lib/snd		mixer 1	src/lib/snd/seg368_mixer_cvt_s16_float.c	mixer_convert_s16_to_float
+369	mixer_dec_xa_st	prefix	1/1	sound	lib/snd		mixer 1	src/lib/snd/seg369_mixer_dec_xa_st.c	mixer_decode_xa_adpcm_stereo
+370	mixer_dec_xa_mn	prefix	1/1	sound	lib/snd		mixer 1	src/lib/snd/seg370_mixer_dec_xa_mn.c	mixer_decode_xa_adpcm_mono
+371	mixer_float_st_mn	prefix	1/1	sound	lib/snd		mixer 1	src/lib/snd/seg371_mixer_float_st_mn.c	mixer_float_stereo_to_s16_mono
+372	cpu	prefix	3/3	plat	lib/plat		cpu 3	src/lib/plat/seg372_cpu.c	cpu_has_cpuid, cpu_cpuid, cpu_stub_return_1
+373	sndeng_stream	prefix	9/9	sound	lib/snd		sndeng 9	src/lib/snd/seg373_sndeng_stream.c	sndeng_stream_header_size, sndeng_stream_buffer_size, sndeng_stream_create, sndeng_stream_queued_bytes, sndeng_stream_purge_range, sndeng_stream_destroy
+374	sndeng_encoded_size	prefix	1/1	sound	lib/snd		sndeng 1	src/lib/snd/seg374_sndeng_encoded_size.c	sndeng_calc_encoded_size
+375	sndeng_stream_greedy	prefix	1/1	sound	lib/snd		sndeng 1	src/lib/snd/seg375_sndeng_stream_greedy.c	sndeng_stream_set_greedy
+376	sndeng_update_vol	prefix	1/1	sound	lib/snd		sndeng 1	src/lib/snd/seg376_sndeng_update_vol.c	sndeng_update_voice_volume
+377	sndeng_update_pan	prefix	1/1	sound	lib/snd		sndeng 1	src/lib/snd/seg377_sndeng_update_pan.c	sndeng_update_voice_pan
+378	sndeng_voice_volume	prefix	1/1	sound	lib/snd		sndeng 1	src/lib/snd/seg378_sndeng_voice_volume.c	sndeng_get_voice_volume
+379	sndeng_unload_entry	prefix	1/1	sound	lib/snd		sndeng 1	src/lib/snd/seg379_sndeng_unload_entry.c	sndeng_unload_bank_entry
+380	fio	manual	18/41	plat	lib/plat		fio 18, file 11, platform 7, rt 5	src/lib/plat/seg380_fio.c	platform_load_library_if_absent, platform_get_proc_address, platform_set_dll_directory, file_get_attributes, file_is_directory, file_is_regular_file
+381	sndeng	prefix	2/2	sound	lib/snd		sndeng 2	src/lib/snd/seg381_sndeng.c	sndeng_cents_to_ratio, sndeng_update_voice_pitch
+382	sndeng_voice_rate	prefix	1/1	sound	lib/snd		sndeng 1	src/lib/snd/seg382_sndeng_voice_rate.c	sndeng_set_voice_rate
+383	sndeng_set_voice_pan	prefix	1/1	sound	lib/snd		sndeng 1	src/lib/snd/seg383_sndeng_set_voice_pan.c	sndeng_set_voice_pan
+384	mixer_reverb_process	prefix	1/1	sound	lib/snd		mixer 1	src/lib/snd/seg384_mixer_reverb_process.c	mixer_reverb_process
+385	mixer_sum_st_mn	manual	1/1	sound	lib/snd		mixer 1	src/lib/snd/seg385_mixer_sum_st_mn.c	mixer_sum_stereo_to_mono
+386	mixer	prefix	9/9	sound	lib/snd		mixer 9	src/lib/snd/seg386_mixer.c	mixer_mono_attach_gain_setter, mixer_mono_set_gains, mixer_mix_mono_partial_lr, mixer_mix_mono_full_lr, mixer_mix_mono_left_only, mixer_mix_mono_right_only
+387	sndeng	prefix	3/3	sound	lib/snd		sndeng 3	src/lib/snd/seg387_sndeng.c	sndeng_fx_init, sndeng_set_fx_init_hook, sndeng_stub_return_0b
+388	sndeng_voice_mix_par	prefix	1/1	sound	lib/snd		sndeng 1	src/lib/snd/seg388_sndeng_voice_mix_par.c	sndeng_set_voice_mix_param
+390	vidwnd_get_pixel	prefix	1/1	plat	lib/gfx		vidwnd 1	src/lib/gfx/seg390_vidwnd_get_pixel.c	vidwnd_get_pixel
+391	pix_row	prefix	5/5	plat	lib/gfx		pix 5	src/lib/gfx/seg391_pix_row.c	pix_row_565_to_1555, pix_row_8_to_16_pal, pix_row_24_to_8888_swap, pix_row_swap_rb_1555, pix_row_4_to_16_pal
+392	vidwnd	prefix	2/4	rt	lib/gfx		vidwnd 2, set 2	src/lib/gfx/seg392_vidwnd.c	vidwnd_save_state, vidwnd_restore_state, __set_errno_dos, __set_errno_nt
+400	vidwnd	prefix	7/7	plat	lib/gfx		vidwnd 7	src/lib/gfx/seg400_vidwnd.c	vidwnd_init, vidwnd_create, vidwnd_set_buffer, vidwnd_destroy, vidwnd_page_lock, vidwnd_page_unlock
+403	img_format_for_bpp	prefix	1/1	plat	lib/gfx		img 1	src/lib/gfx/seg403_img_format_for_bpp.c	img_format_for_bpp
+404	rowtbl	prefix	5/6	plat	lib/gfx		rowtbl 5, rt 1	src/lib/gfx/seg404_rowtbl.c	rowtbl_init, rowtbl_free, rowtbl_alloc, rowtbl_release, rowtbl_init_buffer, rt_copy_aligned_forward
+405	pix	prefix	22/32	plat	lib/gfx		pix 22, img 10	src/lib/gfx/seg405_pix.c	img_run_convert_then_draw, img_blit_rows, pix_row_pack_8_to_4, pix_row_unpack_4_to_8, pix_row_565_to_8, pix_row_8888_to_1555_keyed
+406	chrhook	prefix	3/3	plat	lib/plat		chrhook 3	src/lib/plat/seg406_chrhook.c	chrhook_dispatch, chrhook_register, chrhook_unregister
+407	fontstr	prefix	3/3	plat	lib/gfx		fontstr 3	src/lib/gfx/seg407_fontstr.c	fontstr_read_byte, fontstr_map_char, fontstr_read_char
+408	fontdraw	prefix	7/7	plat	lib/gfx		fontdraw 7	src/lib/gfx/seg408_fontdraw.c	fontdraw_font_flag2, fontdraw_font_flag4, fontdraw_blend_argb, fontdraw_build_ramp16, fontdraw_build_ramp_outline, fontdraw_build_ramp_two8
+410	fontdraw	prefix	12/12	plat	lib/gfx		fontdraw 12	src/lib/gfx/seg410_fontdraw.c	fontdraw_blit_4bpp_blend16, fontdraw_blit_4bpp_generic, fontdraw_blit_1bpp, fontdraw_build_ramp_8bit, fontdraw_build_ramp_rgba, fontdraw_init
+411	elist	prefix	26/28	plat	lib/plat		elist 26, unpack 2	src/lib/plat/seg411_elist.c	unpack_decode, unpack_get_size, elist_node_advance, elist_unlink_node, elist_init, elist_init_shared_lock
+413	swgfx	prefix	2/2	plat	lib/gfx		swgfx 2	src/lib/gfx/seg413_swgfx.c	swgfx_plot_pixel_blend, swgfx_expand_4bpp_rows
+418	plat_vm	prefix	2/2	plat	lib/plat		plat 2	src/lib/plat/seg418_plat_vm.c	plat_vm_alloc, plat_vm_free
+419	plat_find_record_id	prefix	1/1	plat	lib/plat		plat 1	src/lib/plat/seg419_plat_find_record_id.c	plat_find_record_by_id
+420	mad	prefix	5/5	video	lib/video		mad 5	src/lib/video/seg420_mad.c	mad_idct_column_pass, mad_idct_row_pass, mad_idct_8x8, mad_decode_block_coefs, mad_pack_clamped_rows
+421	layer	prefix	12/12	plat	lib/net		layer 12	src/lib/net/seg421_layer.c	layer_dispatch_gathered, layer_send_down, layer_recv_up, layer_send_copy, layer_recv_first, layer_stack_create
+422	sock	prefix	17/17	net	lib/net		sock 17	src/lib/net/seg422_sock.c	sock_sockaddr_to_peer, sock_peer_to_sockaddr, sock_make_broadcast_addr, sock_recv_packet, sock_pkt_match_addr, sock_pkt_match_channel
+424	sess	manual	26/26	net	lib/net		sess 26	src/lib/net/seg424_sess.c	sess_format_guid, sess_set_deadline, sess_deadline_expired, sess_popcount, sess_send_session_info, sess_request_wait
+425	wcpp	prefix	4/7	rt	lib/rt		wcpp 4, ras 1, inet 1, net 1	src/lib/rt/seg425_wcpp.c	ras_load_api, inet_set_autodial, net_get_local_ip, wcpp_skip_fs_chain, wcpp_init_rw_block, wcpp_find_thread_exc_data
+429	thrash	prefix	3/3	plat	lib/gfx		thrash 3	src/lib/gfx/seg429_thrash.c	thrash_load_slot, thrash_save_slot, thrash_get_slot_count
+430	screen	prefix	3/3	plat	lib/gfx		screen 3	src/lib/gfx/seg430_screen.c	screen_shutdown_display, screen_fatal_minimize, screen_set_display_mode
+431	screen	prefix	5/5	plat	lib/gfx		screen 5	src/lib/gfx/seg431_screen.c	screen_lock_window, screen_unlock_window, screen_release_surface, screen_unlock_and_flip, screen_init_surface_from_window
+437	shape_alloc	prefix	1/1	plat	lib/gfx		shape 1	src/lib/gfx/seg437_shape_alloc.c	shape_alloc
+439	crc16_calc	prefix	1/1	net	lib/net		crc16 1	src/lib/net/seg439_crc16_calc.c	crc16_calc
+440	mem_resize	manual	1/3	rt	lib/rt		mem 1, rt 1, dsqrt 1	src/lib/rt/seg440_mem_resize.c	mem_resize_block, rt_math87_domain_err_stub, _DSQRT
+441	modem	prefix	13/13	net	lib/net		modem 13	src/lib/net/seg441_modem.c	modem_init, modem_send_init, modem_hangup_574cd0, modem_send_atd_number, modem_dial_574d80, modem_send_atd_wait
+442	serial	prefix	27/27	net	lib/net		serial 27	src/lib/net/seg442_serial.c	serial_close_all, serial_post_command, serial_pump_io, serial_poll_overlapped, serial_wait_events, serial_io_thread
+443	pktlink	prefix	14/14	net	lib/net		pktlink 14	src/lib/net/seg443_pktlink.c	pktlink_set_crc, pktlink_check_crc, pktlink_build_data_frame, pktlink_send_frame, pktlink_send_ctrl, pktlink_drop_connection
+444	pktrel	prefix	21/21	net	lib/net		pktrel 21	src/lib/net/seg444_pktrel.c	pktrel_unwrap_seq, pktrel_set_crc, pktrel_check_crc, pktrel_get_ack_seq, pktrel_build_data_frame, pktrel_send_data_frame
+445	pal	manual	6/19	rt	lib/gfx		pal 6, rt 5, finisemaphores 1, initsemaphore 1	src/lib/gfx/seg445_pal.c	pal_6bit_to_8bit_rgb, pal_6bit_to_8bit_bgra, pal_8bit_to_6bit_rgb, pal_rgb_to_bgra, pal_bgra_to_6bit_rgb, pal_bgra_to_rgb
+463	snd_rand	prefix	1/2	sound	lib/snd		snd 2	src/lib/snd/seg463_snd_rand.c	snd_rand_signed_scaled, snd_start_sample_from_header
+464	snd_hdr_next_tag	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg464_snd_hdr_next_tag.c	snd_hdr_next_tag
+465	snd_hdr	prefix	2/3	sound	lib/snd		snd 2, fx 1	src/lib/snd/seg465_snd_hdr.c	snd_hdr_create_3d_buffer, snd_hdr_remove_direct_buf, fx_sincos_quadrant
+466	fx_sincos_interp	prefix	1/1	plat	lib/math		fx 1	src/lib/math/seg466_fx_sincos_interp.c	fx_sincos_interp
+467	mixu8m	prefix	3/3	sound	lib/snd		mixu8m 3	src/lib/snd/seg467_mixu8m.c	mixu8m_install, mixu8m_set_volume, mixu8m_mix
+468	mixu8s	prefix	3/3	sound	lib/snd		mixu8s 3	src/lib/snd/seg468_mixu8s.c	mixu8s_install, mixu8s_set_volume, mixu8s_mix
+469	mixs16m	prefix	3/3	sound	lib/snd		mixs16m 3	src/lib/snd/seg469_mixs16m.c	mixs16m_install, mixs16m_set_volume, mixs16m_mix
+470	rsmp8m	prefix	7/10	sound	lib/snd		rsmp8m 7, mixs16s 3	src/lib/snd/seg470_rsmp8m.c	mixs16s_install, mixs16s_set_volume, mixs16s_mix, rsmp8m_plan_input_count, rsmp8m_get_input_needed, rsmp8m_resample_block
+471	rsmp8s	prefix	4/4	sound	lib/snd		rsmp8s 4	src/lib/snd/seg471_rsmp8s.c	rsmp8s_plan_input_count, rsmp8s_get_input_needed, rsmp8s_resample_block, rsmp8s_resample_block_carry
+472	mix_rs_s16m	prefix	5/5	sound	lib/snd		mix 5	src/lib/snd/seg472_mix_rs_s16m.c	mix_rs_s16m_count_in_down, mix_rs_s16m_count_in_up, mix_rs_s16m_proc_down, mix_rs_s16m_proc_up, mix_rs_s16m_init
+473	mix_rs_s16s	prefix	6/6	sound	lib/snd		mix 6	src/lib/snd/seg473_mix_rs_s16s.c	mix_rs_s16s_count_in_down, mix_rs_s16s_count_in_up, mix_rs_s16s_proc_down, mix_rs_s16s_proc_unity, mix_rs_s16s_proc_up, mix_rs_s16s_set_ratio
+474	mix_downmix_s16s_u8m	prefix	1/1	sound	lib/snd		mix 1	src/lib/snd/seg474_mix_downmix_s16s_u8m.c	mix_downmix_s16s_to_u8m
+475	mix_cvt_s16_u8_mmx	prefix	1/1	sound	lib/snd		mix 1	src/lib/snd/seg475_mix_cvt_s16_u8_mmx.c	mix_convert_s16_to_u8_mmx
+476	mix	prefix	2/2	sound	lib/snd		mix 2	src/lib/snd/seg476_mix.c	mix_double_gain_s16_mmx, mix_zero_dwords
+477	mix	prefix	14/14	sound	lib/snd		mix 14	src/lib/snd/seg477_mix.c	mix_downmix_s16s_to_s16m, mix_f32_vol_init, mix_f32_set_stereo_vol, mix_f32_acc_scaled_lr, mix_f32_acc_unity, mix_f32_acc_left_scaled
+478	mix_rs_nn64	prefix	4/4	sound	lib/snd		mix 4	src/lib/snd/seg478_mix_rs_nn64.c	mix_rs_nn64_init, mix_rs_nn64_set_step, mix_rs_nn64_count_in, mix_rs_nn64_proc
+479	mix_rs_f32s	prefix	5/5	sound	lib/snd		mix 5	src/lib/snd/seg479_mix_rs_f32s.c	mix_rs_f32s_count_in_down, mix_rs_f32s_count_in_up, mix_rs_f32s_proc_down, mix_rs_f32s_proc_up, mix_rs_f32s_init
+480	mix_cvt_f32_u8	manual	1/1	sound	lib/snd		mix 1	src/lib/snd/seg480_mix_cvt_f32_u8.c	mix_convert_f32_to_u8
+481	mix_rs_f32m	prefix	6/6	sound	lib/snd		mix 6	src/lib/snd/seg481_mix_rs_f32m.c	mix_rs_f32m_count_in_down, mix_rs_f32m_count_in_up, mix_rs_f32m_proc_down, mix_rs_f32m_proc_unity, mix_rs_f32m_proc_up, mix_rs_f32m_set_ratio
+482	mix_cvt_f32s_u8m	manual	1/1	sound	lib/snd		mix 1	src/lib/snd/seg482_mix_cvt_f32s_u8m.c	mix_convert_f32s_to_u8m
+483	mix_zero_dwords_unr	prefix	1/1	sound	lib/snd		mix 1	src/lib/snd/seg483_mix_zero_dwords_unr.c	mix_zero_dwords_unrolled
+484	mix_cvt_f32_s16	manual	1/1	sound	lib/snd		mix 1	src/lib/snd/seg484_mix_cvt_f32_s16.c	mix_convert_f32_to_s16
+485	mix_init_cvt_a	manual	1/1	sound	lib/snd		mix 1	src/lib/snd/seg485_mix_init_cvt_a.c	mix_init_convert_fn_table_a
+486	mix_init_cvt_b	manual	1/1	sound	lib/snd		mix 1	src/lib/snd/seg486_mix_init_cvt_b.c	mix_init_convert_fn_table_b
+487	mix_init_shift	prefix	2/3	sound	lib/snd		mix 3	src/lib/snd/seg487_mix_init_shift.c	mix_init_shift_float_table, mix_init_shift_int_table, mix_init_mix_fn_table
+488	mix_init_fn_table_c	prefix	1/1	sound	lib/snd		mix 1	src/lib/snd/seg488_mix_init_fn_table_c.c	mix_init_fn_table_c
+489	mix_init_s8_to_float	prefix	1/1	sound	lib/snd		mix 1	src/lib/snd/seg489_mix_init_s8_to_float.c	mix_init_s8_to_float_table
+490	mix	prefix	2/2	sound	lib/snd		mix 2	src/lib/snd/seg490_mix.c	mix_nop_ret0, mix_calc_pan_gains
+491	mix_pan_gains_surr	prefix	1/1	sound	lib/snd		mix 1	src/lib/snd/seg491_mix_pan_gains_surr.c	mix_calc_pan_gains_surround
+492	mix	prefix	2/2	sound	lib/snd		mix 2	src/lib/snd/seg492_mix.c	mix_calc_pan_gains_abs, mix_channel_call_fn
+493	mix	prefix	2/2	sound	lib/snd		mix 2	src/lib/snd/seg493_mix.c	mix_next_prime, mix_init_delay_lines
+494	mix_channel_fx_level	prefix	1/1	sound	lib/snd		mix 1	src/lib/snd/seg494_mix_channel_fx_level.c	mix_set_channel_fx_level
+496	shp	prefix	2/2	plat	lib/gfx		shp 2	src/lib/gfx/seg496_shp.c	shp_get_pixel_data_size, shp_unpack_copy
+497	shp_put_pixel	prefix	1/1	plat	lib/gfx		shp 1	src/lib/gfx/seg497_shp_put_pixel.c	shp_put_pixel
+498	shp_pixel_to_argb	prefix	1/1	plat	lib/gfx		shp 1	src/lib/gfx/seg498_shp_pixel_to_argb.c	shp_pixel_to_argb
+499	shp_decode	prefix	2/2	plat	lib/gfx		shp 2	src/lib/gfx/seg499_shp_decode.c	shp_decode_huffman, shp_decode_rle_4a
+500	shp_decode_refpack	prefix	1/1	plat	lib/gfx		shp 1	src/lib/gfx/seg500_shp_decode_refpack.c	shp_decode_refpack
+501	shp	prefix	3/3	plat	lib/gfx		shp 3	src/lib/gfx/seg501_shp.c	shp_decode_dxt_block, shp_read_be24_size, shp_decode_dxt
+502	shp	prefix	2/2	plat	lib/gfx		shp 2	src/lib/gfx/seg502_shp.c	shp_pairenc_emit, shp_decode_pairenc
+518	thrash	prefix	5/10	plat	lib/gfx		thrash 5, plat 5	src/lib/gfx/seg518_thrash.c	thrash_cb_query_state_0x25, plat_call_timer_dispatch, plat_com_set_interface, plat_lock_toggle, plat_output_message, plat_call_mode2_handler
+519	thrash	prefix	3/3	plat	lib/gfx		thrash 3	src/lib/gfx/seg519_thrash.c	thrash_set_display_size, thrash_lock_window_surface, thrash_unlock_window_surface
+520	thrash_display_mode	prefix	1/1	plat	lib/gfx		thrash 1	src/lib/gfx/seg520_thrash_display_mode.c	thrash_find_display_mode
+544	rt_read_be_signed	prefix	1/1	rt	lib/rt		rt 1	src/lib/rt/seg544_rt_read_be_signed.c	rt_read_be_signed
+545	resamp_lerp_s8	prefix	2/2	sound	lib/snd		resamp 2	src/lib/snd/seg545_resamp_lerp_s8.c	resamp_lerp_s8_mono, resamp_lerp_s8_stereo
+546	resamp_lerp_s16	prefix	2/2	sound	lib/snd		resamp 2	src/lib/snd/seg546_resamp_lerp_s16.c	resamp_lerp_s16_mono, resamp_lerp_s16_stereo
+547	resamp_lerp_f32_st	prefix	1/1	sound	lib/snd		resamp 1	src/lib/snd/seg547_resamp_lerp_f32_st.c	resamp_lerp_f32_stereo
+548	resamp_lerp_f32_mn	manual	1/1	sound	lib/snd		resamp 1	src/lib/snd/seg548_resamp_lerp_f32_mn.c	resamp_lerp_f32_mono
+549	pcmsrc_open_mem_8m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg549_pcmsrc_open_mem_8m.c	pcmsrc_open_mem_8m
+550	pcmsrc_open_loop_8m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg550_pcmsrc_open_loop_8m.c	pcmsrc_open_loop_8m
+551	pcmsrc_open_cb_8m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg551_pcmsrc_open_cb_8m.c	pcmsrc_open_cb_8m
+552	pcmsrc_open_queue_8m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg552_pcmsrc_open_queue_8m.c	pcmsrc_open_queue_8m
+553	pcmsrc_open_mem_8s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg553_pcmsrc_open_mem_8s.c	pcmsrc_open_mem_8s
+554	pcmsrc_open_loop_8s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg554_pcmsrc_open_loop_8s.c	pcmsrc_open_loop_8s
+555	pcmsrc_open_cb_8s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg555_pcmsrc_open_cb_8s.c	pcmsrc_open_cb_8s
+556	pcmsrc_open_queue_8s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg556_pcmsrc_open_queue_8s.c	pcmsrc_open_queue_8s
+557	pcmsrc_mem_f32_8m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg557_pcmsrc_mem_f32_8m.c	pcmsrc_open_mem_f32_8m
+558	pcmsrc_loop_f32_8m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg558_pcmsrc_loop_f32_8m.c	pcmsrc_open_loop_f32_8m
+559	pcmsrc_cb_f32_8m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg559_pcmsrc_cb_f32_8m.c	pcmsrc_open_cb_f32_8m
+560	pcmsrc_queue_f32_8m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg560_pcmsrc_queue_f32_8m.c	pcmsrc_open_queue_f32_8m
+561	pcmsrc_mem_f32_16m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg561_pcmsrc_mem_f32_16m.c	pcmsrc_open_mem_f32_16m
+562	pcmsrc_loop_f32_16m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg562_pcmsrc_loop_f32_16m.c	pcmsrc_open_loop_f32_16m
+563	pcmsrc_cb_f32_16m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg563_pcmsrc_cb_f32_16m.c	pcmsrc_open_cb_f32_16m
+564	pcmsrc_queue_f32_16m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg564_pcmsrc_queue_f32_16m.c	pcmsrc_open_queue_f32_16m
+565	pcmsrc_open_mem_16m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg565_pcmsrc_open_mem_16m.c	pcmsrc_open_mem_16m
+566	pcmsrc_open_loop_16m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg566_pcmsrc_open_loop_16m.c	pcmsrc_open_loop_16m
+567	pcmsrc_open_cb_16m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg567_pcmsrc_open_cb_16m.c	pcmsrc_open_cb_16m
+568	pcmsrc_queue_16m	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg568_pcmsrc_queue_16m.c	pcmsrc_open_queue_16m
+569	pcmsrc_open_mem_16s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg569_pcmsrc_open_mem_16s.c	pcmsrc_open_mem_16s
+570	pcmsrc_open_loop_16s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg570_pcmsrc_open_loop_16s.c	pcmsrc_open_loop_16s
+571	pcmsrc_open_cb_16s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg571_pcmsrc_open_cb_16s.c	pcmsrc_open_cb_16s
+572	pcmsrc_queue_16s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg572_pcmsrc_queue_16s.c	pcmsrc_open_queue_16s
+573	pcmsrc_mem_f32_8s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg573_pcmsrc_mem_f32_8s.c	pcmsrc_open_mem_f32_8s
+574	pcmsrc_loop_f32_8s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg574_pcmsrc_loop_f32_8s.c	pcmsrc_open_loop_f32_8s
+575	pcmsrc_cb_f32_8s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg575_pcmsrc_cb_f32_8s.c	pcmsrc_open_cb_f32_8s
+576	pcmsrc_queue_f32_8s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg576_pcmsrc_queue_f32_8s.c	pcmsrc_open_queue_f32_8s
+577	pcmsrc_mem_f32_16s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg577_pcmsrc_mem_f32_16s.c	pcmsrc_open_mem_f32_16s
+578	pcmsrc_loop_f32_16s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg578_pcmsrc_loop_f32_16s.c	pcmsrc_open_loop_f32_16s
+579	pcmsrc_cb_f32_16s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg579_pcmsrc_cb_f32_16s.c	pcmsrc_open_cb_f32_16s
+580	pcmsrc_queue_f32_16s	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg580_pcmsrc_queue_f32_16s.c	pcmsrc_open_queue_f32_16s
+581	adpcm_f32m_get_pos	prefix	1/1	sound	lib/snd		adpcm 1	src/lib/snd/seg581_adpcm_f32m_get_pos.c	adpcm_f32m_get_pos
+582	adpcm	prefix	2/2	sound	lib/snd		adpcm 2	src/lib/snd/seg582_adpcm.c	adpcm_copy_pending, adpcm_f32m_read_mem
+583	adpcm_f32m_read_cb	prefix	1/1	sound	lib/snd		adpcm 1	src/lib/snd/seg583_adpcm_f32m_read_cb.c	adpcm_f32m_read_cb
+584	adpcm_f32m_read_q	prefix	1/1	sound	lib/snd		adpcm 1	src/lib/snd/seg584_adpcm_f32m_read_q.c	adpcm_f32m_read_queue
+585	adpcm_f32s_get_pos	prefix	1/1	sound	lib/snd		adpcm 1	src/lib/snd/seg585_adpcm_f32s_get_pos.c	adpcm_f32s_get_pos
+586	adpcm	prefix	3/3	sound	lib/snd		adpcm 3	src/lib/snd/seg586_adpcm.c	adpcm_copy_pending_stereo, adpcm_f32s_read_mem, adpcm_f32s_read_mem_exact
+587	adpcm_f32s_read_cb	prefix	1/1	sound	lib/snd		adpcm 1	src/lib/snd/seg587_adpcm_f32s_read_cb.c	adpcm_f32s_read_cb
+588	adpcm_f32s_read_q	prefix	1/1	sound	lib/snd		adpcm 1	src/lib/snd/seg588_adpcm_f32s_read_q.c	adpcm_f32s_read_queue
+589	adpcm_s16m	prefix	2/2	sound	lib/snd		adpcm 2	src/lib/snd/seg589_adpcm_s16m.c	adpcm_s16m_get_pos, adpcm_s16m_read_mem_tail
+590	adpcm	prefix	2/2	sound	lib/snd		adpcm 2	src/lib/snd/seg590_adpcm.c	adpcm_copy_pending_s16, adpcm_s16m_read_mem
+591	adpcm_s16m_read_cb	prefix	1/1	sound	lib/snd		adpcm 1	src/lib/snd/seg591_adpcm_s16m_read_cb.c	adpcm_s16m_read_cb
+592	adpcm_s16m_read_q	prefix	1/1	sound	lib/snd		adpcm 1	src/lib/snd/seg592_adpcm_s16m_read_q.c	adpcm_s16m_read_queue
+593	adpcm_s16s	prefix	2/2	sound	lib/snd		adpcm 2	src/lib/snd/seg593_adpcm_s16s.c	adpcm_s16s_get_pos, adpcm_s16s_read_mem_tail
+594	adpcm	prefix	3/3	sound	lib/snd		adpcm 3	src/lib/snd/seg594_adpcm.c	adpcm_copy_pending_s16_stereo, adpcm_s16s_read_mem, adpcm_s16s_read_mem_tail_585990
+595	adpcm_s16s_read	prefix	2/2	sound	lib/snd		adpcm 2	src/lib/snd/seg595_adpcm_s16s_read.c	adpcm_s16s_read_cb, adpcm_s16s_read_queue
+596	lpc	prefix	3/3	sound	lib/snd		lpc 3	src/lib/snd/seg596_lpc.c	lpc_get_pos, lpc_clip_s32_to_s16, lpc_init_mem_s16
+597	lpc_read_cb_s16	prefix	1/1	sound	lib/snd		lpc 1	src/lib/snd/seg597_lpc_read_cb_s16.c	lpc_read_cb_s16
+598	lpc	prefix	2/2	sound	lib/snd		lpc 2	src/lib/snd/seg598_lpc.c	lpc_read_queue_s16, lpc_init_queue_s16
+599	lpc	prefix	3/3	sound	lib/snd		lpc 3	src/lib/snd/seg599_lpc.c	lpc_get_pos_b, lpc_copy_words, lpc_read_unsupported
+600	lpc_read_cb_f32	prefix	1/1	sound	lib/snd		lpc 1	src/lib/snd/seg600_lpc_read_cb_f32.c	lpc_read_cb_f32
+601	lpc	prefix	2/2	sound	lib/snd		lpc 2	src/lib/snd/seg601_lpc.c	lpc_read_queue_f32, lpc_init_queue_f32
+602	snd_pan_to_volumes	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg602_snd_pan_to_volumes.c	snd_pan_to_volumes
+603	snd_set_voice_byte	prefix	1/1	sound	lib/snd		snd 1	src/lib/snd/seg603_snd_set_voice_byte.c	snd_set_voice_byte
+620	pcmsrc	prefix	2/2	sound	lib/snd		pcmsrc 2	src/lib/snd/seg620_pcmsrc.c	pcmsrc_mem_get_pos, pcmsrc_init_mem
+621	pcmsrc	prefix	2/2	sound	lib/snd		pcmsrc 2	src/lib/snd/seg621_pcmsrc.c	pcmsrc_read_loop, pcmsrc_init_loop
+622	pcmsrc	prefix	2/2	sound	lib/snd		pcmsrc 2	src/lib/snd/seg622_pcmsrc.c	pcmsrc_read_cb, pcmsrc_init_cb
+623	pcmsrc	prefix	2/2	sound	lib/snd		pcmsrc 2	src/lib/snd/seg623_pcmsrc.c	pcmsrc_read_queue, pcmsrc_init_queue
+624	pcmsrc	prefix	2/2	sound	lib/snd		pcmsrc 2	src/lib/snd/seg624_pcmsrc.c	pcmsrc_f32_mem_get_pos, pcmsrc_init_mem_f32
+625	pcmsrc	prefix	4/4	sound	lib/snd		pcmsrc 4	src/lib/snd/seg625_pcmsrc.c	pcmsrc_read_loop_f32, pcmsrc_init_loop_f32, pcmsrc_read_cb_f32, pcmsrc_init_cb_f32
+626	pcmsrc	prefix	2/2	sound	lib/snd		pcmsrc 2	src/lib/snd/seg626_pcmsrc.c	pcmsrc_read_queue_f32, pcmsrc_init_queue_f32
+627	pcmsrc_queue_slot	prefix	1/1	sound	lib/snd		pcmsrc 1	src/lib/snd/seg627_pcmsrc_queue_slot.c	pcmsrc_find_queue_slot
+628	adpcm_dec_block_mn	prefix	1/1	sound	lib/snd		adpcm 1	src/lib/snd/seg628_adpcm_dec_block_mn.c	adpcm_decode_block_s16_mono
+629	adpcm_dec_block_st	prefix	1/1	sound	lib/snd		adpcm 1	src/lib/snd/seg629_adpcm_dec_block_st.c	adpcm_decode_block_s16_stereo
+630	lpc	prefix	8/9	sound	lib/snd		lpc 8, putenv 1	src/lib/snd/seg630_lpc.c	lpc_get_bits, lpc_skip_bits, lpc_unpack_codes, lpc_smooth_samples, lpc_reflection_to_lpc, lpc_synthesis_filter
+642	tapi	prefix	121/125	net	lib/net		tapi 121, ismbblead 1, getprivateprofileinta 1, swapmousebutton 1	src/lib/net/seg642_tapi.c	_ismbblead, tapi_line_accept_stub, tapi_line_add_provider_a_stub_tail, tapi_line_add_provider_w_stub_tail, tapi_line_answer_stub, tapi_line_blind_transfer_stub

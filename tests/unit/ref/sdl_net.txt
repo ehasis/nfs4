@@ -1,0 +1,61 @@
+WSAStartup(0x101) -> 0 version 0101 high 0202
+WSADATA max sockets 32767 max udp 65467 vendor set description 'WinSock 2.0' status 'Running'
+htons(0x1234) 3412 ntohs(0x3412) 1234
+inet_addr(127.0.0.1) 0100007f inet_addr(bad) ffffffff inet_addr(10.1.2.3) 0302010a
+inet_ntoa(0x0100007f) 127.0.0.1
+inet_ntoa(0x0302010a) 10.1.2.3
+gethostname -> 0 a name
+gethostbyname(host) type 2 len 4 name the host's first not loopback
+gethostbyname(host) addresses
+gethostbyname(localhost) ok
+gethostbyname(invalid) NULL err 11001
+socket(tcp) valid
+ioctlsocket(ls, FIONBIO, 1) -> 0
+setsockopt(ls, SO_KEEPALIVE) -> 0
+setsockopt(ls, TCP_NODELAY) -> 0
+bind(ls, 127.0.0.1:0) -> 0
+getsockname(ls) -> 0 len 16 family 2 port>0 1 addr 127.0.0.1
+listen(ls, 5) -> 0
+accept(ls) nothing pending -> -1 err 10035
+socket(client) valid
+ioctlsocket(cs, FIONBIO, 1) -> 0
+connect(cs) nonblocking -> -1 err 10035
+select(writable cs) -> 1 wr 1 isset 1 ex 0
+select(readable ls) -> 1 isset 1
+accept(ls) valid len 16 family 2 addr 127.0.0.1
+accepted peer port == client local port: 1
+ioctlsocket(as, FIONBIO, 1) -> 0
+recv(as) nothing yet -> -1 err 10035
+send(cs, 7) -> 7
+select(readable as) -> 1 isset 1
+recv(as, 2) -> 2 len 5
+recv(as) -> 5 'hello'
+select(readable as, 50 ms) nothing -> 0 count 0
+send(as, 200) -> 200
+recv(cs) -> 200, 200 bytes in order
+shutdown(cs, 2) -> 0
+recv(as) after peer shutdown -> 0
+send(cs) after shutdown -> -1 err 10058
+closesocket(cs) -> 0
+closesocket(as) -> 0
+closesocket(cs) again -> -1 err 10038
+recv(closed) -> -1 err 10038
+bind(port of the listener) -> -1 err 10048
+closesocket(ls) -> 0
+connect(closed port) -> -1 err 10035
+select(closed port) -> 1 rd 0 wr 0 ex 1 isset(ex) 1
+ioctlsocket(FIONBIO, 0) -> 0
+socket(udp) valid valid
+setsockopt(udp, SO_BROADCAST) -> 0
+bind(udp) -> 0
+bind(udp2) -> 0
+sendto(udp -> udp2, 5) -> 5
+select(readable udp2) -> 1
+recvfrom(udp2) -> 5 'abcde' len 16 from udp's port 1
+ioctlsocket(udp2, FIONBIO, 1) -> 0
+recvfrom(udp2) nothing -> -1 err 10035
+socket(bad family) -> -1 err 10047
+setsockopt(invalid socket) -> -1 err 10038
+inet_ntoa(255.255.255.255) 255.255.255.255
+WSACleanup -> 0
+WSACleanup again -> -1 err 10093

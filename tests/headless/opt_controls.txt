@@ -1,0 +1,110 @@
+# opt_controls (spec A09 T03): the controls screens of the single race (main -> Options -> control1), by focus/click.
+# - The key list (control1's controls entry, #0; seg068 ctrlcfg): the row follows the mouse's height, and focus #0
+#   puts the mouse at the middle of the list (row 9 of 19), so the rows are reached with up from there (never past row
+#   0: the extra ups go to the menu). Enter starts the capture, Esc cancels it, a key binds it. The keys are free ones
+#   (Q, T, Y): a key that another action has (the defaults use J, K, L, W...) leaves that action unbound, and done
+#   disabled. The confirm dialog of row 3 opens only with g_fe_alt_render_mode 0, not the headless frontend's mode.
+# - Change a key and leave by cancel (the bindings come back); change two keys and leave by done (they stay, in
+#   config.dat: channel F); then reset (its dialog: button 0, Yes) and done.
+# - audfeed: the buttons with a list change value with Enter (an arrow goes to the menu, which selects the cascade next
+#   to it); a cascade opens with Enter, an arrow picks, Enter closes; cancel, then a change and done.
+# - funkeys and hardkeys only show the keys. deadzone and force need a game controller (ctrlcfg_screen_enter disables
+#   them when DEV_TYPE(0) lacks one): not here.
+
+# frontend: single race, then main -> Options -> control1
+waitmenu setup
+click B01
+waitui
+answer 0
+waitmenu main
+click >options
+waitmenu options
+click >control1
+waitmenu control1
+
+# one key: capture, Esc, capture again with Q; cancel
+focus #0
+key up 8
+key enter
+wait 300
+key esc
+wait 300
+key enter
+wait 300
+key q
+wait 500
+click cancel
+waitmenu options
+
+# two keys (T, Y); done
+click >control1
+waitmenu control1
+focus #0
+key up 6
+key enter
+wait 300
+key t
+wait 1000
+dismissui
+focus #0
+key up 4
+key enter
+wait 300
+key y
+wait 500
+click done
+waitmenu options
+
+# the defaults back: reset, Yes; then the other screens
+click >control1
+waitmenu control1
+click reset
+waitui
+answer 0
+waitui off
+
+# audfeed: three values and a cascade, cancel; one value, done
+click CTRL1_AUDIOFEED
+waitmenu audfeed
+click AF_BFEEDTIME
+click AF_BPOSITION
+click AF_BPOSITION
+wait 500
+focus AF_CSPEED
+key enter
+wait 500
+key down
+wait 500
+key enter
+wait 1000
+click CANCEL_AUDFEED
+waitmenu control1
+click CTRL1_AUDIOFEED
+waitmenu audfeed
+click AF_BSPEED
+click DONE_AUDFEED
+waitmenu control1
+
+# funkeys and hardkeys
+click CTRL1_FUNCTIONKEYS
+waitmenu funkeys
+key esc
+waitmenu control1
+click >hardkeys
+waitmenu hardkeys
+key esc
+waitmenu control1
+click done
+waitmenu options
+key esc
+
+# quit the game (as options.txt)
+waitmenu main
+click exitprogram
+waitui
+answer 0
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

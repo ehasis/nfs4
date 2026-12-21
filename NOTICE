@@ -1,0 +1,25 @@
+nfs4: notices
+=============
+
+Need for Speed and Need for Speed: High Stakes are trademarks of Electronic Arts Inc. This project is not affiliated
+with, endorsed by or sponsored by Electronic Arts. It contains no game assets (models, textures, tracks, sounds,
+music or videos): to run it you need your own copy of the game.
+
+What the MIT License (LICENSE) covers
+-------------------------------------
+The original work of this project: the platform layer (src/platform/), the headless mode (src/headless/), the start-up
+and runtime support (src/runtime/), the common headers written for the project (src/include/, except
+src/include/data/), the build files (CMakeLists.txt, cmake/), the tools (tools/), the tests (tests/), the
+documentation and the icon (src/res/nfs4.ico).
+
+What it does not cover
+----------------------
+The recompiled game and libraries (src/game/, src/lib/), the data block (src/data/), the generated headers
+(src/include/data/) and the symbol tables (symbols/) are derived from the executable of Need for Speed: High Stakes
+(version 4.50 with the community Modern Patch) by reverse engineering, for preservation, study and interoperability.
+The rights in the original program remain with their holders; no license over them is granted here.
+
+Third-party software
+--------------------
+SDL 3 (https://libsdl.org) is used under the zlib license. It is not part of this repository: it is downloaded with
+the rest of the toolchain (BUILDING.md), and the Windows build ships SDL3.dll next to the executable.

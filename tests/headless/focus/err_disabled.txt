@@ -1,0 +1,5 @@
+# focus/click/answer (spec A09 T02): an entry that is not selectable (setup's title, entry 3) must fail
+# with exit code 3. Not in the network.
+waitmenu setup
+focus #3
+kill 0

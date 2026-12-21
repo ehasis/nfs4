@@ -1,0 +1,8 @@
+digest rand       622a374e
+digest strtok     6005b16c
+digest qsort      0fb0ed0b
+digest stricmp    055907ad
+digest strupr     942b0ada
+digest itoa       0e87cce0
+digest strstr/ncmp 1bc35ca6
+digest sprintf    ee44d998

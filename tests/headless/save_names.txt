@@ -1,0 +1,82 @@
+# save_names (spec A09 T07): names typed into the game's dialogs, and the files they write (channel F).
+# - The replay: a single race (~14 s: the pause's SAVE_REPLAY is enabled only once the countdown is over,
+#   replay_can_save, g_be8), the pause's SAVE_REPLAY: its dialog offers a name that exists, Ok asks [File exists.
+#   Overwrite?] (button 1, No: back to the name), Backspace clears it, A09REP is typed, Ok writes it ([File saved]).
+#   Then the pause's quit to the main menu (as career.txt) and Esc to setup.
+# - The profile: setup -> SETUP_CIRCUITRACING opens [Please Select or Create Your Profile] with the name of the
+#   snapshot's player; button 1 (Create) is enabled only for a name that no driver has (fe_update_name_buttons_enabled):
+#   Backspace, TESTER, Create ([Creating player...], [Purchase your initial car!]) -> Cr_show, the car buy (its
+#   dialog: button 0, Ok), then out through exitprogram.
+
+# frontend: single race
+waitmenu setup
+click B01
+waitui
+answer 0
+waitmenu main
+click racenow
+
+# race, then the pause: save the replay as A09REP
+waitrace
+holdsim up 900
+key esc
+waitmenu pause
+click SAVE_REPLAY
+waitui
+answer 0
+waitui
+answer 1
+waitui
+key backspace 20
+key a
+key 0
+key 9
+key r
+key e
+key p
+wait 300
+answer 0
+waitui off
+
+# pause: quit to the main menu, then Esc to setup
+click PSE_QUITBUTTON
+waitui
+key up
+key up
+key enter
+waitui
+key left
+key enter
+waitmenu main
+key esc
+waitmenu setup
+
+# circuit racing: a new profile, TESTER
+click SETUP_CIRCUITRACING
+waitui
+key backspace 20
+key t
+key e
+key s
+key t
+key e
+key r
+wait 300
+answer 1
+waitmenu Cr_show
+waitui off
+click CAR_BUY_BUTTON
+waitui
+answer 0
+wait 2000
+log after buy
+
+# quit the game
+click exitprogram
+waitui
+answer 0
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

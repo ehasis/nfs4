@@ -1,0 +1,181 @@
+"""Static build, stage 3c: the resources of nfs4.exe as source.
+
+usage: python -I tools/gen_rsrc.py gen               nfs4.exe .rsrc -> src/res/nfs4.rc (+ src/res/nfs4.ico with --icon)
+       python -I tools/gen_rsrc.py check <exe>       the resources of <exe> equal the sources (icon) and nfs4.exe (version)
+
+nfs4.exe has three: the icon (RT_ICON 100, 32x32, 16 colours), its group (RT_GROUP_ICON 32512) and the version
+information of the Modern Patch (RT_VERSION 1), kept as they are. The .rc is compiled by the windres of the
+toolchain (CMakeLists.txt; until spec R08c by Open Watcom's wrc, whose garbage in the file date a `fixres` command
+zeroed). The check compares the icon and the group byte for byte and the version block by its contents (fixed part,
+strings, translation), since a resource compiler may pad it differently.
+
+Since 2026-12-20 the icon is a source of its own (src/res/nfs4.ico, 8 images up to 256x256, no longer the one of
+nfs4.exe): gen leaves it alone unless given --icon, and check compares the exe's icon with that file.
+"""
+import os
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pe_image import PE  # noqa: E402
+import localcfg  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EXE = localcfg.game_exe(required=False)       # nfs4.exe in game_dir of local.cfg
+RES = os.path.join(ROOT, 'src', 'res')
+RT_ICON, RT_GROUP_ICON, RT_VERSION = 3, 14, 16
+
+
+def resources(p):
+    """{(type, id, lang): bytes} of a PE."""
+    rva, size = p.dir(2)
+    if not rva:
+        return {}
+    base = rva
+    out = {}
+
+    def walk(off, path):
+        hdr = p.read_rva(base + off, 16)
+        nn, ni = struct.unpack_from('<HH', hdr, 12)
+        for i in range(nn + ni):
+            idn, ent = struct.unpack('<II', p.read_rva(base + off + 16 + 8 * i, 8))
+            key = ('name', idn & 0x7fffffff) if idn & 0x80000000 else idn
+            if ent & 0x80000000:
+                walk(ent & 0x7fffffff, path + [key])
+            else:
+                drva, dsz = struct.unpack('<II', p.read_rva(base + ent, 8))
+                out[tuple(path + [key])] = p.read_rva(drva, dsz)
+    walk(0, [])
+    return out
+
+
+def version_fields(v):
+    """(fixed info, [(key, value)] of the strings, translation) of a VS_VERSION_INFO block."""
+    out = {'strings': []}
+
+    def parse(off, end, depth):
+        while off < end:
+            ln, vl, typ = struct.unpack_from('<HHH', v, off)
+            if ln == 0:
+                break
+            k = e = off + 6
+            while struct.unpack_from('<H', v, e)[0]:
+                e += 2
+            key = v[k:e].decode('utf-16-le')
+            p = (e + 2 + 3) & ~3
+            if typ == 1:
+                val = v[p:p + 2 * vl].decode('utf-16-le').rstrip('\0')
+                q = p + 2 * vl
+            else:
+                val = v[p:p + vl]
+                q = p + vl
+            q = (q + 3) & ~3
+            if key == 'VS_VERSION_INFO':
+                out['fixed'] = struct.unpack_from('<13I', val)
+            elif key == 'Translation':
+                out['translation'] = val
+            elif depth == 3:                # VS_VERSION_INFO / StringFileInfo / table / string
+                out['strings'].append((key, val))
+            if key in ('VS_VERSION_INFO', 'StringFileInfo', 'VarFileInfo') or depth == 2:
+                parse(q, off + ln, depth + 1)
+            off = (off + ln + 3) & ~3
+    parse(0, len(v), 0)
+    return out
+
+
+def gen(icon=False):
+    g = PE(bytearray(open(EXE, 'rb').read()))
+    res = resources(g)
+    assert sorted(k[0] for k in res) == [RT_ICON, RT_GROUP_ICON, RT_VERSION], sorted(res)
+    (gk,) = [k for k in res if k[0] == RT_GROUP_ICON]
+    grp = res[gk]
+    _, typ, count = struct.unpack_from('<HHH', grp, 0)
+    assert typ == 1
+    # .ico: ICONDIR + ICONDIRENTRY (offset instead of the resource id) + the images
+    entries, images = [], []
+    off = 6 + 16 * count
+    for i in range(count):
+        w, h, cc, r, planes, bpp, size, iid = struct.unpack_from('<BBBBHHIH', grp, 6 + 14 * i)
+        img = res[(RT_ICON, iid, gk[2])]
+        assert len(img) == size
+        entries.append(struct.pack('<BBBBHHII', w, h, cc, r, planes, bpp, size, off))
+        images.append(img)
+        off += size
+    os.makedirs(RES, exist_ok=True)
+    if icon:
+        open(os.path.join(RES, 'nfs4.ico'), 'wb').write(struct.pack('<HHH', 0, 1, count) + b''.join(entries)
+                                                         + b''.join(images))
+    (vk,) = [k for k in res if k[0] == RT_VERSION]
+    vf = version_fields(res[vk])
+    f = vf['fixed']
+    lang, cp = struct.unpack('<HH', vf['translation'])
+
+    def ver(ms, ls):
+        return f'{ms >> 16},{ms & 0xffff},{ls >> 16},{ls & 0xffff}'
+
+    def q(s):
+        return '"' + s.replace('"', '""') + '\\0"'
+    L = ['/* nfs4.rc: the resources of nfs4.exe (Modern Patch), generated by tools/gen_rsrc.py. Compiled by wrc. */',
+         '/* the icon: src/res/nfs4.ico, a source of its own since 2026-12-20 (group id 32512 as in nfs4.exe) */',
+         f'{gk[1]} ICON "nfs4.ico"', '',
+         f'{vk[1]} VERSIONINFO',
+         f'FILEVERSION {ver(f[2], f[3])}',
+         f'PRODUCTVERSION {ver(f[4], f[5])}',
+         f'FILEFLAGSMASK 0x{f[6]:x}', f'FILEFLAGS 0x{f[7]:x}', f'FILEOS 0x{f[8]:x}', f'FILETYPE 0x{f[9]:x}',
+         f'FILESUBTYPE 0x{f[10]:x}',
+         'BEGIN', '    BLOCK "StringFileInfo"', '    BEGIN', f'        BLOCK "{lang:04x}{cp:04x}"', '        BEGIN']
+    for k, v in vf['strings']:
+        L.append(f'            VALUE "{k}", {q(v)}')
+    L += ['        END', '    END', '    BLOCK "VarFileInfo"', '    BEGIN',
+          f'        VALUE "Translation", 0x{lang:x}, {cp}', '    END', 'END', '']
+    open(os.path.join(RES, 'nfs4.rc'), 'w', encoding='utf-8', newline='\n').write('\n'.join(L))
+    print(f'{os.path.relpath(RES, ROOT)}: nfs4.rc{", nfs4.ico" if icon else ""} ({count} image(s)), version '
+          f'{ver(f[2], f[3])} with {len(vf["strings"])} strings')
+
+
+def check(exe):
+    a = resources(PE(bytearray(open(EXE, 'rb').read())))
+    b = resources(PE(bytearray(open(exe, 'rb').read())))
+    errs = []
+    gb = [(k, v) for k, v in b.items() if k[0] == RT_GROUP_ICON]
+    ka = [k for k in a if k[0] == RT_GROUP_ICON][0]
+    if len(gb) != 1 or gb[0][0][1] != ka[1]:
+        errs.append(f'group icon: {[k for k, _ in gb]} instead of {ka}')
+    else:
+        # against src/res/nfs4.ico: the images (bytes) and width, height, colours, size of each
+        ico = open(os.path.join(RES, 'nfs4.ico'), 'rb').read()
+        n = struct.unpack_from('<H', ico, 4)[0]
+        want_img, want_dims = [], []
+        for i in range(n):
+            w, h, cc, _, _, _, size, off = struct.unpack_from('<BBBBHHII', ico, 6 + 16 * i)
+            want_img.append(ico[off:off + size])
+            want_dims.append((w, h, cc, size))
+        grp = gb[0][1]
+        m = struct.unpack_from('<H', grp, 4)[0]
+        got_img, got_dims = [], []
+        for i in range(m):
+            iid = struct.unpack_from('<H', grp, 6 + 14 * i + 12)[0]
+            got_img.append([v for k, v in b.items() if k[0] == RT_ICON and k[1] == iid][0])
+            got_dims.append(struct.unpack_from('<BBB', grp, 6 + 14 * i) + struct.unpack_from('<I', grp, 6 + 14 * i + 8))
+        if got_img != want_img:
+            errs.append('icon images differ from src/res/nfs4.ico')
+        if got_dims != want_dims:
+            errs.append('group icon entries differ from src/res/nfs4.ico')
+    va = [v for k, v in a.items() if k[0] == RT_VERSION][0]
+    vb = [v for k, v in b.items() if k[0] == RT_VERSION]
+    if len(vb) != 1 or version_fields(va) != version_fields(vb[0]):
+        errs.append(f'version info differs: {version_fields(vb[0]) if vb else None}')
+    if errs:
+        raise SystemExit(f'{exe}: resources: ' + '; '.join(errs))
+    print(f'{exe}: resources: icon as src/res/nfs4.ico (group {ka[1]}), version info as nfs4.exe')
+
+
+if __name__ == '__main__':
+    if EXE is None:
+        localcfg.game_dir()                   # exits with the hint
+    if len(sys.argv) in (2, 3) and sys.argv[1] == 'gen' and sys.argv[2:] in ([], ['--icon']):
+        gen(icon=sys.argv[2:] == ['--icon'])
+    elif len(sys.argv) == 3 and sys.argv[1] == 'check':
+        check(sys.argv[2])
+    else:
+        raise SystemExit(__doc__)

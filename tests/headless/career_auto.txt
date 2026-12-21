@@ -1,0 +1,57 @@
+#! timeout 300
+# career_auto (spec R05 T05): the first race of the circuit of the SaveData snapshot's player driven to the finish by
+# the AI (spec A02, mode 2): the result and the prize go into the career, which the game saves (channel F), and the
+# circuit moves on to its next race. career.txt is the short run of the same race.
+# setup -> SETUP_CIRCUITRACING (the profile dialog: Enter loads the player) -> mainCR -> CIRCUIT1 -> cr_circ -> B11
+# starts the race -> race (every lap, ~369 s of race, one reposition) -> the game replays it -> Esc -> pause ->
+# PSE_QUITBUTTON -> [Quit to:] (career: 0 Main Menu, 1 System, 2 Cancel; opens on Cancel): up x2 = Main Menu ->
+# cr_circ (the circuit's next race) -> Esc -> mainCR -> exitprogram -> exit code 0
+
+autodrive 2
+
+waitmenu setup
+select SETUP_CIRCUITRACING 20 left
+key enter
+waitui
+dismissui
+waitmenu mainCR
+wait 3000
+select CIRCUIT1 20 left
+key enter
+waitmenu cr_circ
+wait 3000
+select B11 20 left
+key enter
+
+# the race: the AI drives every lap; after the finish line the game plays the race back
+waitrace
+waitreplay 900000
+waitsim 200
+
+# pause: quit the replay; the result counts for the career
+key esc
+select PSE_QUITBUTTON 10 right
+key enter
+waitui
+key up
+wait 600
+key up
+wait 600
+key enter
+
+# frontend: back on the circuit, Esc to mainCR, out through exitprogram (as career.txt)
+waitmenu cr_circ
+wait 3000
+key esc
+waitmenu mainCR
+wait 3000
+select exitprogram 30 right
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

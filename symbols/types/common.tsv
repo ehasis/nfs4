@@ -1,0 +1,18 @@
+struct	offset	type	name	confidence	evidence
+RPoly	size	0x20		medium	header of a render polygon list node (singly linked); nodes come from rframe_alloc_node (0x510b60, variable size, 32-byte aligned bump arena, e.g. 0xc0 = header + vertices) which links them through +0; sorted by zsort_* (seg160)
+RPoly	0x0	RPoly*	next	high	rframe_alloc_node links each node at +0 (*tail = node); zsort walks and relinks through +0
+RPoly	0x4	short	type	medium	zsort_classify_polys: 0 = quad, 1 = triangle, 2/3 = variants (seg160)
+RPoly	0x8	void*[4]	verts	medium	zsort_compute_depth_range averages the z (+8) of 3 or 4 vertex pointers (seg160)
+RPoly	0x18	void*	mat	medium	zsort_classify_polys reads flags (+8) and layer (+9) through it, even when NULL (original bug)
+RPoly	0x1c	float	depth	medium	zsort_compute_depth_range stores the average z here
+RList	size	0x8		high	{head, tail} list of RPoly, passed and returned BY VALUE (struct args on the stack, results through a hidden pointer in ESI, which is also returned in EAX): rframe_get_list (0x510c00, globals 0x828fe0/0x828fe4), rframe_select_list_range (concatenation), zsort_* (seg160); empty list constant at 0x829058
+RList	0x0	RPoly*	head	high	rframe_get_list returns [0x828fe0]; zsort concatenation appends at tail->next
+RList	0x4	RPoly*	tail	high	rframe_get_list returns [0x828fe4] and clears tail->next
+Vec3f	size	0xc		high	3 floats returned BY VALUE through a hidden pointer in ESI: bworldsm_get_node_frame (0x4395f0), ghost_get_velocity_dir (0x4c6a70), spikes_calc_edge_point (0x5268b0)
+Vec3f	0x0	float	x	high	component 0
+Vec3f	0x4	float	y	high	component 1
+Vec3f	0x8	float	z	high	component 2
+Vec3i	size	0xc		high	3 ints returned BY VALUE through a hidden pointer in ESI: ghost_unpack_position (0x4c6380, fixed-point position)
+Vec3i	0x0	int	x	high	component 0
+Vec3i	0x4	int	y	high	component 1
+Vec3i	0x8	int	z	high	component 2

@@ -1,0 +1,75 @@
+start fistp 1.5              00000002
+start fistp 2.5              00000002
+start fistp -2.5             fffffffe
+start fistp 1e6+.5           000f4240
+start fpatan_st(1,-3.25)     bfa2daa4
+start atan2(1,-3.25)         4035f53f
+start sin 0.7                3f24eb73
+start cos 0.7                3f43ccb3
+start sqrt 3                 3fddb3d7
+start fcopy sNaN             7fa00000
+start fcopy_s sNaN           7fa00000
+start scale3 1/3             3eaaaaab
+start scale3 3/3             3f800000
+start scale3 7/3             40155555
+game_cw cw[0]                dead007f
+game_cw cw[1]                dead037f
+game fistp 1.5               00000002
+game fistp 2.5               00000002
+game fistp -2.5              fffffffe
+game fistp 1e6+.5            000f4240
+game fpatan_st(1,-3.25)      bfa2daa4
+game atan2(1,-3.25)          4035f53f
+game sin 0.7                 3f24eb73
+game cos 0.7                 3f43ccb3
+game sqrt 3                  3fddb3d7
+game fcopy sNaN              7fa00000
+game fcopy_s sNaN            7fa00000
+game scale3 1/3              3eaaaaab
+game scale3 3/3              3f800000
+game scale3 7/3              40155556
+init_store                   0000037f
+init_store_w                 0000037f
+1/3 at 0x027f.hi             3fd55555
+1/3 at 0x027f.lo             55555555
+div64 (5:0)/7                b6db6db6
+div64 (0:100)/7              0000000e
+bswap32                      78563412
+bswap16                      0000cdab
+cas 0->5 old                 00000000
+cas 0->5 now                 00000005
+cas 0->7 old                 00000005
+cas 0->7 now                 00000005
+ainc                         00000006
+has_cpuid                    00000001
+cpuid(0) max leaf>0          00000001
+div_keeps_flags              00000001 (not checked)
+cpuid(0) ebx                 756e6547 (not checked)
+fistp edge 0                 00000000
+fistp edge 1                 00000000
+fistp edge 2                 00000001
+fistp edge 3                 fffffffe
+fistp edge 4                 00000004
+fistp edge 5                 00000000
+fistp edge 6                 00000000
+fistp edge 7                 7ffffffe
+fistp edge 8                 7fffffff
+fistp edge 9                 7fffffff
+fistp edge 10                80000000
+fistp edge 11                80000000
+fistp edge 12                80000000
+fistp edge 13                80000000
+fistp edge 14                80000000
+fistp edge 15                80000000
+fistp edge 16                80000000
+fistp edge 17                80000000
+fistp edge 18                80000000
+fistp edge 19                80000000
+fistp edge 20                00000000
+fistp inf                    80000000
+fistp -inf                   80000000
+fistp NaN                    80000000
+after emms fistp             00000002
+ftoi edges                   00000000
+ftoi64 edges                 00000000
+72 checks, 0 mismatches

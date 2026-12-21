@@ -1,0 +1,4 @@
+# focus/click/answer (spec A09 T02): a target that does not exist must fail with exit code 3. Not in the network.
+waitmenu setup
+focus NO_SUCH_ENTRY
+kill 0

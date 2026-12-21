@@ -1,0 +1,112 @@
+#! savedata garage
+# garage (spec R05 T05): the car screens of the career, short (D13), from the SaveData layer "garage" (ext/nfs4-
+# savedata-garage, tests/headless/savedata-garage.md5): the snapshot after a session of the user's that bought a
+# car without upgrades (BZ3R, the 4th of the garage) and raced it to the finish, damaged. The keys were learned from
+# recordings of the user (tools/headless_run.py --record).
+# setup -> SETUP_CIRCUITRACING -> mainCR -> entry 4 = Cr_garag -> entry 4 (car selector: Enter, down x3, Enter) =
+# the 4th car -> entry 5 = repair1 (REPAIR_* only for a damaged car) -> REPAIR_ALL -> escape -> B00 = Cr_upgrd ->
+# T00 (entry 9), right = B01 -> [To Level 1] on Yes -> escape -> escape -> mainCR -> entry 6 = Cr_show ->
+# CAR_BUY_BUTTON -> [Are you sure you want to purchase this car?] on Ok -> escape -> mainCR -> Cr_garag -> B02 (only
+# with more than one car) -> [Are you sure you want to sell this car?] on Yes -> escape -> mainCR -> exitprogram ->
+# exit code 0. Channel F: the repair (db/0090.dam), the money and the cars (db/car.cdb, db/players.cdb).
+waitmenu setup
+select SETUP_CIRCUITRACING 20 left
+key enter
+waitui
+dismissui
+waitmenu mainCR
+wait 3000
+selectidx 4 30 left
+key enter
+waitmenu Cr_garag
+wait 2000
+
+# the 4th car: damaged, no upgrades
+selectidx 4 30 down
+key enter
+wait 800
+key down
+wait 1500
+key down
+wait 1500
+key down
+wait 1500
+key enter
+wait 2000
+
+# repair
+selectidx 5 30 down
+key enter
+waitmenu repair1
+wait 2000
+select REPAIR_ALL 20 down
+key enter
+wait 1500
+select escape 20 up
+key enter
+
+# upgrade
+waitmenu Cr_garag
+wait 2000
+select B00 30 down
+key enter
+waitmenu Cr_upgrd
+wait 2000
+selectidx 9 20 down
+key right
+wait 800
+select B01 20 right
+key enter
+waitui
+key enter
+wait 1500
+select escape 20 down
+key enter
+
+# buy a car
+waitmenu Cr_garag
+wait 2000
+select escape 30 up
+key enter
+waitmenu mainCR
+wait 3000
+selectidx 6 30 up
+key enter
+waitmenu Cr_show
+wait 2500
+select CAR_BUY_BUTTON 20 down
+key enter
+waitui
+key enter
+wait 1500
+select escape 20 down
+key enter
+
+# sell a car
+waitmenu mainCR
+wait 3000
+selectidx 4 30 up
+key enter
+waitmenu Cr_garag
+wait 2000
+select B02 30 up
+key enter
+waitui
+key enter
+wait 1500
+
+# frontend: quit the game
+select escape 30 up
+key enter
+waitmenu mainCR
+wait 3000
+select exitprogram 30 right
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

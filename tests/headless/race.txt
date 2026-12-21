@@ -1,0 +1,45 @@
+# race: the full single-race loop, with the menu flow learned from tests/headless/rec1.txt (recorded), waiting only
+# on game state (no fixed waits):
+# setup -> B01 (Enter opens a dialog, Enter confirms) -> main -> racenow -> race (up = throttle) ->
+# Esc -> pause -> PSE_QUITBUTTON (Enter opens a dialog: up up Enter, left Enter) -> main -> exitprogram
+# (Enter opens a dialog: left Enter) -> the game exits by itself with code 0
+
+# frontend: single race
+waitmenu setup
+select B01 20 left
+key enter
+waitui
+key enter
+waitmenu main
+select racenow 20 left
+key enter
+
+# race: throttle held through the start countdown (the car can go ~525 simulation ticks after waitrace), then
+# 15 s of driving (960 ticks)
+waitrace
+holdsim up 1490
+
+# pause: quit the race
+key esc
+select PSE_QUITBUTTON 10 right
+key enter
+waitui
+key up
+key up
+key enter
+key left
+key enter
+waitover
+
+# frontend: quit the game
+waitmenu main
+select exitprogram 20 right
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

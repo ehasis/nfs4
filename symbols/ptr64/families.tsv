@@ -1,0 +1,9 @@
+family	members	evidence
+# Views of the same object (spec R09b T03, D28): the structs of a family are one object read through different
+# types (a union), so on x86-64 they share one block of pointers: the place of the pointer of an i686 offset is the
+# same in every member, by the union of their pointer offsets (tools/merge_types.py). Members of different sizes
+# (the node kinds of a list) have the block past the largest. Columns: the name, the members (comma list), why.
+MenuEntry	MenuEntry,MenuEntryTitle,MenuEntryPerfBar,MenuEntryAnim,MenuEntryText,MenuEntryImage,MenuEntryCascade,MenuEntryDroplist,MenuEntryTablist,MenuEntryButton,MenuEntryCheckbox,MenuEntryList,MenuEntryListBox,MenuEntryScrollBar,MenuEntryEdString,MenuEntryEdInt,MenuEntryEdChar,MenuEntryEdFloat,MenuEntryEdFixed,MenuEntryBoxOverlay,MenuEntrySlider,MenuEntryGraph,MenuEntryCarClrSelect,MenuEntryColorWheel,MenuEntrySummary,MenuEntrySelectlist,MenuEntryTextBx,MenuEntryRect,MenuEntryVidwall,MenuEntryMenuPanel,MenuEntryGrid,MenuEntryObj3d,VidwallTmp	the 0x118 entries of g_menu_entries[2000], read by the variant of their kind (MenuEntryHeader at +0 in all); generic menu code reads a field of one kind through another variant
+GridNode	GridRow,GridCell,GridCol	the nodes of the lists of a grid (seg077): NEXT(n) walks every kind by the pointer at +0 (R09b T05)
+HeapBlk	HeapBlk,HeapFreeBlk	a heap block read as a used header or as a free block (seg183); the sentinel inside HeapArena is one too (R09b T08)
+XaDecSt	XaMonoSt,XaStereoSt	the decoder state of seg369/seg370, one buffer (seg217 st[], the ADPCM objects of seg58x) read as mono or stereo (R09b T08)

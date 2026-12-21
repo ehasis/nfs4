@@ -1,0 +1,333 @@
+struct	offset	type	name	confidence	evidence
+Car	size	0xad4		high	race car / racer record: race cars at 0x661d98 (16, memset 0xad40), frontend racer lists g_fe_racers 0x72b984 (stride 0xad40 per list), pointer table 0x661a88; copies of 0x2b5 dwords (fe_collect_active_racers)
+RacerSetup	size	0x70		high	per-racer race setup slot: array g_racer_setups at 0x7c4d64 (16 slots, ends exactly at DAT_007c5464); stride 0x70 in carsetup_setup_all_cars (0x4458b0), menucom_finalize_lobby, game_init_*_slot
+RacerSetup	0x0	char[12]	name	high	game_init_ai_racer_slot strncpy(slot, aidrv_get_profile_name, 0xb); menucom_finalize_lobby copies player name string; traffic slot sets [0]=0
+RacerSetup	0xc	int	cdb_key	low	cdb_find_car(&slot+0xc, 0, 0, rec) in carsetup_setup_all_cars (0x4458b0) and 0x4c4f40; value then read
+RacerSetup	0x10	int	car_id	medium	cardb_id_to_index(*(setup+0x10)) in several race/cardraw funcs; ==0x2a special-cased
+RacerSetup	0x14	int	car_index	high	menucom_finalize_lobby stores cardb_id_to_index(); game_init_*_slot set; cardb_get_color_count/cardb_flag_0x100(+0x14) read in ~19 funcs
+RacerSetup	0x18	int	variant	low	cleared by game_init_*_slot; DAT_007c4bf4==4 mode tests nonzero
+RacerSetup	0x1c	uint	kind	high	carsetup_register_car bits: 1 human racer, 2 AI racer, 4 traffic (game_init_traffic_slot=4; game_init_ai_racer_slot=2), 8 cop
+RacerSetup	0x20	int	trans_mode	low	default 1 in game_init_*_slot; menucom sets from net flag bit0; ==1 selects ctrlpoll_nav_step_value in input_apply_state_to_car, racesnd_update_car_engine
+RacerSetup	0x24	int	flag_24	low	game_init_ai_racer_slot: seed&1 (0 if no cardb flag 0x100); cardraw/hud tests nonzero before dash model strstr
+RacerSetup	0x28	uchar[4]	paint_rgba	medium	game_pick_nearest_car_color writes RGBA here; menucom copies 4 bytes; nearpt_find_nearest_value reads bytes 0..2
+RacerSetup	0x2c	int	net_flag_2c	low	menucom_finalize_lobby: (netflags&7)>>2
+RacerSetup	0x30	int	net_flag_30	low	menucom_finalize_lobby: (netflags&0xf)>>3
+RacerSetup	0x34	int	net_flag_34	low	menucom_finalize_lobby: (netflags&0x1f)>>4
+RacerSetup	0x38	int	net_flag_38	low	menucom_finalize_lobby: netflags&1; game_init_*_slot clear
+RacerSetup	0x3c	float[7]	tuning	medium	7 dwords copied from defaults DAT_005ba268 by game_init_*_slot; +0x4c (g-transfer) read in rbody_resolve_impact, carsetup
+RacerSetup	0x58	vec3	dims	high	carsetup_place_car_at_start sets from Mrc+0x4c..0x54 and passes to rbody_init as half extents (Car+0x90); game_init_default_racer_slot copies 3 dwords from cardb_get_color_table_ptr (CarRecord+0x3ac =
+RacerSetup	0x64	int	unk_64	low	game_init_*_slot clear; menucom/0x4c4f40 assign slot numbers; tested !=0 in net/lobby code
+RacerSetup	0x68	int	slot_index	medium	game_init_ai_racer_slot stores idx; menucom assigns player index; used to index table at DAT_007c4c5c
+RacerSetup	0x6c	int	ai_profile	medium	game_pick_ai_paint(idx) stored; indexes 0x20-stride profile table DAT_005abc88/90/98 in aidrv_get_profile_*
+Car	0x0	int	frame_skip_id	low	aispawn_gate_update passes car[0] as id to cblist_skip_this_frame; rbody_init stores its EDX arg here (dynprop passes 0xfffffffe)
+Car	0x4	uchar	active	high	rbody_reset_state sets 1; rbody_step/update_ground_state/integrate_position return early if 0; aicop_despawn_traffic_car clears, aicop_respawn_car sets; collide_update_car
+Car	0x5	uchar	skip_force_step	low	rbody_reset_state clears; rbody_step applies force terms only if 0; aicop_update_car sets 1/0, copbeh_complete_catch clears
+Car	0x6	uchar	is_simulated	medium	carsetup_place_car_at_start sets 1 after rbody_init; collide_update_car/collide_car_vs_other_cars/rbody_resolve_impact require nonzero
+Car	0x7	uchar	skip_ground_check	low	rbody_step: only if 0 runs rbody_check_ground_penetration and rbody_update_basis_and_corners
+Car	0x8	vec3	pos	high	rbody_place_on_track_node writes node pos+offset; rbody_integrate_position pos += vel*dt; aicop_*/copbeh_* distances
+Car	0x14	vec3	vel	high	rbody_integrate_position; aiphys_integrate_motion vel += accel*dt; rbody_reset_state zeroes; aisync_resync_segment_from_lag
+Car	0x20	float	mass	high	rbody_init param_5 (tuning+8 * scale), 1000.0 if 0; collide_calc_kinetic_energy
+Car	0x24	float	inv_mass	high	rbody_init: 1.0/mass
+Car	0x28	float	restitution	medium	rbody_init param_11 = 0.87 (0x3f5eb852); collide_resolve_plane_contact restitution * body+0x28
+Car	0x2c	float	damping	medium	rbody_init sets 0.98 (0x3f7ae148); rbody_damp_velocity_in_ground_frame reads; dynprop_init_body scales it
+Car	0x30	int	unk_030	low	rbody_init stores param_10 (0) here; no other reader seen
+Car	0x34	float[9]	orient	high	3x3 rows right/up/fwd: rbody_set_axes_from_orient copies 9 floats from +0xa4; mat3_transpose(car+0x34) in aiphys_*; rbody_calc_lowest_point_height dots with rows
+Car	0x58	vec3	ang_vel	high	rbody_reset_state zeroes; aiphys_integrate_motion ang_vel += ang_accel*dt; rbody_resolve_impact scales; rbody_clamp_angular_velocity
+Car	0x64	vec3	inertia	medium	rbody_init computes inertia tensor diagonal from mass and half extents (index 0x19..0x1b); collide_calc_kinetic_energy vec3_length(body+100)
+Car	0x70	vec3	inv_inertia	medium	rbody_init: 1.0/inertia per axis (index 0x1c..0x1e)
+Car	0x7c	vec3	up	medium	rbody_reset_state sets (0,1,0); rbody_place_on_track_node resets; +0x80 (up.y) compared in rbody_resolve_impact, aiheli_check_target_events, copbeh_*
+Car	0x88	uchar	unk_088	low	rbody_reset_state clears (byte)
+Car	0x8c	int	unk_08c	low	rbody_reset_state / rbody_place_on_track_node clear
+Car	0x90	vec3	half_extents	high	rbody_init param_6..8 (from RacerSetup+0x58..0x60); rbody_calc_corner_points, rbody_calc_lowest_point_height, collide_get_box_corners; +0x90 also lateral extent in aitrack_*
+Car	0x9c	float	half_diag	medium	rbody_init: vec3_length(half_extents); collide_car_vs_other_cars sums radii of both cars
+Car	0xa0	int	shape	high	rbody_init switch(param_9) 0..3 picks inertia formula; collide_get_box_corners switch; rbody_calc_lowest_point_height ==2
+Car	0xa4	float[9]	ground_orient	high	rbody_place_on_track_node/rbody_load_track_node_state copy TrackNode orientation (+0x24, +0xc..+0x20) here, then normalize rows; aiphys_integrate_motion, rbody_resolve_impact
+Car	0xc8	vec3	ground_point	medium	rbody_update_ground_point (bworldsm_get_node_frame result); rbody_height_above_ground_plane, rbody_calc_lowest_point_height; cardraw_calc_wheel_points
+Car	0xd4	int	ground_heading	low	rbody_update_ground_point stores rbody_scale_float_to_int(); aitrack_get_heading_delta/aitrack_clear_flag_when_aligned/copbeh_update_formation_slot read it
+Car	0xd8	float	ground_height	low	rbody_step stores rbody_height_above_ground_plane; rbody_place_on_track_node stores TrackNode.y
+Car	0xdc	float	lowest_point_height	medium	rbody_step stores rbody_calc_lowest_point_height; carupd_respawn_car/carupd_update_stuck_timer/racesnd_update_car_engine compare with thresholds
+Car	0xe0	int	weather_type	medium	rbody_update_ground_state: 0 or weather_get_type(); indexes surface tables [weather*4 + surface*0xc] in aiphys_get_grip_scale, carupd_calc_surface_drag_factor
+Car	0xe4	vec3	last_valid_pos	high	rbody_save_last_valid_pos copies pos when on valid road; rbody_place_on_track_node sets; rbody_restore_last_pos_when_offtrack
+Car	0xf0	int	start_node	low	carsetup_place_car_at_start copies track_pos.node; carupd_update_lap_count reads
+Car	0xf4	int	node	medium	rbody_place_on_track_node stores node arg; aiphys_get_target_speed (>100), aiphys_drive_* (<0x14), aitrack_check_progress_threshold
+Car	0xf8	TrackPos	track_pos	high	rbody_place_on_track_node/bworldsm_init_track_pos(node,&car+0xf8); bworldsm_locate_pos_on_track(&pos,state); rbody_collide_corners_with_ground copies 0x14 dwords; +0xf8 node read in ~110 funcs
+Car	0x148	float[9]	heading_basis	medium	rbody_set_axes2_from_orient / rbody_build_heading_basis fill it; rbody_calc_corner_points, hud_draw_track_map, copbeh_compute_side_point
+Car	0x16c	float[12]	corner_points	medium	rbody_calc_corner_points writes 4 vec3 corners +0x16c..+0x19b from half extents and heading_basis
+Car	0x19c	float	speed_xz	high	rbody_step: sqrt(vx*vx+vz*vz); aiphys_apply_ground_contact, aiphys_drive_on_line, aiphys_drive_low_speed
+Car	0x1a0	float	lateral_offset	medium	rbody_place_on_track_node stores offset[0]; carupd_reset_car_state passes to aitrack_lane_from_lateral
+Car	0x1a4	short	airborne_count	medium	rbody_step: 0 = grounded, ++ while airborne; rbody_reset_state clears; read as ==0 in ~30 funcs (aiphys_step_*, copbeh_check_engage_conditions, carupd_respawn_car)
+Car	0x1a6	uchar	just_left_ground	low	rbody_step sets 1 when leaving ground; carupd_update_ground_velocity tests with +0x1ac
+Car	0x1a8	void*	impact_other	medium	the other body of the last impact (collide_apply_impulse_pair stores it; 0 for walls and objects; R09a: a pointer); rbody_resolve_impact clears; aidrv_maybe_slow_for_player/aidrv_update_catchup_time test nonzero; carupd_reset_car_state memclear(+0x1a8,0x2c)
+Car	0x1ac	float	impact_strength	medium	rbody_resolve_impact: |vel.normal|*k; aidrv_maybe_slow_for_player, carupd_set_speed_shake, aiphys_on_track_wall_hit thresholds
+Car	0x1b0	vec3	impact_normal	low	rbody_reset_state/carupd_reset_car_state set DAT_005c3a30..38; collide_resolve_plane_contact writes +0x1b0
+Car	0x1bc	vec3	impact_pos	medium	rbody_resolve_impact / collide_resolve_plane_contact write contact point; carupd_update_particle_effects reads
+Car	0x1c8	uint	impact_flags	medium	rbody_resolve_impact: surface | 0x10000; collide_resolve_plane_contact | 0x30000; carupd_update_surface_wear masks 0xefff0000
+Car	0x1cc	int	unk_1cc	low	carupd_reset_car_state/aisync_snap_to_synced_state set 0x100 (fixed-point 1.0); carupd_apply_impact_damage
+Car	0x1d0	int	unk_1d0	low	same writers as +0x1cc
+Car	0x1d4	uint	surface_byte	medium	rbody_update_ground_state: 1 or cell byte (+8); collide_update_car tests bits 0x40/0x80
+Car	0x1d8	uint	surface_type	high	rbody_update_ground_state: surface_byte & 0x1f; index into surface tables (aiphys_get_grip_scale, carupd_calc_surface_drag_factor, racesnd_ambient_track_*: ==10)
+Car	0x1dc	char[12]	folder_name	medium	carsetup_register_car copies cardb_get_folder_name string to +0x1dc until NUL; next field at +0x1e8; rbody_init memclear(0x1dc) stops here
+Car	0x1e8	int	car_id	high	carsetup_register_car sets to index in all-cars table (DAT_00661a60++); fe_find_racer_by_id compares; indexes per-car tables (stride 0x70 setup, 0x18, 4)
+Car	0x1ec	int	racer_index	medium	carsetup_register_car: -1 default, = racer counter DAT_00661a70 for setup kind 1; aicop_find_lead_racer compares with count-1; indexes cop target tables
+Car	0x1f0	int	racer_index2	low	carsetup_register_car sets to same counter as +0x1ec (setup kind 1); cardraw_draw_extra_object clears
+Car	0x1f4	int	node_offset_1f4	low	carsetup_place_car_at_start clears; aitrack_check_progress_threshold: +0x1f4*0x12 + node
+Car	0x1f8	uint	flags	high	role bits set by carsetup_register_car: 1 race racer, 2 AI-driven, 4 setup-human racer, 8 AI racer, 0x10 traffic, 0x20 cop, 0x80 special; byte tested in ~60 funcs; +0x1f9 bit 2 also tested (aiphys_*)
+Car	0x1fc	int	lap	medium	carsetup_place_car_at_start sets 0; carupd_update_lap_count/carupd_calc_race_progress; standing_record_lap_result compares with +0x22c; aisync_apply_synced_speed_*
+Car	0x200	int	start_lap	low	carsetup_place_car_at_start sets 1; aisync_apply_synced_speed_a: lap - start_lap < DAT_007c4cec; standing_record_lap_result
+Car	0x204	float	unk_204	low	carsetup_place_car_at_start sets 1.0
+Car	0x208	int	heading_angle	medium	1024-unit angle: vmath_angle_diff_1024(x,+0x208) in copbeh_update_formation_slot, aiphys_compute_heading_error; <1 case adds 0x200
+Car	0x20c	int	unk_20c	low	carsetup_place_car_at_start clears; cardyn_ai_update_throttle_brake accumulates *7
+Car	0x210	int	unk_210	low	carsetup_place_car_at_start sets 0x100; cardyn_ai_update_throttle_brake compares
+Car	0x214	float	lane_offset_214	low	aitrack_reset_car_state clears; aitrack_update_car_lane_indices uses (+0x818 - +0x214)
+Car	0x218	RacerSetup*	setup	high	race setup code: *(Car+0x218) = &DAT_007c4d64 + i*0x70 (0x4458b0); carsetup_register_car reads setup+0x1c/+0x14; ~26 funcs
+Car	0x21c	int	progress_total	low	standing_record_lap_result: laps*DAT_0065a9d0 + node; standing_finalize_racer_time divides by it
+Car	0x220	int	progress_time	low	standing_record_lap_result stores DAT_00853b5c (time) when progress changes; standing_finalize_racer_time
+Car	0x224	int	last_node	medium	standing_record_lap_result: compared/assigned from track_pos.node
+Car	0x228	int	unk_228	low	carsetup_reset_car_state clears (only writer)
+Car	0x22c	int	lap_recorded	medium	standing_record_lap_result index into lap arrays (<8), assigned from +0x1fc; hud_draw_lap_delta indexes +0x234
+Car	0x230	int	lap_start_time	medium	standing_record_lap_result: lap time = now - +0x230, then = now; hud_draw_lap_delta
+Car	0x234	int	lap_delta	low	standing_record_lap_result: own lap time minus place-1 racer lap time; hud_draw_lap_delta reads *(lap*4 + racer + 0x234)
+Car	0x238	int[8]	lap_times	high	carsetup_reset_car_state clears 8 entries; standing_record_lap_result stores per-lap time; standing_finalize_racer_time
+Car	0x258	int	speed_timer_start	medium	standing_reset_speed_timers/standing_update_speed_timers store DAT_00853b5c
+Car	0x25c	int[8]	speed_timers	medium	standing_update_speed_timers: elapsed times to reach speed thresholds and distances (0x25c..0x278); carsetup_reset_car_state clears
+Car	0x27c	float[8]	lap_best_speed	medium	standing_record_lap_result stores max speed (+0x43c) per lap; standing_finalize_racer_time
+Car	0x29c	float	top_speed	medium	standing_record_lap_result max of +0x27c[]; fe_format_racer_float_unit
+Car	0x2a0	float	distance_traveled	medium	standing_update_speed_timers adds |vel|*(1/32); standing_reset_speed_timers clears
+Car	0x2a4	int	place	high	standing_get_racer_place returns it; airace_get_rubberband_factor, hud_build_standings, fe_get_position_text; ==1 is the winner in standing_record_lap_result
+Car	0x2a8	int	respawn_count	low	carupd_respawn_car increments; carsetup_reset_car_state clears
+Car	0x2ac	int	race_state	medium	0 racing, 3 finished (standing_record_lap_result), 4 wrecked/out, 7 caught (copbeh_complete_catch); ~21 funcs
+Car	0x2b0	int	unk_2b0	low	copbeh_complete_catch ++ (catch count?), copbeh_play_impact_sound, standing_finalize_racer_time; aitrack_reset_car_state clears
+Car	0x2b4	int	unk_2b4	low	copbeh_complete_catch ++; carsetup_reset_car_state clears
+Car	0x2b8	int	unk_2b8	low	copbeh_complete_catch += value; carsetup_reset_car_state clears
+Car	0x2bc	int	unk_2bc	low	copbeh_complete_catch / standing_finalize_racer_time store time values
+Car	0x2c0	int	unk_2c0	low	carsetup_reset_car_state clears (only writer)
+Car	0x2c4	int	unk_2c4	low	carsetup_reset_car_state clears (only writer)
+Car	0x2c8	int	unk_2c8	low	carsetup_reset_car_state clears (only writer)
+Car	0x2cc	int	unk_2cc	low	carsetup_place_car_at_start clears
+Car	0x2d0	vec3	accel	high	aiphys_integrate_motion computes world accel from force terms (+0x428..) and orient; vel += accel*dt
+Car	0x2dc	vec3	ang_accel	high	aiphys_integrate_motion: ang_accel from +0x2dc..+0x2e7 (straddles into carB range 0x2e0/0x2e4); ang_vel += ang_accel*dt
+TrackPos	size	0x50		high	per-wheel track-position record, Car.wheels[4] at car+0x2e8 stride 0x50: memclear(car+0x2e8,0x140) in carsetup_place_car_at_start; layout from bworldsm_init_track_pos/locate_pos_on_track (same layout as track-pos at car+0xf8)
+TrackPos	0x0	int	node	high	track node index; bworldsm_init_track_pos sets *pos=node; bworldsm_init_pos_and_height(wheel,pos,car+0xf8 node)
+TrackPos	0x4	int	sector	high	node>>3 (sector); init_track_pos pos[1]; locate_pos_on_track sets state[1]=sector idx
+TrackPos	0x8	vec3	pos	high	world position of wheel contact point: spikes_test_car_wheels reads car+0x2f0; carupd_update_wheel_contacts writes; carupd_emit_flat_tire_particles
+TrackPos	0x14	float*	quad_v0	medium	pointer to road quad vertex 0 (state[5], locate_pos_on_track edge tests)
+TrackPos	0x18	float*	quad_v1	medium	pointer to road quad vertex 1 (state[6])
+TrackPos	0x1c	float*	quad_v2	medium	pointer to road quad vertex 2 (state[7])
+TrackPos	0x20	float*	quad_v3	medium	pointer to road quad vertex 3 (state[8])
+TrackPos	0x24	float	quad_param_0	low	state[9]=(ushort*2)*const set by locate_pos_on_track from cell record bytes
+TrackPos	0x28	float	quad_param_1	low	state[10] set by locate_pos_on_track
+TrackPos	0x2c	float	quad_param_2	low	state[0xb] set by locate_pos_on_track
+TrackPos	0x30	float	quad_param_3	low	state[0xc] set by locate_pos_on_track
+TrackPos	0x34	float	quad_param_4	low	state[0xd] set by locate_pos_on_track
+TrackPos	0x38	float	quad_param_5	low	state[0xe] set by locate_pos_on_track
+TrackPos	0x3c	void*	sector_ptr	medium	state[0xf]=sector record (stride 0x5e8 table at 0x5e05b4); bworldsm_get_poly_avg_color reads +0x74 vertex colour table from it
+TrackPos	0x40	ushort*	quad_ptr	high	state[0x10]=pointer to quad vertex indices (4 ushorts); non-null test in cardraw_avg_wheel_ground_color (car+0x328), bworldsm_get_poly_avg_color
+TrackPos	0x44	uchar*	cell_ptr	high	state[0x11]=road cell record; byte +8 &0x1f = surface type: cardyn_compute_wheel_surface_grip, cardraw_clamp_wheel_value (car+0x32c)
+TrackPos	0x48	ushort	node_changed	medium	set to 1 in locate_pos_on_track when node changed, 0 when still on quad
+TrackPos	0x4a	ushort	quad_changed	medium	set to 1 in locate_pos_on_track when quad pointer changed
+TrackPos	0x4c	int	edge_side	medium	state[0x13]=bworldsm_node_edge_side(pos,node) when wheel left the road polygons, else 0
+CarAuxXform	size	0x84		medium	render transform block built by carupd_update_aux_camera_b at car+0x5f8 and carupd_update_aux_camera_a at car+0x6f0 (same layout; the a copy is in carC range 0x6f0..0x773)
+CarAuxXform	0x0	float[9]	mat	high	3x3 copy of car orientation (+0x34): aux_camera_b 9-dword copy loop
+CarAuxXform	0x24	float[9]	mat_t	high	mat3_transpose(mat) written to +0x24
+CarAuxXform	0x48	vec3	pos	high	car pos + fwd*scale + row*scale (aux_camera_a/b write +0x640/+0x738)
+CarAuxXform	0x54	vec3	neg_pos_local	medium	-pos rotated by mat_t (aux_camera_b writes 0x64c..0x654)
+CarAuxXform	0x60	float	unk_60	low	set 1.0 in aux_camera_b
+CarAuxXform	0x64	float	unk_64	low	set to float constants in aux_camera_b
+CarAuxXform	0x68	float	unk_68	low	set to float constants in aux_camera_b
+CarAuxXform	0x6c	uint	color	low	0xe0e0e0e0/0xffffffff/0xb0b0b0b0 in aux_camera_b
+CarAuxXform	0x70	int	unk_70	low	cleared in aux_camera_b
+CarAuxXform	0x74	void*	ptr_74	low	set to &DAT_008aa3dc/&DAT_008aa3b8 or 0 in aux_camera_b; ==0 test in aitraf_get_speed_cap/copbeh_get_speed_cap
+CarAuxXform	0x78	int	unk_78	low	0/1 in aux_camera_b
+CarAuxXform	0x7c	int	unk_7c	low	cleared in aux_camera_b
+CarAuxXform	0x80	float	unk_80	low	set 1.0 in aux_camera_b
+Car	0x2e8	TrackPos[4]	wheels	high	4 wheel records stride 0x50: memclear(car+0x2e8,0x140); carupd_update_wheel_contacts; spikes_test_car_wheels; cardraw_avg_wheel_ground_color
+Car	0x428	vec3	local_force	medium	body-frame accel (x,y,z): aiphys_drive_* set it, aiphys_integrate_motion rotates to world accel +0x2d0
+Car	0x434	vec3	local_vel	high	body-frame velocity x lateral,y up,z fwd (0x43c = forward speed): aiphys_apply_ground_contact damps and rotates to world vel; cardyn_init_speed_and_rpm_limit
+Car	0x440	vec3	local_ang_vel	medium	body-frame angular velocity: aiphys_apply_ground_contact rotates 0x440/0x444/0x448 to world +0x58
+Car	0x44c	uchar	input_steer	low	input byte via table DAT_0081a9c0[DAT_0081a895] in input_apply_state_to_car; cardyn_ai_update_throttle_brake (0x44c+0x100-0x44d)
+Car	0x44d	uchar	input_steer_b	low	input byte DAT_0081a896; subtracted from 0x44c in cardyn_ai_update_throttle_brake
+Car	0x44e	uchar	gear_request	low	input_apply_state_to_car; aiphys_update_gear_and_rpm copies 0x453 here
+Car	0x44f	uchar	unk_44f	low	cleared in carsetup_place_car_at_start
+Car	0x450	uchar	throttle	medium	cardyn_ai_update_throttle_brake writes; racesnd_update_car_engine reads for engine sound
+Car	0x451	uchar	brake	medium	0xff = none; aiphys_get_throttle/get_target_speed/ground_contact/aisync_apply_synced_speed
+Car	0x452	uchar	prev_gear	low	set 1 at start; copy of 0x453 in shift logic (0x4feb60)
+Car	0x453	uchar	gear	high	current gear: aiphys_update_gear_and_rpm; cardyn_init_speed_and_rpm_limit indexes ratio table
+Car	0x454	uchar	unk_454	low	cleared in aiphys_apply_ground_contact and shift logic
+Car	0x455	uchar	input_flag_455	low	bool (DAT_0081a897&0x10) in input_apply_state_to_car; cleared in aiphys_apply_ground_contact
+Car	0x456	uchar	siren_flag	medium	bool (DAT_0081a897&0x20); aidrv_step_signal_queue sets; aicop_update_siren_flag reads; netsync_pack_car_state
+Car	0x45a	uchar	input_cmd_spikes	medium	bool (nibble==6); aicop_update_spikes reads
+Car	0x45b	uchar	input_cmd_focus_cop	medium	bool (nibble==1); aicop_update_focus_cop reads
+Car	0x460	int	input_top_byte	low	DAT_0081a891>>24 in input_apply_state_to_car; cleared at start
+Car	0x464	int	steer_feedback	medium	clamped -0x7f..0x7f in aiphys_integrate_motion; cleared in aiphys_apply_ground_contact; feeds 0x548
+Car	0x468	int	throttle_accum	medium	0x100 neutral; cardyn_ai_update_throttle_brake
+Car	0x46c	uchar	input_cmd_46c	medium	bool (nibble==7); aicop_dispatch_target_messages
+Car	0x46d	uchar	input_cmd_46d	medium	bool (nibble==8); aicop_update_focus_cop
+Car	0x46e	uchar	input_cmd_46e	medium	bool (nibble==9); aicop_dispatch_target_messages
+Car	0x46f	uchar	sync_hold	medium	aisync_apply_synced_speed_a/b/c set 0/1; aiphys_step_racer_car/traffic_car, cardyn_pick_auto_gear read
+Car	0x470	int	respawn_lock	low	0x100 in aisync_snap_to_synced_state; ==0 tests in aisync_update_synced_car_a, carupd_respawn_car_offset
+Car	0x474	CarPerf*	perf	high	performance/physics block (cardb group CarPerf): torque table +0x118, +0x174 rpm limit, +0xc gear count; cardyn_apply_tuning_to_car_params, cardyn_lookup_engine_torque
+Car	0x478	float[8]	gear_inv_ratio	medium	per-gear 1/(perf+0x178*0x498[g]) in cardyn_apply_tuning_to_car_params; read in cardyn_init_speed_and_rpm_limit
+Car	0x498	float[8]	gear_ratio_inv	medium	1/perf[0x98+g*4] (0x3c23d70a if zero) in cardyn_apply_tuning_to_car_params; shift logic compares speed against it
+Car	0x4b8	float[8]	gear_scale	medium	perf[0x98+g]/perf+8*k*perf[0xd8+g]; element (gearcount-1) read for 0x4d8
+Car	0x4d8	float	engine_derived	medium	written last in cardyn_apply_tuning_to_car_params from torque*0x4b8[last]/perf[0xd4+..] and rpm^3
+Car	0x4dc	int	tuned_flag	medium	mode flag set in cardyn_apply_tuning_to_car_params; tested in aiphys_get_grip_scale, airace_get_surface_speed_scale, cardyn_compute_wheel_surface_grip
+Car	0x4e0	int	rpm	high	engine rpm smoothed (>>3) in aiphys_update_gear_and_rpm; hud_draw_tachometer, ffb_update_rpm_effect, racesnd_update_car_engine
+Car	0x4e4	int	unk_4e4	low	zeroed in aiphys_apply_ground_contact, cardyn_init_speed_and_rpm_limit, carsetup_place_car_at_start
+Car	0x4e8	int	unk_4e8	low	zeroed in carsetup_place_car_at_start
+Car	0x4ec	uint	flags_4ec	low	bit 2 set (byte) in aiphys_apply_ground_contact; zeroed in carsetup_place_car_at_start
+Car	0x4f0	int	unk_4f0	low	zeroed in carsetup_place_car_at_start
+Car	0x4f4	int	unk_4f4	low	zeroed in carsetup_place_car_at_start
+Car	0x4f8	int	unk_4f8	low	zeroed in carsetup_place_car_at_start
+Car	0x4fc	int	unk_4fc	low	zeroed in carsetup_place_car_at_start
+Car	0x500	float	slip_lateral	medium	abs() in carupd_calc_wheel_slip_level; zeroed by aiphys_apply_ground_contact
+Car	0x504	uchar	unk_504	low	byte zeroed in carsetup_place_car_at_start
+Car	0x508	int	unk_508	low	zeroed in carsetup_place_car_at_start
+Car	0x50c	int	unk_50c	low	zeroed in carsetup_place_car_at_start
+Car	0x510	float	slip_front	medium	abs(local_vel x) in aiphys_apply_ground_contact, aiphys_drive_*; used for wheels 0-1 in carupd_calc_wheel_slip_level
+Car	0x514	float	slip_rear	medium	same writers, used for wheels 2-3 in carupd_calc_wheel_slip_level
+Car	0x518	float[4]	wheel_longi_grip	low	four values set in cardyn_compute_wheel_surface_grip (0x518..0x524)
+Car	0x528	float[4]	wheel_surface_grip	medium	per-wheel grip from surface type table DAT_005c0820; cardyn_compute_wheel_surface_grip
+Car	0x538	float[4]	tuning_scale	medium	cardyn_tuning_to_scale(0..2) in cardyn_apply_tuning_to_car_params; indexed by +0xe0 in 0x5008c0/0x500ad0
+Car	0x548	float	unk_548	low	abs(0x464+1)*k in cardyn_compute_wheel_surface_grip; zeroed at start
+Car	0x54c	float	unk_54c	low	compared with constants in cardyn_compute_wheel_surface_grip; zeroed at start
+Car	0x550	float	unk_550	low	compared with 0.5 in cardyn_compute_wheel_surface_grip; zeroed at start
+Car	0x554	int	lane_flag_554	low	airace_set_creep_speed_by_lane test; carupd_find_free_spot xor with direction
+Car	0x558	float[4]	damage_a	medium	damage group (sum*k -> percent bar in hud_draw_damage_panel); memclear(car+0x558,0x28) in carsetup_clear_damage_state
+Car	0x568	float[4]	damage_b	medium	second damage group: hud_draw_damage_panel, aidrv_update_catchup_time
+Car	0x578	float	damage_c	medium	hud_draw_damage_panel bar 2; aiphys_get_target_speed reduces speed
+Car	0x57c	float	damage_d	medium	hud_draw_damage_panel bar 0; aiphys_get_target_speed; racesnd_update_car_engine
+Car	0x580	fnptr[10]	callbacks	high	carsetup_set_update_callbacks: ground_state(0x580), replay(0x584), input/ai (0x588, carupd_call_input_callback), lap_result, physics, step, integrate pos/orient, collide, carupd
+Car	0x5a8	uint	ai_flags	medium	bit flags; bytes 0x5a9/0x5aa tested by copbeh_flip_direction, airace_init_car_flags; aicop_update_siren_flag; aiphys_set_recovery_state
+Car	0x5ac	uint	status_events	low	copbeh_raise_status_events masks with ~DAT_005cbc5c; reset by aitrack_reset_car_state
+Car	0x5b0	Car*	target	high	pursuit target car: copbeh_compute_target_relation reads target+0x43c/0xf8/0x5c4; aiphys_copy_state_from_target
+Car	0x5b4	void*	cop_group	high	bound to group struct stride 0x68 at 0x5cb588 in copbeh_level_init; list count +0x3c, members +0x40
+Car	0x5b8	int	gate_state	low	aispawn_gate_update sets 1/2; reset by aitrack_reset_car_state
+Car	0x5c4	int	lane_center	high	aitrack_update_car_lane_indices: lane of lateral +0x818
+Car	0x5c8	int	lane_left	high	lane of left body edge (aitrack_update_car_lane_indices)
+Car	0x5cc	int	lane_right	high	lane of right body edge
+Car	0x5d0	int	signal_end_time	medium	time+0x40 in aitrack_start_timed_signal; aitrack_end_timed_signal
+Car	0x5d8	int	gear_timer	low	countdown from perf+0x14 in aiphys_update_gear_and_rpm
+Car	0x5dc	int	spawn_countdown	low	aicop_despawn_traffic_car sets; aitraf_should_spawn_traffic decrements
+Car	0x5e0	float	speed_offset	low	aitraf_init_lane_offset_and_speed / copbeh_respawn_car; added to +0x808
+Car	0x5e4	int	hit_count	low	incremented in aiphys_on_track_wall_hit/object_hit
+Car	0x5e8	int	catchup_time	medium	time deadline set by aidrv_update_catchup_time; aiphys_step_racer_car
+Car	0x5ec	int	ahead_node	low	node (+0xf8) of car ahead stored by airace_pick_waypoint_slow_car_ahead
+Car	0x5f4	int	signal_state	medium	0,1,2 in aitrack_start_timed_signal/reset; gates aux cameras; input_apply_state_to_car mod 3
+Car	0x5f8	CarAuxXform	aux_xform_b	medium	carupd_update_aux_camera_b builds transform block here (0x5f8..0x67b)
+Car	0x67c	Car*	near_car	medium	the cached nearby car (aicop_find_car_near_car writes it; R09a: a pointer, was int respawn_range); aicop_check_respawn_needed passes to aicop_pos_within_range_xz; aitraf_choose_spawn_segment
+Car	0x684	int	traffic_state	medium	1 cruise,3 avoid,4 off-road: aitraf_update_car_ai switch (car[0x1a1])
+Car	0x688	int	cop_ai_state	medium	aicop_update_car switch 1..5; airace_update_car (car[0x1a2])
+Car	0x68c	int	cop_ai_next_state	low	airace_update_car car[0x1a3]; 0x1a2=0x1a3 copies
+Car	0x690	int	rival_pressure_timer	low	aidrv_update_rival_pressure, aidrv_update_signal_to_blockers (50000, decrement)
+Car	0x694	int	rival_pressure_count	low	aidrv_update_rival_pressure
+Car	0x698	int	cop_nearby_level	low	airace_collect_nearby_cops clamps 0..4
+Car	0x69c	uchar	prox_flags	medium	bits 1,2: airace_has_proximity_flags, airace_update_cop_nearby_flag
+Car	0x6a0	int	state_timer	low	airace_should_change_state compares with time; airace_update_car sets
+Car	0x6b0	float	speed_scale_6b0	low	airace_compute_target_speed, airace_update_car (car[0x1ac])
+Car	0x6b4	int	stuck_time	medium	airace_check_stuck_and_reset, aisync_sync_stuck_timer_expired store time
+Car	0x6b8	int	stuck_node	medium	best progress (+0xf4): airace_check_stuck_and_reset
+Car	0x6bc	int	cop_state	high	copbeh_apply_order sets 1/2/4/9, copbeh_push_state_3; cleared by memclear(0x6bc,0xbc)
+Car	0x6c0	int	cop_prev_state	medium	copbeh_push_state_3 saves 0x6bc here
+Car	0x6c4	ushort	cop_flags	medium	copbeh_clear_target mask 0xf31f; bits 0x10/0x40/0x80 in copbeh_*; 0x6c5 byte flags (&1,2,8) are its high byte
+Car	0x6c8	int	cop_index	high	cop slot index set in copbeh_level_init; indexes spike strips (0x87f364 stride 0x50) in copbeh_deploy_spikes/remove_spikes
+Car	0x6d0	int	cop_level	medium	0..8: copbeh_inc_level/dec_level, copbeh_play_impact_sound table
+Car	0x6d4	int	engage_timer	low	copbeh_check_engage_conditions, aicop_check_target_caught
+Car	0x6dc	int	radio_timer	low	airadio_play_timed_warning
+Car	0x6e0	int	order_timer	low	copbeh_apply_order sets time+0x180; copbeh_update_car_state
+Car	0x6e4	float	speed_cap	medium	copbeh_get_speed_cap, aiphys_get_target_speed; init from perf+0x180 in aitrack_reset_car_state
+Car	0x6e8	Car*	radar_target	medium	aicop_update_radar_target stores racer; distance to it computed
+Car	0x6ec	int	aux_a_enable	low	gates carupd_update_aux_camera_a; copbeh_apply_order 0/1
+CarSyncState	size	0x8c		high	per-car network/sync block at Car+0x778: aitrack_reset_car_state memset(car+0x778,0,0x8c); filled from remote table (stride 0x80) by netsync_apply_remote_state_to_car
+CarSyncState	0x0	int	remote_stamp	high	car+0x778: copied from remote table +0x7c; 0 = no remote data; netsync_refresh_remote_car xors with table stamp; aisync compares with +0x50
+CarSyncState	0x4	short	remote_short_77c	medium	netsync_apply_remote_state_to_car copies u16 from remote entry +0x50 (only writer seen)
+CarSyncState	0x6	ushort	remote_flags	medium	car+0x77e: bit tests in aisync_update_synced_car_inputs (&0x10 etc), also copied to car+0x453; copied from remote+0x54 by netsync_apply_remote_state_to_car
+CarSyncState	0x8	vec3	pos	high	snapped/blended into car+8 by aisync_snap_to_synced_state/aisync_blend_pose_to_synced; copied from remote table in netsync_apply_remote_state_to_car
+CarSyncState	0x14	float[9]	orient	high	3x3 matrix, mat3_slerp into car+0x34 (aisync_blend_pose_to_synced); netsync copies 9 dwords
+CarSyncState	0x38	vec3	vel	medium	snapped into car+0x14.. by aisync_snap_to_synced_state; copied from remote+0x3c8 by netsync_apply_remote_state_to_car
+CarSyncState	0x44	vec3	vec_7bc	low	copied from remote+0x3d4.. by netsync_apply_remote_state_to_car (probably angular velocity)
+CarSyncState	0x50	int	last_stamp	medium	car+0x7c8: compared/assigned with remote_stamp (aisync_update_synced_car_a/inputs)
+CarSyncState	0x54	int	sync_counter	medium	car+0x7cc: compared with 0x21/0x101 in aisync_step_sync_state_machine, aisync_apply_synced_speed_b/c
+CarSyncState	0x58	float[9]	orient2	medium	netsync copies 9 dwords from remote+0x40c into car+0x7d0 (second 3x3 matrix)
+CarSyncState	0x7c	float	speed	medium	car+0x7f4: set from speed-file speed in netsync_apply_remote_state_to_car; copied to car+0x804 and abs'd in aisync_apply_synced_dir_and_speed/speed_b
+CarSyncState	0x80	int	seg_index	medium	car+0x7f8: netsync adds remote value; standing_record_lap_result copies it to racer+0x21c
+CarSyncState	0x84	short	seg_lag	medium	car+0x7fc: tested ==0 / used as float in aisync_apply_synced_speed_a/b/c (also read as int@0x7fa>>16)
+CarSyncState	0x88	int	sync_state	medium	car+0x800: switch in aisync_step_sync_state_machine; ==1 tested by aiphys_get_target_speed/aiphys_drive_on_line
+CarEffectEvent	size	0x18		high	effect event queue entry; Car.effect_events[8]; carupd_queue_effect_event stores at car+0x840+n*0x18, memclear(car+0x840,0xc0) in carsetup_place_car_at_start
+CarEffectEvent	0x0	int	type	high	carupd_queue_effect_event arg type
+CarEffectEvent	0x4	int	a	medium	arg a
+CarEffectEvent	0x8	int	b	medium	arg b
+CarEffectEvent	0xc	int	c	medium	arg c
+CarEffectEvent	0x10	int	value_scaled	medium	(int)round(float_arg * const) in carupd_queue_effect_event
+CarEffectEvent	0x14	int	d	medium	arg d
+Car	0x774	void*	cop_slot	medium	copbeh_level_init binds &DAT_005cb428 + idx*0x14 (cop slot, stride 0x14); copbeh_* read slot[0] (order type char), slot+0xc
+Car	0x778	CarSyncState	sync	high	0x8c block cleared by aitrack_reset_car_state; netsync_apply_remote_state_to_car
+Car	0x804	float	target_speed	high	AI target speed: airace_*/aitraf_*/copbeh_set_target_speed/aiphys_drive_on_line (sign flipped via byte +0x807^0x80)
+Car	0x808	float	target_lateral	high	aiphys_ramp_lateral_target ramps +0x828 toward it; aitraf_init_lane_offset_and_speed, copbeh_respawn_car
+Car	0x80c	vec3	unk_80c	low	aitrack_reset_car_state zeroes 3 dwords; aiphys_compute_heading_error reads 0x80c
+Car	0x818	float	lateral_pos	medium	aiphys_drive_on_line, aiphys_step_racer_car (compared with road edge), airace_set_creep_speed_if_inside_road
+Car	0x81c	float	speed_scale	medium	airace_compute_target_speed writes; aiphys_drive_on_line multiplies, 1.0 default
+Car	0x820	float	speed	high	signed forward speed: copbeh_respawn_car <- +0x804; sign compared in copbeh_flip_for_target, airace_match_speed_of_car_ahead
+Car	0x824	float	abs_speed	high	copbeh_respawn_car: ABS(+0x820); compared in aicop_update_car, copbeh_consider_target
+Car	0x828	float	lateral_cur	medium	aiphys_ramp_lateral_target steps toward +0x808; aiphys_expire_recovery_state zeroes
+Car	0x830	int	recovery_end_tick	high	aiphys_set_recovery_state = now+ticks; aiphys_expire_recovery_state compares
+Car	0x834	int	recovery_active	high	aiphys_set_recovery_state sets 1/0; tested ==1 in aiphys_*, copbeh_update_chase_speed
+Car	0x838	int	unk_838	low	carsetup_place_car_at_start zeroes; copbeh_update_car_state
+Car	0x83c	int	effect_event_count	high	carupd_queue_effect_event: if <8 append, ++
+Car	0x840	CarEffectEvent[8]	effect_events	high	carupd_queue_effect_event; memclear(car+0x840,0xc0)
+Car	0x900	int	stuck_timer	high	carupd_update_stuck_timer decrements
+Car	0x904	int	lod_level	high	cardraw_calc_car_lod writes; cardraw_draw_car switch
+Car	0x908	float	view_distance	high	cardraw_calc_car_lod; compared with 100.0 in cardraw_draw_car_lod/light_glows
+Car	0x90c	int	unk_90c	low	tested !=0 in carupd_update_body_lean, carupd_emit_surface_particles, world_build_car_polys
+Car	0x910	int	unk_910	low	tested in dash_draw, cardraw_adjust_car_color
+Car	0x914	int	draw_counter	medium	cardraw_draw_car increments, &1 test
+Car	0x918	int	last_draw_tick	medium	cardraw_draw_car compares/stores DAT_00853b5c
+Car	0x91c	float	shake_scale_a	medium	carupd_set_speed_shake/reset_idle_shake; carupd_update_body_lean
+Car	0x920	int	shake_timer_a	medium	carupd_set_speed_shake sets; update_body_lean sin_rev
+Car	0x924	float	shake_scale_b	medium	carupd_set_speed_shake/reset_idle_shake
+Car	0x928	int	shake_timer_b	medium	carupd_set_speed_shake sets; update_body_lean
+Car	0x92c	int	crash_timer	medium	carupd_update_crash_particles counts; racesnd_check_wrong_way
+Car	0x930	int	approach_side_a	medium	copbeh_choose_approach_side/clear; aidrv_get_offset_target_point
+Car	0x934	int	approach_side_b	medium	copbeh_clear_approach_side; aidrv_get_offset_target_point
+Car	0x938	int	unk_938	low	aidrv_get_offset_target_point tests ==0; copbeh_choose_approach_side
+Car	0x93c	float[9]	approach_mat	medium	copbeh_compute_side_point mat3_make_rot_y into it; cardraw_draw_attached_model
+Car	0x960	vec3	attach_offset	medium	copbeh_compute_side_point vec3_array_sub; cardraw_draw_attached_model reads x,y,z
+Car	0x96c	float	body_pitch_96c	medium	cardraw_draw_car_lod mat3_make_rot_x; zeroed in carupd_reset_car_state
+Car	0x970	float	unk_970	low	carupd_reset_car_state/stop_wheel_effects zero
+Car	0x974	float	body_pitch	medium	carupd_update_body_lean/cardraw_update_body_tilt rot_x; camera_apply_shake
+Car	0x978	float	body_roll	medium	cardraw_update_body_tilt rot_z; camera_apply_shake
+Car	0x97c	float	body_pitch_vel	medium	carupd_update_body_lean integrates into +0x974
+Car	0x980	float	body_roll_vel	medium	carupd_update_body_lean integrates into +0x978
+Car	0x984	float	wheel_blend	medium	cardraw_update_wheel_blend, carupd_calc_surface_drag_factor, carupd_update_body_lean
+Car	0x988	float	steer_angle_988	low	cardraw_draw_car_lod mat3_make_rot_y
+Car	0x98c	uint	light_color	medium	cardraw_draw_car_lod passes to cardraw_apply_object_lighting/set_lighting; license plate
+Car	0x990	float	phase_990	low	carupd_update_particle_effects wraps unit; dash_draw rot_y
+Car	0x994	float	wheel_spin_b	high	cardraw_update_wheel_spin_b wraps 0..1, mat3_make_rot_x
+Car	0x998	float	wheel_spin_a	high	cardraw_update_wheel_spin_a wraps 0..1, mat3_make_rot_x
+Car	0x99c	float	wheel_blend_a	low	cardraw_update_wheel_blend writes; cardraw_draw_car_lod reads
+Car	0x9a0	float	wheel_blend_b	low	cardraw_update_wheel_blend writes; cardraw_draw_car_lod reads
+Car	0x9a4	int[4]	unk_9a4	low	memclear(car+0x9a4,0x10) in carupd_reset_car_state; zeroed by carsetup_place_car_at_start
+Car	0x9b4	int	glow_phase	low	cardraw_draw_light_glows advances, &0x7ff
+Car	0x9b8	int	glow_last_tick	low	cardraw_draw_light_glows stores DAT_00853b5c
+Car	0x9bc	float[4]	wheel_slip	medium	carupd_queue_wheel_effect_events uses [0]+[1] scaled; zeroed by carsetup_place_car_at_start
+Car	0x9cc	uchar[4]	wheel_skid_active	medium	carupd_stop_wheel_effects clears per wheel; carsetup_place_car_at_start
+Car	0xa00	uchar[4]	wheel_effect_flags	high	carupd_queue_wheel_effect_events tests per wheel; carupd_stop_wheel_effects clears
+Car	0xa04	uchar	effect_flag_a04	medium	carupd_queue_wheel_effect_events set/clear; stop_wheel_effects
+Car	0xa05	uchar	effect_flag_a05	medium	same
+Car	0xa06	uchar	effect_flag_a06	medium	carupd_stop_wheel_effects
+Car	0xa08	int	wrong_way_timer	medium	racesnd_check_wrong_way increments, compared 0x40/0x94; hud_draw_flash_warning
+Car	0xa0c	uint	flat_tire_mask	high	bit (1<<wheel) tests in carupd_emit_flat_tire_particles; carupd_test_flares_and_spikes ORs
+Car	0xa10	int	tire_event_counter	low	carupd_update_tire_effects increments, <3
+Car	0xa14	Car*	linked_car	high	copbeh_link_cars sets cop<->racer; cleared by copbeh_complete_catch; cardraw_draw_attached_model reads ->0xa1c
+Car	0xa18	Mrc*	model	high	main .fce model: cardraw_load_car, cardraw_free_car, carsetup_clear_damage_state
+Car	0xa1c	Mrc*	model2	medium	secondary model, freed in cardraw_free_car; cardraw_load_car for flag 0x20 cars
+Car	0xa20	int[3]	hsv_color	medium	cardraw_load_fce_model stores mrc_rgb_to_hsv result
+Car	0xa2c	vec3[4]	wheel_part_size	medium	cardraw_load_car mrc_get_part_size for parts HLFW/HRFW/HRRW/HLRW into 0xa2c/38/44/50
+Car	0xa5c	float[4]	plate_uv	medium	cardraw_load_plate_textures writes; cardraw_draw_license_plate reads as u0,v0,u1,v1
+Car	0xa6c	uint	siren_color_a	medium	cardraw_set_siren_colors
+Car	0xa70	uint	siren_color_b	medium	cardraw_set_siren_colors
+Car	0xa74	uchar[16]	dummy_detached	high	per-dummy flag indexed by dummy idx (carupd_apply_impact_damage, cardraw_draw_license_plate); part of 0x50 block saved by cdb_write_tmp_stream
+Car	0xa84	uchar[64]	part_detached	high	per-part flag indexed by part idx (carupd_apply_impact_damage); block cleared by carsetup_clear_damage_state
+Car	0xac4	vec3	driver_offset	high	cardraw_calc_driver_offset writes x=0,y=0,z; carupd_update_crash_particles reads
+Car	0xad0	uint	unk_ad0	low	cardraw_load_car sets 0/1/2; cardraw_draw_car_lod reads
+Car	0x6f0	CarAuxXform	aux_xform_a	medium	carupd_update_aux_camera_a builds the same block as aux_xform_b here: mat 0x6f0, mat_t 0x714 (mat3_transpose), pos 0x738, color 0x75c, data ptr 0x764 [merge: replaces carC rows 0x714..0x770]
+Car	0x680	void*	msg_queue	medium	seg006 CAR_QUEUE: head of the AI message queue of the car (aidrv_queue_push/pop, nodes of the AiNode pools in the block) (R09b T06)

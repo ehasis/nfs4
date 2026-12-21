@@ -1,0 +1,80 @@
+struct	offset	type	name	confidence	evidence
+CdbPlayer	size	0x28		high	Players table (table 0) record, file DB\Players.CDB; scratch/stack copies in callers; size = recsize table 0x5b0734[0] and header check 0x28 in cdb_init
+CdbPlayer	0x0	int	player_id	high	key0; cdb_find_player_by_id compares rec[0]==id; 0 = deleted slot; record 0 is a counter (rec[1] = next id) in cdb_create_player
+CdbPlayer	0x4	char[16]	name	high	cdb_find_player_by_name stricmp(rec+4,name); fe_career_driver_confirm_cb strncpy(+4,name,0xf); in record 0 the dword at +4 is the next-id counter
+CdbPlayer	0x14	float	cash	high	career_get_career_value returns it, career_adjust_career_value adds delta and clamps to [0,max]; init = cdb_get_const_25000 in fe_career_driver_confirm_cb
+CdbPlayer	0x18	uint	flags	medium	cdb_record_flag1 (bit0, hidden/deleted driver: skipped by name lists) and cdb_record_flag2 (bit1); set via cdb_set_player_flag1/2
+CdbCar	size	0xa8		high	Car table (table 1) record, one per car owned by a career player, file DB\Car.CDB; also the cache payload; size from recsize[1] and memset(rec,0,0xa8) in cdb_create_car_record
+CdbCar	0x0	int	player_id	high	key0 = owning player id (cdb_create_car_record rec[0]=*player; cache owner check rec[0]==DAT_007c4b80)
+CdbCar	0x4	int	serial	high	key1 = per-save car serial from counter record 0 (cdb_create_car_record rec[1]=counter++); also names the %04d.DAM file (cdb_build_car_damage_path)
+CdbCar	0x8	int	car_id	high	cardb car id (0..0x31), cardb_id_ptr_to_index(&rec->car_id) in many callers; cdb_create_car_record rec[2]=key2 = *cardb_get_id_ptr
+CdbCar	0xc	int	upgrade_level	medium	0..3 purchased level; crupg_on_buy_confirm sets DAT_00682520+1, level 3 disables upgrades, cr_garag shows "%s %d"; game_init_career_player_slot copies it
+CdbCar	0x10	uint	flags	low	cdb_record_trophy_result does |=1 on the opponent car record it wins (result==0) then cdb_put_car
+CdbCar	0x14	float[20]	damage_state	medium	0x50 bytes copied from Car+0xa74 by cdb_save_all_race_car_damage; repair handlers memclear +0x14 (0x10) and +0x24 (0x40)
+CdbCar	0x64	float[10]	damage_part	medium	0x28 bytes copied from Car+0x558; fe_repair_summarize_damage(dmg=&rec+0x64) reads [0..9]; fe_repair_body_callback clears dmg[8] at +0x84
+CdbCar	0x90	uchar[4]	color_rgba	medium	game_init_career_player_slot copies bytes +0x90..+0x93 to slot+0x28..0x2b (car colour)
+CdbCar	0x94	int[4]	stat_values	low	evpanel_fill_car_stat_rows prints 4 values from +0x94 with labels; cdb_get_record_dword_94(rec,idx)
+CdbCar	0xa4	float	repair_cost_total	medium	cdb_get_record_float_a4 (shown as currency in evpanel_fill_car_info_list); fe_repair_body_callback adds repair cost to it
+CdbUnlocked	size	0xc		high	Unlocked table (table 2): which TierDefs a player has unlocked; recsize[2]=12
+CdbUnlocked	0x0	int	player_id	high	key0; cdb_ensure_unlocked builds {player,defid}
+CdbUnlocked	0x4	int	tierdef_id	high	key1 = TierDef id; career_build_event_list copies it to g_cardb_event_ids
+CdbTrophy	size	0xac		high	Trophy table (table 4) record per (player,tierdef), recsize[4]=0xac, memset(rec,-1,0xac) in cdb_init_trophy_record; per-circuit arrays of 5
+CdbTrophy	0x0	int	player_id	high	key0 set by cdb_init_trophy_record
+CdbTrophy	0x4	int	tierdef_id	high	key1 set by cdb_init_trophy_record
+CdbTrophy	0x8	int[5]	best_result	medium	per-circuit best result (-1 = none, 0 = win); cdb_record_trophy_result min-updates, cdb_get_trophy_pair/clamped_value/best read; cdb_tier_slots_all_set checks != -1
+CdbTrophy	0x1c	int[5]	best_aux	low	value stored with best_result (cdb_record_trophy_result param a); cdb_get_trophy_pair returns it as val_out
+CdbTrophy	0x30	int	unk_30	low	cleared by init; results_process_career_progress/cdb_record_trophy_result test it before cdb_get_trophy_best
+CdbTrophy	0x34	int	unk_34	low	used as circuit index into TierDef.circdef_ids in results_process_career_progress (init -1)
+CdbTrophy	0x38	int	unk_38	low	init -1; tested != -1 in results_process_career_progress
+CdbTrophy	0x3c	int	unk_3c	low	init -1; compared with best in results_process_career_progress
+CdbTrophy	0x40	int	unk_40	low	init 0; tested in results_process_career_progress
+CdbTrophy	0x44	int[5]	attempts	medium	cdb_record_trophy_result increments [idx]; init 0
+CdbTrophy	0x58	int[5]	last_result	medium	cdb_record_trophy_result [idx]=result
+CdbTrophy	0x6c	int[5]	last_aux	low	cdb_record_trophy_result [idx]=a
+CdbTrophy	0x80	int[5]	unk_80	low	cleared by cdb_init_trophy_record (memset rec+0x20,0,0x14)
+CdbTrophy	0x94	int	unk_94	low	cleared by cdb_init_trophy_record
+CdbTrophy	0x98	int	unk_98	low	cleared by cdb_init_trophy_record
+CdbTrophy	0x9c	float	score_sum_win	low	cdb_record_trophy_result adds score when result==0
+CdbTrophy	0xa0	float	score_sum_other	low	cdb_record_trophy_result adds score when result!=0
+CdbTrophy	0xa4	int	win_count	low	cdb_record_trophy_result ++ when result==0
+CdbTrophy	0xa8	int	other_count	low	cdb_record_trophy_result ++ when result!=0
+CdbTierRacer	size	0x70		low	one 0x70-byte entry of the saved grid at the end of a Tier record; cdb_purge_tier_entities strides 0x70 from Tier+0x1b78
+CdbTierRacer	0x0	int	entity_id	low	id passed to cdb_delete_player_everywhere by cdb_purge_tier_entities (entries 1..num_racers; entry 0 skipped)
+CdbTier	size	0x22b0		high	Tiers table (table 3) record per (player,tier) = career event progress + saved grid; recsize[3]=0x22b0 (8880), stack buffers of 0x22b0 in callers
+CdbTier	0x0	int	player_id	high	key0 (cdb_get_tier_cell finds by DAT_007c4b80)
+CdbTier	0x4	int	tierdef_id	high	key1; passed as key to cdb_find_tierdef(rec+4) in cdb_purge_tier_entities/free_tier_slot
+CdbTier	0x8	int	current_circuit	high	index into TierDef.circdef_ids of the circuit in progress, -1 = none (cdb_purge_tier_entities, crtier_update_continue_flag, crtier_on_abandon_confirm)
+CdbTier	0xc	int[640]	cells	medium	[circuit*0x80 + event*0x10 + col] dwords, -1 = unset (cdb_get_tier_cell, cdb_find_free_tier_slot, cdb_sum_tier_scores); circuit count 5 inferred from TierDef
+CdbTier	0x1b78	CdbTierRacer[16]	racers	low	cdb_purge_tier_entities reads id at 0x1b78+(i+1)*0x70 for i<circdef.num_racers; array length inferred from size
+CdbTierDef	size	0x6c		high	TierDef table (table 5) record, static event-group definition; recsize[5]=0x6c; opened r+b directly in cdb_init (header magic 2)
+CdbTierDef	0x0	int	id	high	key0 (cdb_find_tierdef(key)); cdb_unlock_all_tierdefs passes def[0] to cdb_ensure_unlocked
+CdbTierDef	0x4	char[40]	name	medium	career_build_event_list copies it into 0x28-stride name table
+CdbTierDef	0x2c	int	unlocked_by_default	medium	cdb_create_player calls cdb_ensure_unlocked for defs with this nonzero
+CdbTierDef	0x30	int	circuit_count	high	loop bound over circdef_ids (career_fill_event_entries, cdb_get_trophy_best, cdb_find_free_tier_slot)
+CdbTierDef	0x34	int[5]	circdef_ids	high	CircDef ids indexed by circuit index (cdb_find_circdef(&circdef_ids[i]) in many callers); 5 = widget slots in career_fill_event_entries
+CdbTierDef	0x4c	int[8]	unlock_ids	low	results_process_career_progress: pairs at [lvl*3],[lvl*3+1] = ids to unlock for medal level lvl
+CdbCircEvent	size	0x1c		medium	one race entry of a CircDef; 8 per record at +0x70 (0x70+8*0x1c = 0x150); stride 7 dwords in crtier_fill_event_list
+CdbCircEvent	0x0	int	track_id	high	gamedata_get_track_text(entry[0]) in crtier_fill_event_list
+CdbCircEvent	0x4	int	unk_04	low	copied to DAT_007c4cfc by crtier_fill_event_list
+CdbCircEvent	0x8	int	unk_08	low	copied to DAT_007c4cf8
+CdbCircEvent	0xc	int	unk_0c	low	copied to DAT_007c4cf4
+CdbCircEvent	0x10	int	unk_10	low	copied to DAT_007c4cf0
+CdbCircDef	size	0x150		high	CircDef table (table 6) record, static circuit/championship definition; recsize[6]=0x150, memset(&DAT_00682368,0,0x150) in crcirc_load_circdef
+CdbCircDef	0x0	int	id	high	key0 for cdb_find_circdef
+CdbCircDef	0x4	int	kind	high	cdb_get_record_kind: 0/1/2 (text 0x30d/0x30e/0x1a5); kind 2 special in results_process_career_progress
+CdbCircDef	0xc	int	event_count	high	number of CdbCircEvent entries / slot count (cdb_find_free_tier_slot, crtier_fill_event_list loop bound)
+CdbCircDef	0x10	int	num_racers	medium	cdb_sum_tier_scores max_out, cdb_purge_tier_entities loop bound over racers
+CdbCircDef	0x14	int	unk_14	low	crtier_refresh_tier_screen prints it ("%s: %d") and raceres_map_value_a(it)
+CdbCircDef	0x18	int	restriction_type	medium	career_format_player_desc_suffix switch 0,1,3,4 and cdb_get_indexed_text
+CdbCircDef	0x1c	int	restriction_value	medium	text id offset / car id (cardb_id_ptr_to_index(rec+0x1c)) / man.dat line index depending on restriction_type
+CdbCircDef	0x60	int	mam_index_0	medium	row index into g_cdb_mam_table for cdb_get_mam_scaled_s0_c*
+CdbCircDef	0x64	int	mam_index_1	medium	row index for cdb_get_mam_scaled_s1_c*
+CdbCircDef	0x68	int	mam_index_2	medium	row index for cdb_get_mam_scaled_s2_c*
+CdbCircDef	0x70	CdbCircEvent[8]	events	high	stride 0x1c, 8 entries fill the record exactly; crtier_fill_event_list
+CdbCarCacheSlot	size	0xac		high	slot of the table-1 record cache g_cdb_car_cache; 0x3c slots stride 0x2b dwords
+CdbCarCacheSlot	0x0	int	index	high	record index in Car table, -1 = free (cdb_cache_store/lookup)
+CdbCarCacheSlot	0x4	CdbCar	rec	high	0x2a dwords copy of the record; cdb_cache_reset sets rec.player_id=DAT_007c4b80 of every slot
+CdbMamRow	size	0xc		medium	row of the mam.dat table g_cdb_mam_table (11 rows); mam.dat is read as 3 columns of 11 dwords
+CdbMamRow	0x0	int	c0	medium	cdb_load_mam_table first run; cdb_get_mam_scaled_sN_c0 *scale
+CdbMamRow	0x4	int	c1	medium	second run; cdb_get_mam_scaled_sN_c1, cdb_classify_mam_s1_c1
+CdbMamRow	0x8	int	c2	medium	third run; cdb_get_mam_scaled_sN_c2

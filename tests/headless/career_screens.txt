@@ -1,0 +1,87 @@
+# career_screens (spec A09 T08): the screens of the circuit racing that career.txt does not open.
+# - The snapshot's player (Load): mainCR -> CIRCUIT1 (the only circuit it can enter; CIRCUIT0, 2, 3, 4 are not
+#   selectable) -> cr_circ: Cr_Stand (B03, the standings: its list with right and left), CR_Troph (B05, the trophies),
+#   then B10, the abandon of the circuit (its dialog: button 0, Yes), which lands on mainCR; Esc to setup.
+# - A new player (ROOKIE: Backspace clears the name, Create, the initial car bought, as save_names.txt) ->
+#   mainCR -> CIRCUIT0, the first circuit, which the new player can enter (spec A09 D10) -> cr_circ: CR_Troph; on this
+#   circuit, before any race, B03 (the standings) and B10 (the abandon) are not selectable. Then out through
+#   mainCR's exitprogram.
+
+# the snapshot's player: CIRCUIT1, standings, trophies, abandon
+waitmenu setup
+click SETUP_CIRCUITRACING
+waitui
+answer 0
+waitmenu mainCR
+wait 3000
+click CIRCUIT1
+waitmenu cr_circ
+wait 3000
+click B03
+waitmenu Cr_Stand
+focus D00
+key right
+wait 1000
+key left
+wait 1000
+click escape
+waitmenu cr_circ
+click B05
+waitmenu CR_Troph
+wait 2000
+focus BT00
+wait 500
+focus BT02
+wait 500
+click escape
+waitmenu cr_circ
+click B10
+waitui
+answer 0
+wait 2000
+log after abandon
+waitmenu mainCR
+click escape
+waitmenu setup
+
+# a new player: CIRCUIT0, trophies
+click SETUP_CIRCUITRACING
+waitui
+key backspace 20
+key r
+key o
+key o
+key k
+key i
+key e
+wait 300
+answer 1
+waitmenu Cr_show
+waitui off
+click CAR_BUY_BUTTON
+waitui
+answer 0
+wait 2000
+click B04
+waitmenu mainCR
+wait 3000
+click CIRCUIT0
+waitmenu cr_circ
+wait 3000
+click B05
+waitmenu CR_Troph
+wait 1000
+click escape
+waitmenu cr_circ
+click escape
+waitmenu mainCR
+
+# quit the game
+click exitprogram
+waitui
+answer 0
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

@@ -1,0 +1,418 @@
+struct	offset	type	name	confidence	evidence
+MenuEntryHeader	size	0x58		high	common prefix of every UI/menu entry; proven by mnuload field table 0x5b6694 (type-specific keys start at +0x58) and entry templates 0x5b5010..
+MenuEntryHeader	0x0	int	kind	high	entry type id (3 title,4 text,5 image,6 button,7 checkbox,0x16 cascade,0x28 menu panel...); 0 terminates a screen's entry list (menu_draw_entries etc.); mnuload_init_entry_from_type
+MenuEntryHeader	0x4	short	screen_index	high	mnuload_load_menu_file stores index of owning MenuScreen after init_entry_from_type
+MenuEntryHeader	0x8	uint	flags	high	bit0 disabled, 0x80 hidden, 0x20/0x99/0x81 masks (menu_entry_is_selectable, menu_run_entry_tick_callbacks); .mnu key flags parsed by feflag_parse_flag_obj; bytes tested too
+MenuEntryHeader	0xc	short	x	high	.mnu key x; menu_panel_layout, fewid_*_layout rect origin
+MenuEntryHeader	0xe	short	y	high	.mnu key y; also read by menu_draw_entries
+MenuEntryHeader	0x10	short	priority	high	.mnu key priority = draw layer; menu_draw_entries draws layers descending
+MenuEntryHeader	0x14	char*	help	medium	.mnu key help (text); menu_set_hint_text(entry+0x14) in menu_panel_update
+MenuEntryHeader	0x18	char*	codelink	high	.mnu key codelink: name list; ui_find_entry_by_name -> ui_str_list_contains; menu_entry_allowed_in_chat_mode (entry[6])
+MenuEntryHeader	0x1c	char*	listname	medium	.mnu key listname; fewid_popuplist_init passes it to ui_multgrid_get_list
+MenuEntryHeader	0x20	short	postonly	medium	.mnu key postonly; menu_init_entries sets flags|=0x81 when nonzero and DAT_00729288==0
+MenuEntryHeader	0x22	short	mainonly	medium	.mnu key mainonly; menu_init_entries sets flags|=0x81 when nonzero and DAT_00729288!=0
+MenuEntryHeader	0x24	short	enable_for_demo	medium	.mnu keys EnableForDemo/EnableForE3Demo (same slot); fewid_button_draw tests (w+0x24)&1
+MenuEntryHeader	0x26	short	rect_y	high	hit rect Y: menu_hit_test_mouse, menu_set_mouse_to_selected_entry; written by menu_panel_layout and fewid_*_layout
+MenuEntryHeader	0x28	short	rect_x	high	hit rect X; fewid_checkbox_layout writes x+label offset
+MenuEntryHeader	0x2a	short	rect_w	high	hit rect width; fewid_checkbox_layout = text width+0x13
+MenuEntryHeader	0x2c	short	rect_h	high	hit rect height; fewid_checkbox_layout = 0x1d
+MenuEntryHeader	0x30	uint	tick_time	medium	GetTickCount()*64/1000 stamp; menu_init_entries sets, menu_run_entry_tick_callbacks compares and rewrites
+MenuEntryHeader	0x34	fnptr	cb_init	high	called (screen,arg) by menu_init_entries
+MenuEntryHeader	0x38	fnptr	cb_exit	high	menu_call_entry_exit_cbs
+MenuEntryHeader	0x3c	fnptr	cb_refresh	medium	called (screen,arg) in menu_refresh_entries; templates: fewid_button_init, txtlist_init, ...
+MenuEntryHeader	0x40	fnptr	cb_cleanup	high	menu_call_entry_cleanup_cbs
+MenuEntryHeader	0x44	fnptr	cb_draw	high	menu_draw_entries calls it for visible entries; fewid_*_draw / txtlist_draw
+MenuEntryHeader	0x48	fnptr	cb_key	medium	input handler; menu_step_input; fewid_button_key, txtlist_key
+MenuEntryHeader	0x4c	fnptr	cb_layout	high	menu_call_entry_enter_cbs; fewid_*_layout compute the hit rect
+MenuEntryHeader	0x50	fnptr	cb_state	medium	returns a code compared with 2 (menu_step_input); template fewid_get_focus_code
+MenuEntryHeader	0x54	fnptr	cb_tick	high	menu_run_entry_tick_callbacks calls it when tick_time elapsed
+MenuEntry	size	0x118		high	one UI entry slot; g_menu_entries[2000] at 0x68db34; mnuload_init_entry_from_type copies 0x46 dwords, table cleared in a loop of 2000 (mnuload_load_menu_file). Type tail = MenuEntry<Type> variants
+MenuEntry	0x0	MenuEntryHeader	hdr	high	common header (fields +0..+0x57)
+MenuEntryTitle	size	0x118		medium	variant of MenuEntry for type id 0x3 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryTitle	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryTitle	0x58	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [Title] stored at +0x58 by mnuload_store_field_value (kind 5)
+MenuEntryPerfBar	size	0x118		medium	variant of MenuEntry for type id 0x29 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryPerfBar	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryPerfBar	0x6c	int	text_id	medium	mnuload field table 0x5b6694: .mnu key 'textID' of [PerfBar] stored at +0x6c by mnuload_store_field_value (kind 12)
+MenuEntryPerfBar	0x70	int	ypos	medium	mnuload field table 0x5b6694: .mnu key 'ypos' of [PerfBar] stored at +0x70 by mnuload_store_field_value (kind 2)
+MenuEntryAnim	size	0x118		medium	variant of MenuEntry for type id 0x2 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryAnim	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryAnim	0x58	int	num_frames	medium	mnuload field table 0x5b6694: .mnu key 'numFrames' of [Anim] stored at +0x58 by mnuload_store_field_value (kind 2)
+MenuEntryAnim	0x5c	char[8]	base_name	low	mnuload field table 0x5b6694: .mnu key 'baseName' of [Anim] stored at +0x5c by mnuload_store_field_value (kind 7)
+MenuEntryAnim	0x64	char[20]	filename	low	mnuload field table 0x5b6694: .mnu key 'filename' of [Anim] stored at +0x64 by mnuload_store_field_value (kind 7)
+MenuEntryAnim	0x78	float	fps	medium	mnuload field table 0x5b6694: .mnu key 'fps' of [Anim] stored at +0x78 by mnuload_store_field_value (kind 6)
+MenuEntryText	size	0x118		medium	variant of MenuEntry for type id 0x4 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryText	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryText	0x58	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [Text] stored at +0x58 by mnuload_store_field_value (kind 5)
+MenuEntryText	0x5c	short	texttype	medium	mnuload field table 0x5b6694: .mnu key 'texttype' of [Text] stored at +0x5c by mnuload_store_field_value (kind 1)
+MenuEntryText	0x5e	short	italic	medium	mnuload field table 0x5b6694: .mnu key 'italic' of [Text] stored at +0x5e by mnuload_store_field_value (kind 1)
+MenuEntryText	0x60	short	align	medium	mnuload field table 0x5b6694: .mnu key 'align' of [Text] stored at +0x60 by mnuload_store_field_value (kind 1)
+MenuEntryText	0x62	short	ypos	medium	mnuload field table 0x5b6694: .mnu key 'ypos' of [Text] stored at +0x62 by mnuload_store_field_value (kind 1)
+MenuEntryText	0x6c	int	color	medium	mnuload field table 0x5b6694: .mnu key 'color' of [Text] stored at +0x6c by mnuload_store_field_value (kind 2)
+MenuEntryText	0x70	float	scale	medium	mnuload field table 0x5b6694: .mnu key 'scale' of [Text] stored at +0x70 by mnuload_store_field_value (kind 6)
+MenuEntryImage	size	0x118		medium	variant of MenuEntry for type id 0x5 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryImage	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryImage	0x58	char*	image	medium	mnuload field table 0x5b6694: .mnu key 'image' of [Image] stored at +0x58 by mnuload_store_field_value (kind 4)
+MenuEntryImage	0x5c	char*	filename	medium	mnuload field table 0x5b6694: .mnu key 'filename' of [Image] stored at +0x5c by mnuload_store_field_value (kind 4)
+MenuEntryImage	0x64	short	fadelevel	medium	mnuload field table 0x5b6694: .mnu key 'fadelevel' of [Image] stored at +0x64 by mnuload_store_field_value (kind 1)
+MenuEntryImage	0x66	short	border_color	medium	mnuload field table 0x5b6694: .mnu key 'borderColor' of [Image] stored at +0x66 by mnuload_store_field_value (kind 1)
+MenuEntryCascade	size	0x118		medium	variant of MenuEntry for type id 0x16 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryCascade	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryCascade	0x5c	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [Cascade] stored at +0x5c by mnuload_store_field_value (kind 5)
+MenuEntryCascade	0x60	short	ypos	medium	mnuload field table 0x5b6694: .mnu key 'ypos' of [Cascade] stored at +0x60 by mnuload_store_field_value (kind 1)
+MenuEntryCascade	0x64	short	unk_64	low	fewid_dropdown_init zeroes it; fewid_dropdown_draw/key use
+MenuEntryCascade	0x66	short	notitle	medium	mnuload field table 0x5b6694: .mnu key 'notitle' of [Cascade] stored at +0x66 by mnuload_store_field_value (kind 1)
+MenuEntryCascade	0x68	short	img_68	medium	fewid_dropdown_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryCascade	0x6a	short	img_6a	medium	fewid_dropdown_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryCascade	0x6c	short	img_6c	medium	fewid_dropdown_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryCascade	0x6e	short	img_6e	medium	fewid_dropdown_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryCascade	0x70	short	img_70	medium	fewid_dropdown_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryCascade	0x72	short	img_72	medium	fewid_dropdown_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryCascade	0x74	short	img_74	medium	fewid_dropdown_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryCascade	0x76	short	cur_index	low	fewid_dropdown_init zeroes; key handler changes
+MenuEntryCascade	0x78	short	maxvisitem	medium	mnuload field table 0x5b6694: .mnu key 'maxvisitem' of [Cascade] stored at +0x78 by mnuload_store_field_value (kind 1)
+MenuEntryCascade	0x7c	short	unk_7c	low	fewid_dropdown_init zeroes
+MenuEntryCascade	0x7e	short	last_visible	low	fewid_dropdown_init: maxvisitem-1
+MenuEntryCascade	0x80	short	img_80	medium	fewid_dropdown_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryCascade	0x82	short	img_82	medium	fewid_dropdown_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryCascade	0x84	short	img_84	medium	fewid_dropdown_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryDroplist	size	0x118		medium	variant of MenuEntry for type id 0x1e (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryDroplist	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryDroplist	0x60	short	unk_60	low	fewid_popuplist_init zeroes
+MenuEntryDroplist	0x62	short	img_62	medium	fewid_popuplist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryDroplist	0x64	short	img_64	medium	fewid_popuplist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryDroplist	0x66	short	img_66	medium	fewid_popuplist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryDroplist	0x68	short	img_68	medium	fewid_popuplist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryDroplist	0x6a	short	img_6a	medium	fewid_popuplist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryDroplist	0x6c	short	img_6c	medium	fewid_popuplist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryDroplist	0x6e	short	img_6e	medium	fewid_popuplist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryDroplist	0x70	short	img_70	medium	fewid_popuplist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryDroplist	0x72	short	img_72	medium	fewid_popuplist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryDroplist	0x74	short	img_74	medium	fewid_popuplist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryDroplist	0x76	short	list_count	low	fewid_popuplist_init: first short of ui_multgrid_get_list result
+MenuEntryDroplist	0x78	short	maxvisitem	medium	mnuload field table 0x5b6694: .mnu key 'maxvisitem' of [Droplist] stored at +0x78 by mnuload_store_field_value (kind 1)
+MenuEntryDroplist	0x7c	short	cur_index	low	fewid_popuplist_init copies +0x76
+MenuEntryDroplist	0x7e	short	last_visible	low	fewid_popuplist_init: maxvisitem-1
+MenuEntryDroplist	0x80	short	img_80	medium	fewid_popuplist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryDroplist	0x82	short	img_82	medium	fewid_popuplist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryTablist	size	0x118		medium	variant of MenuEntry for type id 0x1f (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryTablist	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryTablist	0x62	short	totalwidth	medium	mnuload field table 0x5b6694: .mnu key 'totalwidth' of [Tablist] stored at +0x62 by mnuload_store_field_value (kind 1)
+MenuEntryTablist	0x7c	short	maxvisitem	medium	mnuload field table 0x5b6694: .mnu key 'maxvisitem' of [Tablist] stored at +0x7c by mnuload_store_field_value (kind 1)
+MenuEntryButton	size	0x118		medium	variant of MenuEntry for type id 0x6 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryButton	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryButton	0x5c	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [Button] stored at +0x5c by mnuload_store_field_value (kind 5)
+MenuEntryButton	0x60	char*	nextmenu	medium	mnuload field table 0x5b6694: .mnu key 'nextmenu' of [Button] stored at +0x60 by mnuload_store_field_value (kind 4)
+MenuEntryButton	0x64	char*	buttontype	medium	mnuload field table 0x5b6694: .mnu key 'buttontype' of [Button] stored at +0x64 by mnuload_store_field_value (kind 4)
+MenuEntryButton	0x68	short	style_index	high	fewid_button_init: strcmp(w+0x64 name) in style table 0x5b8c28 -> index stored at w+0x68; fewid_button_draw tests it (1,3,4,0x11,0x13,0x14)
+MenuEntryButton	0x6a	short	ypos	medium	mnuload field table 0x5b6694: .mnu key 'ypos' of [Button] stored at +0x6a by mnuload_store_field_value (kind 1)
+MenuEntryButton	0x6c	short	img_6c	medium	fewid_button_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryButton	0x6e	short	img_6e	medium	fewid_button_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryButton	0x70	short	img_70	medium	fewid_button_init: thrashed_find_or_load_image(name) result stored here
+MenuEntryButton	0x72	short	value	medium	mnuload field table 0x5b6694: .mnu key 'value' of [Button] stored at +0x72 by mnuload_store_field_value (kind 1)
+MenuEntryButton	0x74	short	align	medium	mnuload field table 0x5b6694: .mnu key 'align' of [Button] stored at +0x74 by mnuload_store_field_value (kind 1)
+MenuEntryButton	0x76	uchar	listpos	medium	mnuload field table 0x5b6694: .mnu key 'listpos' of [Button] stored at +0x76 by mnuload_store_field_value (kind 0)
+MenuEntryButton	0x78	short	listoff	medium	mnuload field table 0x5b6694: .mnu key 'listoff' of [Button] stored at +0x78 by mnuload_store_field_value (kind 1)
+MenuEntryButton	0x7a	short	listx	medium	mnuload field table 0x5b6694: .mnu key 'listx' of [Button] stored at +0x7a by mnuload_store_field_value (kind 1)
+MenuEntryButton	0x7c	short	listy	medium	mnuload field table 0x5b6694: .mnu key 'listy' of [Button] stored at +0x7c by mnuload_store_field_value (kind 1)
+MenuEntryButton	0x7e	short	base_x	medium	fewid_button_init copies x (+0xc) here for styles 1,3,0x14; read by fewid_button_update
+MenuEntryButton	0x80	short	base_y	medium	fewid_button_init copies y (+0xe) here; fewid_button_update
+MenuEntryCheckbox	size	0x118		medium	variant of MenuEntry for type id 0x7 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryCheckbox	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryCheckbox	0x58	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [Checkbox] stored at +0x58 by mnuload_store_field_value (kind 5)
+MenuEntryCheckbox	0x5c	short	value	medium	mnuload field table 0x5b6694: .mnu key 'value' of [Checkbox] stored at +0x5c by mnuload_store_field_value (kind 1)
+MenuEntryCheckbox	0x5e	uchar	box_position	medium	mnuload field table 0x5b6694: .mnu key 'boxPosition' of [Checkbox] stored at +0x5e by mnuload_store_field_value (kind 0)
+MenuEntryObj3d	size	0x118		medium	variant of MenuEntry for type id 0xc (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryObj3d	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryObj3d	0x58	short	sub_object	medium	mnuload field table 0x5b6694: .mnu key 'subObject' of [Obj3d] stored at +0x58 by mnuload_store_field_value (kind 1)
+MenuEntryObj3d	0x70	short	scripted	medium	mnuload field table 0x5b6694: .mnu key 'scripted' of [Obj3d] stored at +0x70 by mnuload_store_field_value (kind 1)
+MenuEntryObj3d	0x74	float	wang_start_x	medium	mnuload field table 0x5b6694: .mnu key 'wang_start_x' of [Obj3d] stored at +0x74 by mnuload_store_field_value (kind 6)
+MenuEntryObj3d	0x78	float	wang_start_y	medium	mnuload field table 0x5b6694: .mnu key 'wang_start_y' of [Obj3d] stored at +0x78 by mnuload_store_field_value (kind 6)
+MenuEntryObj3d	0x7c	float	wang_start_z	medium	mnuload field table 0x5b6694: .mnu key 'wang_start_z' of [Obj3d] stored at +0x7c by mnuload_store_field_value (kind 6)
+MenuEntryObj3d	0x80	float	wangvel_start_x	medium	mnuload field table 0x5b6694: .mnu key 'wangvel_start_x' of [Obj3d] stored at +0x80 by mnuload_store_field_value (kind 6)
+MenuEntryObj3d	0x84	float	wangvel_start_y	medium	mnuload field table 0x5b6694: .mnu key 'wangvel_start_y' of [Obj3d] stored at +0x84 by mnuload_store_field_value (kind 6)
+MenuEntryObj3d	0x88	float	wangvel_start_z	medium	mnuload field table 0x5b6694: .mnu key 'wangvel_start_z' of [Obj3d] stored at +0x88 by mnuload_store_field_value (kind 6)
+MenuEntryObj3d	0xa4	float	wpos_start_x	medium	mnuload field table 0x5b6694: .mnu key 'wpos_start_x' of [Obj3d] stored at +0xa4 by mnuload_store_field_value (kind 6)
+MenuEntryObj3d	0xa8	float	wpos_start_y	medium	mnuload field table 0x5b6694: .mnu key 'wpos_start_y' of [Obj3d] stored at +0xa8 by mnuload_store_field_value (kind 6)
+MenuEntryObj3d	0xac	float	wpos_start_z	medium	mnuload field table 0x5b6694: .mnu key 'wpos_start_z' of [Obj3d] stored at +0xac by mnuload_store_field_value (kind 6)
+MenuEntryObj3d	0xc8	short	objecttype	medium	mnuload field table 0x5b6694: .mnu key 'objecttype' of [Obj3d] stored at +0xc8 by mnuload_store_field_value (kind 1)
+MenuEntryObj3d	0xca	short	reflection	medium	mnuload field table 0x5b6694: .mnu key 'reflection' of [Obj3d] stored at +0xca by mnuload_store_field_value (kind 1)
+MenuEntryObj3d	0xcc	short	usercontroled	medium	mnuload field table 0x5b6694: .mnu key 'usercontroled' of [Obj3d] stored at +0xcc by mnuload_store_field_value (kind 1)
+MenuEntryObj3d	0xce	short	genericobject	medium	mnuload field table 0x5b6694: .mnu key 'genericobject' of [Obj3d] stored at +0xce by mnuload_store_field_value (kind 1)
+MenuEntryObj3d	0x100	char[3]	sz_share_texture	low	mnuload field table 0x5b6694: .mnu key 'szShareTexture' of [Obj3d] stored at +0x100 by mnuload_store_field_value (kind 7); car3d_init_widget overwrites 0x103..0x114 (flags and pointers), so only 3 bytes are the name (R09b T06)
+MenuEntryObj3d	0x5c	Mrc*	model	medium	seg097 car3d_draw_car/draw_diamond, seg037 carshow_draw_*, seg034 carsel_load_car_damage: the 3D model of the entry (R09b T06)
+MenuEntryObj3d	0x60	Mrc*	mirror_model	medium	seg097: reflection copy (mem_alloc + bcopy of the model at 0x5c, mrc_init_object) (R09b T06)
+MenuEntryObj3d	0x64	void*	cam_path	medium	seg097 car3d_init_widget: &DAT_005b935c when scripted; 28-byte keyframes (R09b T06)
+MenuEntryObj3d	0x68	void*	cam_key	medium	seg097 car3d_animate_camera_path: current keyframe (R09b T06)
+MenuEntryObj3d	0xf8	void*	model_file	medium	seg097: model buffer taken from the load state +0x18c; mrc_free_object (R09b T06)
+MenuEntryObj3d	0xfc	void*	tex_file	medium	seg097: texture buffer from the load state +0x190; mem_free (R09b T06)
+MenuEntryObj3d	0x108	Car3dLoadState*	load_state	medium	seg097 car3d_init_widget: mem_alloc(0x1a0) (R09b T06)
+MenuEntryObj3d	0x10c	fnptr	cb_select	medium	select/load-step callback: carsel_init_p1/p2/opponent, crtier/cr_garag/crupg, seg088 vidwall_on_select_mode5, seg097 car3d_return_true (R09b T06)
+MenuEntryObj3d	0x110	fnptr	cb_draw3d	medium	seg037 carshow_init (carshow_draw_car), seg097 car3d_draw_car/car3d_draw_diamond_model (R09b T06)
+MenuEntryObj3d	0x114	void*	damage_state	medium	seg034 carsel_load_car_damage stores &DAT_0066198c, seg086 OBJ_DAMAGE; seg037/seg097 read byte part+0x10 (R09b T06)
+MenuEntryList	size	0x118		medium	variant of MenuEntry for type id 0x9 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryList	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryList	0x58	short	w	medium	mnuload field table 0x5b6694: .mnu key 'w' of [List] stored at +0x58 by mnuload_store_field_value (kind 1)
+MenuEntryList	0x5a	short	n_visible	medium	mnuload field table 0x5b6694: .mnu key 'nVisible' of [List] stored at +0x5a by mnuload_store_field_value (kind 1)
+MenuEntryList	0x5c	short	top_row	medium	txtlist_init zeroes (+0x5c)
+MenuEntryList	0x5e	short	window_start	low	txtlist_init zeroes (+0x5e)
+MenuEntryList	0x64	void*	items	high	txtlist_free: mem_free(w+0x64) then clears
+MenuEntryListBox	size	0x118		medium	variant of MenuEntry for type id 0x8 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryListBox	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryListBox	0x58	char*	title	medium	mnuload field table 0x5b6694: .mnu key 'title' of [ListBox] stored at +0x58 by mnuload_store_field_value (kind 5)
+MenuEntryListBox	0x5c	char*	head0	medium	mnuload field table 0x5b6694: .mnu key 'head0' of [ListBox] stored at +0x5c by mnuload_store_field_value (kind 5)
+MenuEntryListBox	0x60	char*	head1	medium	mnuload field table 0x5b6694: .mnu key 'head1' of [ListBox] stored at +0x60 by mnuload_store_field_value (kind 5)
+MenuEntryListBox	0x64	char*	head2	medium	mnuload field table 0x5b6694: .mnu key 'head2' of [ListBox] stored at +0x64 by mnuload_store_field_value (kind 5)
+MenuEntryListBox	0x68	char*	head3	medium	mnuload field table 0x5b6694: .mnu key 'head3' of [ListBox] stored at +0x68 by mnuload_store_field_value (kind 5)
+MenuEntryListBox	0x6c	char*	head4	medium	mnuload field table 0x5b6694: .mnu key 'head4' of [ListBox] stored at +0x6c by mnuload_store_field_value (kind 5)
+MenuEntryListBox	0x70	char*	head5	medium	mnuload field table 0x5b6694: .mnu key 'head5' of [ListBox] stored at +0x70 by mnuload_store_field_value (kind 5)
+MenuEntryListBox	0x74	char*	head6	medium	mnuload field table 0x5b6694: .mnu key 'head6' of [ListBox] stored at +0x74 by mnuload_store_field_value (kind 5)
+MenuEntryListBox	0x78	char*	head7	medium	mnuload field table 0x5b6694: .mnu key 'head7' of [ListBox] stored at +0x78 by mnuload_store_field_value (kind 5)
+MenuEntryListBox	0x7c	char*	head8	medium	mnuload field table 0x5b6694: .mnu key 'head8' of [ListBox] stored at +0x7c by mnuload_store_field_value (kind 5)
+MenuEntryListBox	0x80	char*	head9	medium	mnuload field table 0x5b6694: .mnu key 'head9' of [ListBox] stored at +0x80 by mnuload_store_field_value (kind 5)
+MenuEntryListBox	0x84	uchar	c0w	medium	mnuload field table 0x5b6694: .mnu key 'C0w' of [ListBox] stored at +0x84 by mnuload_store_field_value (kind 0)
+MenuEntryListBox	0x85	uchar	c1w	medium	mnuload field table 0x5b6694: .mnu key 'C1w' of [ListBox] stored at +0x85 by mnuload_store_field_value (kind 0)
+MenuEntryListBox	0x86	uchar	c2w	medium	mnuload field table 0x5b6694: .mnu key 'C2w' of [ListBox] stored at +0x86 by mnuload_store_field_value (kind 0)
+MenuEntryListBox	0x87	uchar	c3w	medium	mnuload field table 0x5b6694: .mnu key 'C3w' of [ListBox] stored at +0x87 by mnuload_store_field_value (kind 0)
+MenuEntryListBox	0x88	uchar	c4w	medium	mnuload field table 0x5b6694: .mnu key 'C4w' of [ListBox] stored at +0x88 by mnuload_store_field_value (kind 0)
+MenuEntryListBox	0x89	uchar	c5w	medium	mnuload field table 0x5b6694: .mnu key 'C5w' of [ListBox] stored at +0x89 by mnuload_store_field_value (kind 0)
+MenuEntryListBox	0x8a	uchar	c6w	medium	mnuload field table 0x5b6694: .mnu key 'C6w' of [ListBox] stored at +0x8a by mnuload_store_field_value (kind 0)
+MenuEntryListBox	0x8b	uchar	c7w	medium	mnuload field table 0x5b6694: .mnu key 'C7w' of [ListBox] stored at +0x8b by mnuload_store_field_value (kind 0)
+MenuEntryListBox	0x8c	uchar	c8w	medium	mnuload field table 0x5b6694: .mnu key 'C8w' of [ListBox] stored at +0x8c by mnuload_store_field_value (kind 0)
+MenuEntryListBox	0x8d	uchar	c9w	medium	mnuload field table 0x5b6694: .mnu key 'C9w' of [ListBox] stored at +0x8d by mnuload_store_field_value (kind 0)
+MenuEntryListBox	0x8e	short	n_visible	medium	mnuload field table 0x5b6694: .mnu key 'nVisible' of [ListBox] stored at +0x8e by mnuload_store_field_value (kind 1)
+MenuEntryListBox	0x90	short	n_col	medium	mnuload field table 0x5b6694: .mnu key 'nCol' of [ListBox] stored at +0x90 by mnuload_store_field_value (kind 1)
+MenuEntryListBox	0x92	short	w	medium	mnuload field table 0x5b6694: .mnu key 'w' of [ListBox] stored at +0x92 by mnuload_store_field_value (kind 1)
+MenuEntryListBox	0x94	short	h	medium	mnuload field table 0x5b6694: .mnu key 'h' of [ListBox] stored at +0x94 by mnuload_store_field_value (kind 1)
+MenuEntryListBox	0xb0	char*	nextmenu	medium	mnuload field table 0x5b6694: .mnu key 'nextmenu' of [ListBox] stored at +0xb0 by mnuload_store_field_value (kind 4)
+MenuEntryListBox	0xa4	fnptr	cell_draw_cb	medium	seg116 listbox_draw_row_cb: per-cell draw callback, called per column; seg144/seg145 write it (R09b T07)
+MenuEntryListBox	0xa8	fnptr	activate_cb	medium	seg116 listbox_input_handler: double-click callback, called with (box); seg144/seg145 write it (R09b T07)
+MenuEntryListBox	0xac	void*	list	medium	seg115 list handle (the address of a mirror name: &g_list, &DAT_008526b0/b8): seg116 LIST(b), seg151, seg145 list_iterate (R09b T07)
+MenuEntryListBox	0xb4	MenuEntry*	scrollbar	medium	seg116 listbox_init: the linked scroll bar "<name><suffix>" found by ui_find_entry_by_name (R09b T07)
+MenuEntryScrollBar	size	0x118		medium	variant of MenuEntry for type id 0xb (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryScrollBar	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryScrollBar	0x58	short	w	medium	mnuload field table 0x5b6694: .mnu key 'w' of [ScrollBar] stored at +0x58 by mnuload_store_field_value (kind 1)
+MenuEntryScrollBar	0x5a	short	h	medium	mnuload field table 0x5b6694: .mnu key 'h' of [ScrollBar] stored at +0x5a by mnuload_store_field_value (kind 1)
+MenuEntryScrollBar	0x64	char*	img0	medium	seg151 scrollbar_init: image name (default); likewise +0x68..+0x78 (pointer slots of the family) (R09b T07)
+MenuEntryScrollBar	0xac	MenuEntry*	listbox	medium	seg151: the linked list box, set by listbox_init, cleared by scrollbar_clear_callback; sb_call calls its +0x48 cb_key (R09b T07)
+MenuEntryEdString	size	0x118		medium	variant of MenuEntry for type id 0xe (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryEdString	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryEdString	0x58	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [EdString] stored at +0x58 by mnuload_store_field_value (kind 5)
+MenuEntryEdString	0x5c	short	status	medium	mnuload field table 0x5b6694: .mnu key 'status' of [EdString] stored at +0x5c by mnuload_store_field_value (kind 1)
+MenuEntryEdInt	size	0x118		medium	variant of MenuEntry for type id 0xf (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryEdInt	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryEdInt	0x58	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [EdInt] stored at +0x58 by mnuload_store_field_value (kind 5)
+MenuEntryEdInt	0x5c	short	status	medium	mnuload field table 0x5b6694: .mnu key 'status' of [EdInt] stored at +0x5c by mnuload_store_field_value (kind 1)
+MenuEntryEdInt	0x5e	uchar	bminmax	medium	mnuload field table 0x5b6694: .mnu key 'bminmax' of [EdInt] stored at +0x5e by mnuload_store_field_value (kind 0)
+MenuEntryEdInt	0x60	int	min	medium	mnuload field table 0x5b6694: .mnu key 'min' of [EdInt] stored at +0x60 by mnuload_store_field_value (kind 2)
+MenuEntryEdInt	0x64	int	max	medium	mnuload field table 0x5b6694: .mnu key 'max' of [EdInt] stored at +0x64 by mnuload_store_field_value (kind 2)
+MenuEntryEdInt	0x68	uchar	unittype	medium	mnuload field table 0x5b6694: .mnu key 'unittype' of [EdInt] stored at +0x68 by mnuload_store_field_value (kind 0)
+MenuEntryEdInt	0x6c	char*	impstr	medium	mnuload field table 0x5b6694: .mnu key 'impstr' of [EdInt] stored at +0x6c by mnuload_store_field_value (kind 5)
+MenuEntryEdInt	0x70	char*	metstr	medium	mnuload field table 0x5b6694: .mnu key 'metstr' of [EdInt] stored at +0x70 by mnuload_store_field_value (kind 5)
+MenuEntryEdInt	0x74	int*	value	high	uiedit_int_bind 0x4a89a0 stores the value pointer; uiedit_int_draw/key/layout read **(int **)(w+0x74) (R09b T06)
+MenuEntryEdInt	0x88	fnptr	on_change	high	uiedit_int_bind 0x4a89a0 stores it; uiedit_int_key 0x4a8690 calls (w, w) when the value changed (R09b T06)
+MenuEntryEdChar	size	0x118		medium	variant of MenuEntry for type id 0x10 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryEdChar	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryEdChar	0x58	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [EdChar] stored at +0x58 by mnuload_store_field_value (kind 5)
+MenuEntryEdChar	0x5c	short	status	medium	mnuload field table 0x5b6694: .mnu key 'status' of [EdChar] stored at +0x5c by mnuload_store_field_value (kind 1)
+MenuEntryEdChar	0x5e	uchar	bminmax	medium	mnuload field table 0x5b6694: .mnu key 'bminmax' of [EdChar] stored at +0x5e by mnuload_store_field_value (kind 0)
+MenuEntryEdChar	0x5f	uchar	min	medium	mnuload field table 0x5b6694: .mnu key 'min' of [EdChar] stored at +0x5f by mnuload_store_field_value (kind 0)
+MenuEntryEdChar	0x60	uchar	max	medium	mnuload field table 0x5b6694: .mnu key 'max' of [EdChar] stored at +0x60 by mnuload_store_field_value (kind 0)
+MenuEntryEdChar	0x61	uchar	unittype	medium	mnuload field table 0x5b6694: .mnu key 'unittype' of [EdChar] stored at +0x61 by mnuload_store_field_value (kind 0)
+MenuEntryEdChar	0x64	char*	impstr	medium	mnuload field table 0x5b6694: .mnu key 'impstr' of [EdChar] stored at +0x64 by mnuload_store_field_value (kind 5)
+MenuEntryEdChar	0x68	char*	metstr	medium	mnuload field table 0x5b6694: .mnu key 'metstr' of [EdChar] stored at +0x68 by mnuload_store_field_value (kind 5)
+MenuEntryEdFloat	size	0x118		medium	variant of MenuEntry for type id 0x11 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryEdFloat	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryEdFloat	0x58	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [EdFloat] stored at +0x58 by mnuload_store_field_value (kind 5)
+MenuEntryEdFloat	0x5c	short	status	medium	mnuload field table 0x5b6694: .mnu key 'status' of [EdFloat] stored at +0x5c by mnuload_store_field_value (kind 1)
+MenuEntryEdFloat	0x5e	uchar	bminmax	medium	mnuload field table 0x5b6694: .mnu key 'bminmax' of [EdFloat] stored at +0x5e by mnuload_store_field_value (kind 0)
+MenuEntryEdFloat	0x60	float	min	medium	mnuload field table 0x5b6694: .mnu key 'min' of [EdFloat] stored at +0x60 by mnuload_store_field_value (kind 6)
+MenuEntryEdFloat	0x64	float	max	medium	mnuload field table 0x5b6694: .mnu key 'max' of [EdFloat] stored at +0x64 by mnuload_store_field_value (kind 6)
+MenuEntryEdFloat	0x68	uchar	unittype	medium	mnuload field table 0x5b6694: .mnu key 'unittype' of [EdFloat] stored at +0x68 by mnuload_store_field_value (kind 0)
+MenuEntryEdFloat	0x6c	char*	impstr	medium	mnuload field table 0x5b6694: .mnu key 'impstr' of [EdFloat] stored at +0x6c by mnuload_store_field_value (kind 5)
+MenuEntryEdFloat	0x70	char*	metstr	medium	mnuload field table 0x5b6694: .mnu key 'metstr' of [EdFloat] stored at +0x70 by mnuload_store_field_value (kind 5)
+MenuEntryEdFloat	0x7c	int	nfractdig	medium	mnuload field table 0x5b6694: .mnu key 'nfractdig' of [EdFloat] stored at +0x7c by mnuload_store_field_value (kind 2)
+MenuEntryEdFloat	0x74	float*	value	high	uiedit_float_bind 0x4a99a0; uiedit_float_draw/key/layout (R09b T06)
+MenuEntryEdFloat	0x90	fnptr	on_change	high	uiedit_float_bind 0x4a99a0 stores it; uiedit_float_key 0x4a96d0 calls (w) (R09b T06)
+MenuEntryEdFixed	size	0x118		medium	variant of MenuEntry for type id 0x12 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryEdFixed	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryEdFixed	0x58	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [EdFixed] stored at +0x58 by mnuload_store_field_value (kind 5)
+MenuEntryEdFixed	0x5c	short	status	medium	mnuload field table 0x5b6694: .mnu key 'status' of [EdFixed] stored at +0x5c by mnuload_store_field_value (kind 1)
+MenuEntryEdFixed	0x5e	uchar	bminmax	medium	mnuload field table 0x5b6694: .mnu key 'bminmax' of [EdFixed] stored at +0x5e by mnuload_store_field_value (kind 0)
+MenuEntryEdFixed	0x60	int	min	medium	mnuload field table 0x5b6694: .mnu key 'min' of [EdFixed] stored at +0x60 by mnuload_store_field_value (kind 2)
+MenuEntryEdFixed	0x64	int	max	medium	mnuload field table 0x5b6694: .mnu key 'max' of [EdFixed] stored at +0x64 by mnuload_store_field_value (kind 2)
+MenuEntryEdFixed	0x68	uchar	unittype	medium	mnuload field table 0x5b6694: .mnu key 'unittype' of [EdFixed] stored at +0x68 by mnuload_store_field_value (kind 0)
+MenuEntryEdFixed	0x6c	char*	impstr	medium	mnuload field table 0x5b6694: .mnu key 'impstr' of [EdFixed] stored at +0x6c by mnuload_store_field_value (kind 5)
+MenuEntryEdFixed	0x70	char*	metstr	medium	mnuload field table 0x5b6694: .mnu key 'metstr' of [EdFixed] stored at +0x70 by mnuload_store_field_value (kind 5)
+MenuEntryEdFixed	0x7c	int	nfractdig	medium	mnuload field table 0x5b6694: .mnu key 'nfractdig' of [EdFixed] stored at +0x7c by mnuload_store_field_value (kind 2)
+MenuEntryEdFixed	0x74	int*	value	high	uiedit_scaled_bind 0x4a9f90; uiedit_scaled_draw/key/layout (16.16) (R09b T06)
+MenuEntryEdFixed	0x90	fnptr	on_change	high	uiedit_scaled_bind 0x4a9f90 stores it; uiedit_scaled_key 0x4a9c90 calls (w, w) (R09b T06)
+MenuEntryBoxOverlay	size	0x118		medium	variant of MenuEntry for type id 0x13 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryBoxOverlay	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryBoxOverlay	0x58	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [BoxOverlay] stored at +0x58 by mnuload_store_field_value (kind 5)
+MenuEntrySlider	size	0x118		medium	variant of MenuEntry for type id 0x14 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntrySlider	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntrySlider	0x58	uchar	percenttype	medium	mnuload field table 0x5b6694: .mnu key 'percenttype' of [Slider] stored at +0x58 by mnuload_store_field_value (kind 0)
+MenuEntrySlider	0x59	uchar	useypos	medium	mnuload field table 0x5b6694: .mnu key 'useypos' of [Slider] stored at +0x59 by mnuload_store_field_value (kind 0)
+MenuEntrySlider	0x5a	uchar	usealpha	medium	mnuload field table 0x5b6694: .mnu key 'usealpha' of [Slider] stored at +0x5a by mnuload_store_field_value (kind 0)
+MenuEntrySlider	0x5b	uchar	alpha	medium	mnuload field table 0x5b6694: .mnu key 'alpha' of [Slider] stored at +0x5b by mnuload_store_field_value (kind 0)
+MenuEntrySlider	0x5c	short	ypos	medium	mnuload field table 0x5b6694: .mnu key 'ypos' of [Slider] stored at +0x5c by mnuload_store_field_value (kind 1)
+MenuEntrySlider	0x5e	short	slidertype	medium	mnuload field table 0x5b6694: .mnu key 'slidertype' of [Slider] stored at +0x5e by mnuload_store_field_value (kind 1)
+MenuEntrySlider	0x60	float	snap	medium	mnuload field table 0x5b6694: .mnu key 'snap' of [Slider] stored at +0x60 by mnuload_store_field_value (kind 6)
+MenuEntrySlider	0x64	float	r0_step	medium	mnuload field table 0x5b6694: .mnu key 'r0_step' of [Slider] stored at +0x64 by mnuload_store_field_value (kind 6)
+MenuEntrySlider	0x68	float	r1_step	medium	mnuload field table 0x5b6694: .mnu key 'r1_step' of [Slider] stored at +0x68 by mnuload_store_field_value (kind 6)
+MenuEntrySlider	0x6c	float	r2_step	medium	mnuload field table 0x5b6694: .mnu key 'r2_step' of [Slider] stored at +0x6c by mnuload_store_field_value (kind 6)
+MenuEntrySlider	0x70	float	r0_val	medium	mnuload field table 0x5b6694: .mnu key 'r0_val' of [Slider] stored at +0x70 by mnuload_store_field_value (kind 6)
+MenuEntrySlider	0x74	float	r1_val	medium	mnuload field table 0x5b6694: .mnu key 'r1_val' of [Slider] stored at +0x74 by mnuload_store_field_value (kind 6)
+MenuEntrySlider	0x78	float	r2_val	medium	mnuload field table 0x5b6694: .mnu key 'r2_val' of [Slider] stored at +0x78 by mnuload_store_field_value (kind 6)
+MenuEntrySlider	0x7c	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [Slider] stored at +0x7c by mnuload_store_field_value (kind 5)
+MenuEntrySlider	0x80	char*	minlabeltext	medium	mnuload field table 0x5b6694: .mnu key 'minlabeltext' of [Slider] stored at +0x80 by mnuload_store_field_value (kind 5)
+MenuEntrySlider	0x84	char*	maxlabeltext	medium	mnuload field table 0x5b6694: .mnu key 'maxlabeltext' of [Slider] stored at +0x84 by mnuload_store_field_value (kind 5)
+MenuEntrySlider	0x88	fnptr	callback	medium	seg098 SCB(s): slider_set_callback writes, CALL_CB calls (s, s); seg122 uibind WP(w, 0x88); seg071, seg083 (R09b T06)
+MenuEntryGraph	size	0x118		medium	variant of MenuEntry for type id 0x15 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryGraph	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryGraph	0x58	char*	title	medium	mnuload field table 0x5b6694: .mnu key 'Title' of [Graph] stored at +0x58 by mnuload_store_field_value (kind 5)
+MenuEntryGraph	0x5c	char*	xaxis_label	medium	mnuload field table 0x5b6694: .mnu key 'XAxisLabel' of [Graph] stored at +0x5c by mnuload_store_field_value (kind 5)
+MenuEntryGraph	0x60	char*	yaxis_label	medium	mnuload field table 0x5b6694: .mnu key 'YAxisLabel' of [Graph] stored at +0x60 by mnuload_store_field_value (kind 5)
+MenuEntryGraph	0x64	short	width	medium	mnuload field table 0x5b6694: .mnu key 'Width' of [Graph] stored at +0x64 by mnuload_store_field_value (kind 1)
+MenuEntryGraph	0x66	short	height	medium	mnuload field table 0x5b6694: .mnu key 'Height' of [Graph] stored at +0x66 by mnuload_store_field_value (kind 1)
+MenuEntryGraph	0x68	short	xdivisions	medium	mnuload field table 0x5b6694: .mnu key 'XDivisions' of [Graph] stored at +0x68 by mnuload_store_field_value (kind 1)
+MenuEntryGraph	0x6a	short	ydivisions	medium	mnuload field table 0x5b6694: .mnu key 'YDivisions' of [Graph] stored at +0x6a by mnuload_store_field_value (kind 1)
+MenuEntryGraph	0x6c	char*	xaxis_min	medium	mnuload field table 0x5b6694: .mnu key 'XAxisMin' of [Graph] stored at +0x6c by mnuload_store_field_value (kind 5)
+MenuEntryGraph	0x70	char*	xaxis_mas	medium	mnuload field table 0x5b6694: .mnu key 'XAxisMas' of [Graph] stored at +0x70 by mnuload_store_field_value (kind 5)
+MenuEntryGraph	0x74	char*	yaxis_min	medium	mnuload field table 0x5b6694: .mnu key 'YAxisMin' of [Graph] stored at +0x74 by mnuload_store_field_value (kind 5)
+MenuEntryGraph	0x78	char*	yaxis_max	medium	mnuload field table 0x5b6694: .mnu key 'YAxisMax' of [Graph] stored at +0x78 by mnuload_store_field_value (kind 5)
+MenuEntryGraph	0x7c	float	xaxis_data	medium	mnuload field table 0x5b6694: .mnu key 'XAxisData' of [Graph] stored at +0x7c by mnuload_store_field_value (kind 6)
+MenuEntryGraph	0x80	float	yaxis_data	medium	mnuload field table 0x5b6694: .mnu key 'YAxisData' of [Graph] stored at +0x80 by mnuload_store_field_value (kind 6)
+MenuEntryGraph	0x84	int	num_points	medium	mnuload field table 0x5b6694: .mnu key 'NumPoints' of [Graph] stored at +0x84 by mnuload_store_field_value (kind 2)
+MenuEntryCarClrSelect	size	0x118		medium	variant of MenuEntry for type id 0x17 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryCarClrSelect	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryCarClrSelect	0x58	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [CarClrSelect] stored at +0x58 by mnuload_store_field_value (kind 5)
+MenuEntryCarClrSelect	0x5c	short	player	medium	mnuload field table 0x5b6694: .mnu key 'player' of [CarClrSelect] stored at +0x5c by mnuload_store_field_value (kind 1)
+MenuEntryCarClrSelect	0x5e	short	ypos	medium	mnuload field table 0x5b6694: .mnu key 'ypos' of [CarClrSelect] stored at +0x5e by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	size	0x118		medium	variant of MenuEntry for type id 0x18 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryColorWheel	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryColorWheel	0x58	short	w	medium	mnuload field table 0x5b6694: .mnu key 'w' of [ColorWheel] stored at +0x58 by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x5a	short	h	medium	mnuload field table 0x5b6694: .mnu key 'h' of [ColorWheel] stored at +0x5a by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x5c	short	ypos	medium	mnuload field table 0x5b6694: .mnu key 'ypos' of [ColorWheel] stored at +0x5c by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x84	short	vsy	medium	mnuload field table 0x5b6694: .mnu key 'vsy' of [ColorWheel] stored at +0x84 by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x86	short	vsx	medium	mnuload field table 0x5b6694: .mnu key 'vsx' of [ColorWheel] stored at +0x86 by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x88	short	vsw	medium	mnuload field table 0x5b6694: .mnu key 'vsw' of [ColorWheel] stored at +0x88 by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x8a	short	vsh	medium	mnuload field table 0x5b6694: .mnu key 'vsh' of [ColorWheel] stored at +0x8a by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x8c	short	hy	medium	mnuload field table 0x5b6694: .mnu key 'hy' of [ColorWheel] stored at +0x8c by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x8e	short	hx	medium	mnuload field table 0x5b6694: .mnu key 'hx' of [ColorWheel] stored at +0x8e by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x90	short	hw	medium	mnuload field table 0x5b6694: .mnu key 'hw' of [ColorWheel] stored at +0x90 by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x92	short	hh	medium	mnuload field table 0x5b6694: .mnu key 'hh' of [ColorWheel] stored at +0x92 by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x94	short	cy	medium	mnuload field table 0x5b6694: .mnu key 'cy' of [ColorWheel] stored at +0x94 by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x96	short	cx	medium	mnuload field table 0x5b6694: .mnu key 'cx' of [ColorWheel] stored at +0x96 by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x98	short	cw	medium	mnuload field table 0x5b6694: .mnu key 'cw' of [ColorWheel] stored at +0x98 by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x9a	short	ch	medium	mnuload field table 0x5b6694: .mnu key 'ch' of [ColorWheel] stored at +0x9a by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x9c	short	oky	medium	mnuload field table 0x5b6694: .mnu key 'oky' of [ColorWheel] stored at +0x9c by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0x9e	short	okx	medium	mnuload field table 0x5b6694: .mnu key 'okx' of [ColorWheel] stored at +0x9e by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0xa4	short	prevy	medium	mnuload field table 0x5b6694: .mnu key 'prevy' of [ColorWheel] stored at +0xa4 by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0xa6	short	prevx	medium	mnuload field table 0x5b6694: .mnu key 'prevx' of [ColorWheel] stored at +0xa6 by mnuload_store_field_value (kind 1)
+MenuEntryColorWheel	0xbc	char*	title	medium	mnuload field table 0x5b6694: .mnu key 'title' of [ColorWheel] stored at +0xbc by mnuload_store_field_value (kind 5)
+MenuEntryColorWheel	0xc0	char*	oktxt	medium	mnuload field table 0x5b6694: .mnu key 'oktxt' of [ColorWheel] stored at +0xc0 by mnuload_store_field_value (kind 5)
+MenuEntryColorWheel	0xc4	char*	prevtxt	medium	mnuload field table 0x5b6694: .mnu key 'prevtxt' of [ColorWheel] stored at +0xc4 by mnuload_store_field_value (kind 5)
+MenuEntrySummary	size	0x118		medium	variant of MenuEntry for type id 0x1c (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntrySummary	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntrySummary	0x58	short	w0	medium	mnuload field table 0x5b6694: .mnu key 'w0' of [Summary] stored at +0x58 by mnuload_store_field_value (kind 1)
+MenuEntrySummary	0x5a	short	w1	medium	mnuload field table 0x5b6694: .mnu key 'w1' of [Summary] stored at +0x5a by mnuload_store_field_value (kind 1)
+MenuEntrySummary	0x5c	short	w2	medium	mnuload field table 0x5b6694: .mnu key 'w2' of [Summary] stored at +0x5c by mnuload_store_field_value (kind 1)
+MenuEntrySummary	0x5e	short	w3	medium	mnuload field table 0x5b6694: .mnu key 'w3' of [Summary] stored at +0x5e by mnuload_store_field_value (kind 1)
+MenuEntrySummary	0x60	short	h	medium	mnuload field table 0x5b6694: .mnu key 'h' of [Summary] stored at +0x60 by mnuload_store_field_value (kind 1)
+MenuEntrySummary	0x62	short	maxvis	medium	mnuload field table 0x5b6694: .mnu key 'maxvis' of [Summary] stored at +0x62 by mnuload_store_field_value (kind 1)
+MenuEntrySelectlist	size	0x118		medium	variant of MenuEntry for type id 0x1a (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntrySelectlist	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntrySelectlist	0x58	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [Selectlist] stored at +0x58 by mnuload_store_field_value (kind 5)
+MenuEntrySelectlist	0x5c	char*	emptytext	medium	mnuload field table 0x5b6694: .mnu key 'emptytext' of [Selectlist] stored at +0x5c by mnuload_store_field_value (kind 5)
+MenuEntrySelectlist	0x60	int	unk_60	low	fewid_gamelist_init/free zero it
+MenuEntrySelectlist	0x64	int	unk_64	low	fewid_gamelist_init/free zero it; fewid_gamelist_click reads
+MenuEntrySelectlist	0x68	int	unk_68	low	fewid_gamelist_init zeroes; read 45 times in fewid_gamelist_*
+MenuEntrySelectlist	0x6c	short	maxvis	medium	mnuload field table 0x5b6694: .mnu key 'maxvis' of [Selectlist] stored at +0x6c by mnuload_store_field_value (kind 1)
+MenuEntrySelectlist	0x70	short	top_row	low	fewid_gamelist_init zeroes
+MenuEntrySelectlist	0x72	short	last_row	low	fewid_gamelist_init: maxvis-1
+MenuEntrySelectlist	0x74	short	img_74	medium	fewid_gamelist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntrySelectlist	0x76	short	img_76	medium	fewid_gamelist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntrySelectlist	0x78	short	img_78	medium	fewid_gamelist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntrySelectlist	0x7a	short	img_7a	medium	fewid_gamelist_init: thrashed_find_or_load_image(name) result stored here
+MenuEntrySelectlist	0x8c	void*	items	high	fewid_gamelist_free: mem_free(w+0x8c) then zeroed
+MenuEntrySelectlist	0x90	fnptr	select_cb	medium	seg094 fewid_gamelist_click: calls (w, w->unk_68, w) when nothing was picked (R09b T06)
+MenuEntryTextBx	size	0x118		medium	variant of MenuEntry for type id 0x20 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryTextBx	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryTextBx	0x58	char*	text	medium	mnuload field table 0x5b6694: .mnu key 'text' of [TextBx] stored at +0x58 by mnuload_store_field_value (kind 5)
+MenuEntryTextBx	0x5c	short	f_alloced	medium	mnuload field table 0x5b6694: .mnu key 'fAlloced' of [TextBx] stored at +0x5c by mnuload_store_field_value (kind 1)
+MenuEntryTextBx	0x5e	short	n_lines	medium	mnuload field table 0x5b6694: .mnu key 'nLines' of [TextBx] stored at +0x5e by mnuload_store_field_value (kind 1)
+MenuEntryTextBx	0x60	short	width	medium	mnuload field table 0x5b6694: .mnu key 'width' of [TextBx] stored at +0x60 by mnuload_store_field_value (kind 1)
+MenuEntryTextBx	0x62	short	height	medium	mnuload field table 0x5b6694: .mnu key 'height' of [TextBx] stored at +0x62 by mnuload_store_field_value (kind 1)
+MenuEntryTextBx	0x64	short	n_lines_visible	medium	mnuload field table 0x5b6694: .mnu key 'nLinesVisible' of [TextBx] stored at +0x64 by mnuload_store_field_value (kind 1)
+MenuEntryTextBx	0x66	short	n_first_visible	medium	mnuload field table 0x5b6694: .mnu key 'nFirstVisible' of [TextBx] stored at +0x66 by mnuload_store_field_value (kind 1)
+MenuEntryRect	size	0x118		medium	variant of MenuEntry for type id 0x21 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryRect	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryRect	0x58	uint	color0	medium	mnuload field table 0x5b6694: .mnu key 'color0' of [Rect] stored at +0x58 by mnuload_store_field_value (kind 3)
+MenuEntryRect	0x5c	uint	color1	medium	mnuload field table 0x5b6694: .mnu key 'color1' of [Rect] stored at +0x5c by mnuload_store_field_value (kind 3)
+MenuEntryRect	0x60	uint	color2	medium	mnuload field table 0x5b6694: .mnu key 'color2' of [Rect] stored at +0x60 by mnuload_store_field_value (kind 3)
+MenuEntryRect	0x64	uint	color3	medium	mnuload field table 0x5b6694: .mnu key 'color3' of [Rect] stored at +0x64 by mnuload_store_field_value (kind 3)
+MenuEntryRect	0x68	short	width	medium	mnuload field table 0x5b6694: .mnu key 'width' of [Rect] stored at +0x68 by mnuload_store_field_value (kind 1)
+MenuEntryRect	0x6a	short	height	medium	mnuload field table 0x5b6694: .mnu key 'height' of [Rect] stored at +0x6a by mnuload_store_field_value (kind 1)
+MenuEntryRect	0x6c	short	thickness	medium	mnuload field table 0x5b6694: .mnu key 'thickness' of [Rect] stored at +0x6c by mnuload_store_field_value (kind 1)
+MenuEntryRect	0x6e	short	align	medium	mnuload field table 0x5b6694: .mnu key 'align' of [Rect] stored at +0x6e by mnuload_store_field_value (kind 1)
+MenuEntryRect	0x74	short	style	medium	mnuload field table 0x5b6694: .mnu key 'style' of [Rect] stored at +0x74 by mnuload_store_field_value (kind 1)
+MenuEntryVidwall	size	0x118		medium	variant of MenuEntry for type id 0x24 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryVidwall	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryVidwall	0x58	int	vidtype	medium	mnuload field table 0x5b6694: .mnu key 'vidtype' of [Vidwall] stored at +0x58 by mnuload_store_field_value (kind 2)
+MenuEntryVidwall	0x5c	short	vid_mode	medium	mnuload field table 0x5b6694: .mnu key 'vidMode' of [Vidwall] stored at +0x5c by mnuload_store_field_value (kind 1)
+MenuEntryVidwall	0x5e	short	player	medium	mnuload field table 0x5b6694: .mnu key 'player' of [Vidwall] stored at +0x5e by mnuload_store_field_value (kind 1)
+MenuEntryVidwall	0x60	char*	image1	medium	mnuload field table 0x5b6694: .mnu key 'image1' of [Vidwall] stored at +0x60 by mnuload_store_field_value (kind 4)
+MenuEntryVidwall	0x64	char*	filename1	medium	mnuload field table 0x5b6694: .mnu key 'filename1' of [Vidwall] stored at +0x64 by mnuload_store_field_value (kind 4)
+MenuEntryVidwall	0x68	char*	image2	medium	mnuload field table 0x5b6694: .mnu key 'image2' of [Vidwall] stored at +0x68 by mnuload_store_field_value (kind 4)
+MenuEntryVidwall	0x6c	char*	filename2	medium	mnuload field table 0x5b6694: .mnu key 'filename2' of [Vidwall] stored at +0x6c by mnuload_store_field_value (kind 4)
+MenuEntryMenuPanel	size	0x118		medium	variant of MenuEntry for type id 0x28 (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryMenuPanel	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryMenuPanel	0x58	short	panel_kind	medium	menu_panel_layout/update: 1=PlayPan 2=CommPan (mnuload_load_menu_file sets 1/2 for the appended panels)
+MenuEntryMenuPanel	0x5a	char[10]	mnu_name	low	mnuload field table 0x5b6694: .mnu key 'mnuName' of [MenuPanel] stored at +0x5a by mnuload_store_field_value (kind 7)
+MenuEntryMenuPanel	0x64	short	width	medium	mnuload field table 0x5b6694: .mnu key 'width' of [MenuPanel] stored at +0x64 by mnuload_store_field_value (kind 1)
+MenuEntryMenuPanel	0x66	short	height	medium	mnuload field table 0x5b6694: .mnu key 'height' of [MenuPanel] stored at +0x66 by mnuload_store_field_value (kind 1)
+MenuEntryMenuPanel	0x68	short	f_slides_on_and_off	medium	mnuload field table 0x5b6694: .mnu key 'fSlidesOnAndOff' of [MenuPanel] stored at +0x68 by mnuload_store_field_value (kind 1)
+MenuEntryMenuPanel	0x6a	short	slide_x	medium	mnuload field table 0x5b6694: .mnu key 'slideX' of [MenuPanel] stored at +0x6a by mnuload_store_field_value (kind 1)
+MenuEntryMenuPanel	0x6c	short	slide_y	medium	mnuload field table 0x5b6694: .mnu key 'slideY' of [MenuPanel] stored at +0x6c by mnuload_store_field_value (kind 1)
+MenuEntryMenuPanel	0x6e	short	hs_on_off_buttontop	medium	mnuload field table 0x5b6694: .mnu key 'hsOnOffButtontop' of [MenuPanel] stored at +0x6e by mnuload_store_field_value (kind 1)
+MenuEntryMenuPanel	0x70	short	hs_on_off_buttonleft	medium	mnuload field table 0x5b6694: .mnu key 'hsOnOffButtonleft' of [MenuPanel] stored at +0x70 by mnuload_store_field_value (kind 1)
+MenuEntryMenuPanel	0x72	short	hs_on_off_buttonwidth	medium	mnuload field table 0x5b6694: .mnu key 'hsOnOffButtonwidth' of [MenuPanel] stored at +0x72 by mnuload_store_field_value (kind 1)
+MenuEntryMenuPanel	0x74	short	hs_on_off_buttonheight	medium	mnuload field table 0x5b6694: .mnu key 'hsOnOffButtonheight' of [MenuPanel] stored at +0x74 by mnuload_store_field_value (kind 1)
+MenuEntryMenuPanel	0x78	MenuScreen*	sub_screen	high	menu_panel_init: menu_find_screen_by_name(mnuName) stored at +0x78; menu_panel_layout passes it to menu_call_entry_enter_cbs
+MenuEntryMenuPanel	0x7c	short*	visible_flag_ptr	medium	menu_panel_init: points at +0x80 or DAT_008288c4; **ptr tested/cleared in menu_panel_update
+MenuEntryMenuPanel	0x80	short	visible_flag_storage	low	menu_panel_init: +0x7c = entry+0x80
+MenuEntryMenuPanel	0x84	int*	trans_flag_ptr	medium	menu_panel_init: entry+0x88 or &DAT_008288c0; menu_panel_update tests **ptr
+MenuEntryMenuPanel	0x88	int	trans_flag_storage	low	menu_panel_init: +0x84 = entry+0x88
+MenuEntryGrid	size	0x118		medium	variant of MenuEntry for type id 0xa (template table 0x5b64b4, fields from .mnu loader table); bytes after the listed fields unused
+MenuEntryGrid	0x0	MenuEntryHeader	hdr	high	common header
+MenuEntryGrid	0x5c	short	w	medium	mnuload field table 0x5b6694: .mnu key 'w' of [Grid] stored at +0x5c by mnuload_store_field_value (kind 1)
+MenuEntryGrid	0x5e	short	h	medium	mnuload field table 0x5b6694: .mnu key 'h' of [Grid] stored at +0x5e by mnuload_store_field_value (kind 1)
+MenuEntryGrid	0x68	short	def_font_size	medium	mnuload field table 0x5b6694: .mnu key 'defFontSize' of [Grid] stored at +0x68 by mnuload_store_field_value (kind 1)
+MenuEntryGrid	0x6c	uint	def_font_color	medium	mnuload field table 0x5b6694: .mnu key 'defFontColor' of [Grid] stored at +0x6c by mnuload_store_field_value (kind 3)
+MenuEntryGrid	0x70	uint	def_back_color	medium	mnuload field table 0x5b6694: .mnu key 'defBackColor' of [Grid] stored at +0x70 by mnuload_store_field_value (kind 3)
+MenuEntryGrid	0x74	uint	def_grid_color	medium	mnuload field table 0x5b6694: .mnu key 'defGridColor' of [Grid] stored at +0x74 by mnuload_store_field_value (kind 3)
+MenuEntryGrid	0x78	uint	hi_font_color	medium	mnuload field table 0x5b6694: .mnu key 'hiFontColor' of [Grid] stored at +0x78 by mnuload_store_field_value (kind 3)
+MenuEntryGrid	0x7c	uint	hi_color	medium	mnuload field table 0x5b6694: .mnu key 'hiColor' of [Grid] stored at +0x7c by mnuload_store_field_value (kind 3)
+MenuEntryGrid	0x80	void*	on_click	medium	seg077 G_CLICK: click callback GridCb(grid, screen, 1, col) (R09b T05)
+MenuEntryGrid	0xd4	void*	rows	medium	seg077 G_ROWS: row list (GridRow) (R09b T05)
+MenuEntryGrid	0xd8	void*	cols	medium	seg077 G_COLS: column list (GridCol) (R09b T05)
+MenuEntryGrid	0xdc	void*	sizes	medium	seg077 G_SIZES: size node list (GridCol) (R09b T05)
+MenuEntryGrid	0xe0	int*	order	medium	seg077 G_ORDER: display order array, mem_alloc(row count * 4) (R09b T05)
+MenuScreen	size	0x30		high	one loaded .mnu screen; g_menu_screens (0x68c870) holds 100 records (count at 0x68db30; memset 0x30 in mnuload_load_menu_file)
+MenuScreen	0x0	fnptr	cb_load	high	mnuload_call_screen_load_cb: if flags bit1 clear calls *screen, sets bit1
+MenuScreen	0x4	void*	unload_cb	medium	the screen unload callback (mnuload_call_screen_unload_cb; R09a: a pointer, was int unk_04); copied from preset record rec[1] by ui_apply_named_preset
+MenuScreen	0x8	fnptr	cb_enter	high	menu_enter_screen calls (screen+8)(); result returned
+MenuScreen	0xc	fnptr	cb_leave	high	menu_leave_screen calls (screen+0xc)()
+MenuScreen	0x10	fnptr	cb_event	medium	menu_step_input calls (screen+0x10)(code,0,a,p)
+MenuScreen	0x14	char*	name	high	mnuload_load_menu_file stores screen name at 0x68c884 stride 0x30 (+0x14); strcmp lookups
+MenuScreen	0x18	short	first_entry	high	index in g_menu_entries of first entry (DAT_007166b4+1); every entry loop starts here
+MenuScreen	0x1a	short	selected	high	selected relative index, 100 = none (menu_enter_screen)
+MenuScreen	0x1c	short	prev_selected	medium	menu_enter_screen copies +0x1a; menu_panel_update
+MenuScreen	0x1e	ushort	flags	medium	bit1 = load cb done (mnuload_call_screen_load_cb), bit2 from preset, other bits tested in menu_panel_update
+MenuScreen	0x20	short	music_state	medium	audio_select_music_by_state(*(int*)(screen+0x1e)>>16) in menu_enter_screen; ui_apply_named_preset stores flags&0xf0 here
+MenuScreen	0x22	short	offset_x	high	menu_draw_entries adds to entry x when nonzero; menu_panel_init/update write panel x
+MenuScreen	0x24	short	offset_y	high	same, y
+MenuScreen	0x28	MenuEntry*	parent_panel	high	menu_panel_init: *(sub_screen+0x28)=entry
+MenuScreen	0x2c	void*	uibind_table	medium	mnuload_call_screen_load_cb: if nonzero uibind_bind_screen_table(screen)

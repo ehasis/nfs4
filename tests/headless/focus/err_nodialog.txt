@@ -1,0 +1,4 @@
+# focus/click/answer (spec A09 T02): answer with no dialog up must fail with exit code 3. Not in the network.
+waitmenu setup
+answer 0
+kill 0

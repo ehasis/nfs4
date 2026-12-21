@@ -1,0 +1,17 @@
+struct	offset	type	name	confidence	evidence
+TrackNode	size	0x54		medium	virtual-road node (one per road segment); array pointer g_track_nodes (0x64f1a4), count g_track_node_count (0x65a9d0); loaded by trkload_parse_track_file
+TrackNode	0x0	vec3	pos	high	node centre position x,y,z (aitrack_get_lane_world_pos, rbody_place_on_track_node, bworldsm_find_nearest_node_in_sector)
+TrackNode	0xc	vec3	up	low	3rd basis vector used by camera_keep_above_road/camera_get_trackcam_pos for height; probably road normal
+TrackNode	0x18	vec3	forward	medium	road direction (aitrack_segment_dir_dot, copbeh_choose_approach_side)
+TrackNode	0x24	vec3	right	medium	lateral vector, lane offsets are pos + right*lateral (aitrack_get_lane_world_pos)
+TrackNode	0x30	float	left_edge	medium	distance from centre to left road edge; lateral clamp margin-left_edge (aitrack_lane_to_lateral)
+TrackNode	0x34	float	right_edge	medium	distance from centre to right road edge (aitrack_lane_to_lateral)
+TrackNode	0x38	float	left_lane_width	high	lane width on the negative side, lanes 0..6 (aitrack_lane_from_lateral/aitrack_lane_to_lateral)
+TrackNode	0x3c	float	right_lane_width	high	lane width on the positive side, lanes 7..13 (aitrack_lane_from_lateral/aitrack_lane_to_lateral)
+TrackNode	0x44	int	left_lanes	medium	leftmost valid lane is 6-left_lanes (aitrack_lane_to_lateral, copbeh/aitrack lane checks)
+TrackNode	0x48	int	right_lanes	medium	rightmost valid lane is right_lanes+7 (aitrack_lane_to_lateral)
+TrackNode	0x4c	uint	lane_mask	medium	32-bit lane occupancy/validity mask (aitrack_segment_lane_mask_has_gap, aitrack_penalize_blocked_lanes)
+TrackNode	0x50	char	left_side_type	low	side kind, value 2 marks the segment in aitrack_build_track_section_table
+TrackNode	0x51	char	right_side_type	low	side kind, value 2 marks the segment in aitrack_build_track_section_table
+TrackNode	0x52	uchar	music_layer_a	low	racesnd_calc_music_layer picks one of the 0x52/0x53 bytes
+TrackNode	0x53	uchar	music_layer_b	low	racesnd_calc_music_layer picks one of the 0x52/0x53 bytes

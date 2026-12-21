@@ -1,0 +1,1431 @@
+M 1 1 - sel -1 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 32 31 f 1 p 39 v 156 t 1339392 l 2 | vert 93079a78 tex bafb52c4 2d a797cf19 state 295d36b5
+A 32 31 n 5152 abs 0 h 495577c5
+A 64 63 n 5520 abs 0 h 1005e2c5
+A 96 95 n 5520 abs 0 h 1005e2c5
+A 128 127 n 5504 abs 0 h 590c15c5
+A 160 159 n 5520 abs 0 h 1005e2c5
+A 192 191 n 5504 abs 0 h 590c15c5
+A 224 223 n 5520 abs 0 h 1005e2c5
+A 256 255 n 5504 abs 0 h 590c15c5
+A 288 287 n 5520 abs 0 h 1005e2c5
+A 320 319 n 5504 abs 0 h 590c15c5
+A 352 351 n 5520 abs 0 h 1005e2c5
+A 384 383 n 5504 abs 0 h 590c15c5
+M 405 404 setup sel 0 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 406 405 setup sel 1 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 410 409 setup sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 414 413 setup sel 2 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 416 415 f 7 p 1693 v 6367 t 1976320 l 0 | vert 087f468a tex b0615548 2d 00000000 state e522c18b
+A 416 415 n 5520 abs 988918 h 03f354d9
+M 418 417 setup sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 422 421 setup sel 6 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 426 425 setup sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 430 429 setup sel 5 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 434 433 setup sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 446 445 setup sel 4 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 448 447 f 16 p 5654 v 21751 t 102400 l 0 | vert 1641a8cc tex 1d3f96e1 2d 00000000 state 5f3517a7
+A 448 447 n 5504 abs 4531536 h 900a6e2c
+M 450 449 setup sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 480 479 f 16 p 6974 v 27206 t 126976 l 0 | vert 15301654 tex 326c0e32 2d 00000000 state 9540e79c
+A 480 479 n 5520 abs 1027644 h 8ff6d5fe
+M 490 489 setup sel 1 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 504 503 setup sel 1 ui 1/0 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 512 511 f 16 p 7533 v 29457 t 186368 l 0 | vert e1449bfb tex 1fc01dc9 2d 00000000 state 038c8981
+A 512 511 n 5504 abs 1412120 h 8f94a10d
+R 544 543 f 16 p 8416 v 33024 t 143360 l 0 | vert 203f890c tex 16e54930 2d 00000000 state 90312a82
+A 544 543 n 5520 abs 134586 h 78cb591f
+M 556 555 setup sel 1 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 576 575 f 16 p 7361 v 28804 t 102400 l 0 | vert 72dccc66 tex 8c438533 2d 00000000 state b2816f93
+A 576 575 n 5520 abs 1981552 h e89ea8eb
+R 608 607 f 16 p 6000 v 23360 t 102400 l 0 | vert 3d2ebf16 tex 0a738afc 2d 00000000 state 4dd86e59
+A 608 607 n 5504 abs 4525988 h 45e72a53
+M 618 617 main sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 640 639 f 16 p 5736 v 21764 t 2119680 l 0 | vert 19e84ab1 tex bddd1e18 2d 00000000 state 6a176e04
+A 640 639 n 5520 abs 3357654 h 04d0aa40
+M 658 657 main sel 5 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 662 661 main sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 664 663 main sel 7 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 670 669 main sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 672 671 main sel 9 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 672 671 f 16 p 7574 v 29186 t 102400 l 0 | vert 3454aaff tex ca6a8875 2d 00000000 state 599eb0ae
+A 672 671 n 5504 abs 7012194 h fe3f33f5
+M 678 677 main sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 680 679 main sel 11 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 684 683 main sel 5 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 688 687 main sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 704 703 f 16 p 8164 v 31696 t 143360 l 0 | vert a06ab493 tex 4f5692ac 2d 00000000 state 9d55b80d
+A 704 703 n 5520 abs 5873174 h 1bdf95c3
+M 710 709 main sel 5 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 736 735 f 16 p 8739 v 33961 t 143360 l 0 | vert bc8da66a tex 6b15a1b9 2d 00000000 state fc237969
+A 736 735 n 5504 abs 6525618 h 7225f5c3
+R 768 767 f 16 p 7399 v 28636 t 118784 l 0 | vert 76232757 tex a68bc03e 2d 00000000 state a4f78271
+A 768 767 n 5520 abs 7082766 h 59a6c31a
+M 786 785 location sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 800 799 f 8 p 3624 v 14016 t 1708032 l 0 | vert c814d430 tex 919cf1e7 2d 00000000 state 8a198043
+A 800 799 n 5504 abs 7149418 h a1341389
+M 827 826 location sel 20 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 832 831 f 11 p 15063 v 47913 t 299008 l 0 | vert f3eff1ae tex 18563649 2d 00000000 state 9c959b04
+A 832 831 n 5520 abs 5185584 h 56dbecb6
+R 864 863 f 16 p 23388 v 75624 t 397312 l 0 | vert ca69edc0 tex 51ac43b1 2d 00000000 state 1d1262ce
+A 864 863 n 5504 abs 8773062 h 0bc390e0
+R 896 895 f 16 p 23745 v 77376 t 135168 l 0 | vert 437de4e0 tex 8ed23192 2d 00000000 state 5b67f7db
+A 896 895 n 5520 abs 4783864 h 9589f168
+R 928 927 f 16 p 23960 v 78243 t 143360 l 0 | vert d4b74b99 tex d904fb31 2d 00000000 state 4dd0f21e
+A 928 927 n 5504 abs 4430056 h e35953c6
+R 960 959 f 16 p 24030 v 78514 t 126976 l 0 | vert eae056d6 tex 8002a806 2d 00000000 state 17b9dc08
+A 960 959 n 5520 abs 7781728 h 3a015c4b
+R 992 991 f 16 p 21807 v 71891 t 233472 l 0 | vert 6cb5e21c tex 74e3d0ed 2d 00000000 state f8fd832c
+A 992 991 n 5504 abs 3924322 h 743dbe6b
+M 997 996 location sel 1 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1024 1023 f 16 p 23801 v 77869 t 102400 l 0 | vert 426837f3 tex 098a3329 2d 00000000 state a9c14694
+A 1024 1023 n 5520 abs 3374590 h 479c7bd9
+M 1053 1052 location sel 3 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1056 1055 f 16 p 23811 v 77897 t 153600 l 0 | vert 05fbd97b tex ba941025 2d 00000000 state db1647e6
+A 1056 1055 n 5504 abs 6863446 h dbdcac48
+M 1081 1080 location sel 5 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1088 1087 f 16 p 23835 v 77992 t 102400 l 0 | vert c80664ef tex a85cbfa0 2d 00000000 state 93d344b2
+A 1088 1087 n 5520 abs 7267088 h fb0480d9
+M 1109 1108 location sel 7 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1120 1119 f 16 p 23793 v 77894 t 102400 l 0 | vert 867cbd92 tex fce67303 2d 00000000 state 7bde35de
+A 1120 1119 n 5520 abs 6256848 h 539e240f
+M 1137 1136 location sel 9 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1152 1151 f 16 p 23783 v 77845 t 102400 l 0 | vert 29a4b719 tex a85cbfa0 2d 00000000 state 11e40b8a
+A 1152 1151 n 5504 abs 7355706 h de9947dc
+M 1165 1164 location sel 13 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1184 1183 f 16 p 23458 v 76572 t 102400 l 0 | vert 9f618d1f tex fce67303 2d 00000000 state 5f8b0931
+A 1184 1183 n 5520 abs 12928014 h 36aab572
+R 1216 1215 f 16 p 22621 v 73221 t 102400 l 0 | vert 9a2f3569 tex a85cbfa0 2d 00000000 state 3295eb9c
+A 1216 1215 n 5504 abs 9151512 h 2dde10c1
+M 1227 1226 main sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1248 1247 f 16 p 10741 v 36646 t 2119680 l 0 | vert 4666c83c tex 7973aa2c 2d 00000000 state a757c98c
+A 1248 1247 n 5520 abs 8160908 h 441da730
+M 1267 1266 main sel 7 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1271 1270 main sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1273 1272 main sel 9 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1279 1278 main sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1280 1279 f 16 p 7387 v 28408 t 102400 l 0 | vert d23d2864 tex ca6a8875 2d 00000000 state 2b31edfd
+A 1280 1279 n 5504 abs 7215226 h be2fab7f
+M 1281 1280 main sel 11 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1287 1286 main sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1293 1292 main sel 7 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1297 1296 main sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1299 1298 main sel 9 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1312 1311 f 16 p 8080 v 31360 t 143360 l 0 | vert 613f72e8 tex 4f5692ac 2d 00000000 state b80ee73e
+A 1312 1311 n 5520 abs 4985578 h 13050bb3
+M 1319 1318 main sel 7 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1344 1343 f 16 p 8829 v 34356 t 135168 l 0 | vert ae438a7c tex eac14504 2d 00000000 state fdc48ea9
+A 1344 1343 n 5504 abs 7052834 h 72bd8178
+R 1376 1375 f 16 p 7433 v 28772 t 126976 l 0 | vert c92ad54e tex baf7336f 2d 00000000 state f15db77d
+A 1376 1375 n 5520 abs 5604518 h d87ade0b
+M 1395 1394 opponent sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1408 1407 f 9 p 4077 v 15768 t 1544192 l 0 | vert 9fa44363 tex bce670e9 2d 00000000 state 74278ba5
+A 1408 1407 n 5504 abs 4091944 h f4739493
+M 1436 1435 opponent sel 1 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1440 1439 opponent sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1440 1439 f 11 p 20405 v 64551 t 622592 l 0 | vert 07f349a8 tex b5565146 2d 00000000 state 95047c77
+A 1440 1439 n 5520 abs 4378014 h b1f748e6
+M 1442 1441 opponent sel 3 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1448 1447 opponent sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1450 1449 opponent sel 5 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1456 1455 opponent sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1462 1461 opponent sel 1 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1466 1465 opponent sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1468 1467 opponent sel 3 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1472 1471 f 16 p 30807 v 98896 t 102400 l 0 | vert 7a34547a tex c3a9ed35 2d 00000000 state 16bf60d7
+A 1472 1471 n 5504 abs 7713666 h 6867345f
+M 1474 1473 opponent sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1476 1475 opponent sel 5 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1482 1481 opponent sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1488 1487 opponent sel 1 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1504 1503 f 16 p 31606 v 101510 t 135168 l 0 | vert c89f5b89 tex d9cffe42 2d 00000000 state 1bab6e04
+A 1504 1503 n 5520 abs 7115372 h ce8ee0ff
+M 1516 1515 opponent sel 3 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1536 1535 f 16 p 32030 v 103009 t 143360 l 0 | vert 13c1bdb3 tex b0ed3ec1 2d 00000000 state 7efb30be
+A 1536 1535 n 5504 abs 6212278 h baa5cafe
+M 1544 1543 opponent sel 5 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1568 1567 f 16 p 32162 v 103515 t 126976 l 0 | vert fc27ff46 tex 1f4ea9a6 2d 00000000 state 5195806f
+A 1568 1567 n 5520 abs 7127224 h cc188524
+M 1572 1571 opponent sel 9 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1600 1599 f 16 p 31651 v 101485 t 102400 l 0 | vert 8237e5ed tex 97361b9a 2d 00000000 state c30bc164
+A 1600 1599 n 5520 abs 13885680 h 894d3706
+R 1632 1631 f 16 p 31175 v 99516 t 102400 l 0 | vert 70179f88 tex 0eb9e4f9 2d 00000000 state df125be8
+A 1632 1631 n 5504 abs 10553058 h ffb36a00
+M 1634 1633 main sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1664 1663 f 16 p 5971 v 22549 t 2068480 l 0 | vert c20dfe34 tex eb68d0a4 2d 00000000 state 3ac04972
+A 1664 1663 n 5520 abs 4766276 h 292e9292
+M 1674 1673 main sel 9 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1678 1677 main sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1680 1679 main sel 11 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1686 1685 main sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1696 1695 f 16 p 7903 v 30577 t 153600 l 0 | vert 3be8112c tex 81968d8a 2d 00000000 state 74ece24f
+A 1696 1695 n 5504 abs 6472560 h dc835d8c
+M 1700 1699 main sel 9 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1704 1703 main sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1706 1705 main sel 11 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1726 1725 main sel 9 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1728 1727 f 16 p 8525 v 33140 t 159744 l 0 | vert 3830492b tex 1fbae23e 2d 00000000 state 9df166ec
+A 1728 1727 n 5520 abs 6095684 h 7e300ae7
+R 1760 1759 f 16 p 8331 v 32364 t 135168 l 0 | vert ae9dc98a tex 5261d264 2d 00000000 state 2359a811
+A 1760 1759 n 5504 abs 4222526 h e778cea0
+R 1792 1791 f 16 p 7291 v 28204 t 110592 l 0 | vert c333838f tex d3d4e79f 2d 00000000 state 2fba7613
+A 1792 1791 n 5520 abs 5561494 h e9d7112d
+M 1802 1801 level sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1824 1823 f 16 p 5296 v 19924 t 2099200 l 0 | vert 0f5a6ff2 tex ecda38eb 2d 00000000 state 67d64953
+A 1824 1823 n 5504 abs 7961704 h 97040ed7
+M 1842 1841 level sel 0 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1846 1845 level sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1848 1847 level sel 2 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1854 1853 level sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1856 1855 level sel 4 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1856 1855 f 16 p 6580 v 25185 t 102400 l 0 | vert bd73ca8b tex af435928 2d 00000000 state e0701a0e
+A 1856 1855 n 5520 abs 7782676 h 29dbc56f
+M 1862 1861 level sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1868 1867 level sel 0 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1888 1887 f 16 p 7132 v 27563 t 143360 l 0 | vert 886c51f4 tex b8258c03 2d 00000000 state 49023b25
+A 1888 1887 n 5504 abs 7818194 h 6abc0b65
+M 1896 1895 level sel 2 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1920 1919 f 16 p 7381 v 28484 t 143360 l 0 | vert f723e390 tex c3303474 2d 00000000 state 154da676
+A 1920 1919 n 5520 abs 6726944 h 29331dc1
+M 1924 1923 level sel 4 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+M 1952 1951 level sel 8 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1952 1951 f 16 p 7468 v 28907 t 118784 l 0 | vert 7f6fc672 tex 22dc2569 2d 00000000 state 10282f8a
+A 1952 1951 n 5504 abs 9884230 h 8b8dd778
+M 1980 1979 level sel 11 ui 0/-1 | sim 0 over 0 lap 0 node 0 speed 0.000000 pos 0.000000 0.000000
+R 1984 1983 f 16 p 7677 v 29688 t 153600 l 0 | vert 333931bc tex 344cdacf 2d 00000000 state 8fae9b53
+A 1984 1983 n 5520 abs 6582054 h e8e3b024
+R 2016 2015 f 16 p 7320 v 28220 t 102400 l 0 | vert 7b51eb65 tex 456eec23 2d 00000000 state f97a4379
+A 2016 2015 n 5504 abs 12186530 h 494d4f8b
+R 2048 2047 f 16 p 6503 v 25052 t 102400 l 0 | vert b0535741 tex 6e16becc 2d 00000000 state 5997b76b
+A 2048 2047 n 5520 abs 12439026 h bea420c6
+R 2080 2079 f 4 p 1608 v 6192 t 0 l 0 | vert 63bac120 tex 00000000 2d 00000000 state cba0cfc0
+A 2080 2079 n 5504 abs 19977008 h 8a0802be
+A 2112 2111 n 5520 abs 19732756 h 51b581d3
+A 2144 2143 n 5520 abs 16282438 h cefc984c
+A 2176 2175 n 5504 abs 4414942 h 11fca647
+M 2181 2180  sel 11 ui 0/-1 | sim 0 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2182 2181 pause sel 100 ui 0/-1 | sim 0 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2189 2188 pause sel 100 ui 0/-1 | sim 7 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2191 2190 pause sel 100 ui 0/-1 | sim 9 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2193 2192 pause sel 100 ui 0/-1 | sim 10 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2195 2194 pause sel 100 ui 0/-1 | sim 11 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2197 2196 pause sel 100 ui 0/-1 | sim 12 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2199 2198 pause sel 100 ui 0/-1 | sim 13 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2201 2200 pause sel 100 ui 0/-1 | sim 14 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2203 2202 pause sel 100 ui 0/-1 | sim 15 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2205 2204 pause sel 100 ui 0/-1 | sim 16 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2205 2204 sim 16 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2207 2206 pause sel 100 ui 0/-1 | sim 17 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2208 2207 f 528 p 7809 v 22206 t 3382864 l 0 | vert 916aea5a tex d292e993 2d 00000000 state c35ce631
+A 2208 2207 n 5520 abs 9517952 h fd94e013
+M 2209 2208 pause sel 100 ui 0/-1 | sim 18 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2211 2210 pause sel 100 ui 0/-1 | sim 19 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2213 2212 pause sel 100 ui 0/-1 | sim 20 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2215 2214 pause sel 100 ui 0/-1 | sim 21 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2217 2216 pause sel 100 ui 0/-1 | sim 22 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2219 2218 pause sel 100 ui 0/-1 | sim 23 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2221 2220 pause sel 100 ui 0/-1 | sim 24 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2223 2222 pause sel 100 ui 0/-1 | sim 25 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2225 2224 pause sel 100 ui 0/-1 | sim 26 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2227 2226 pause sel 100 ui 0/-1 | sim 27 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2229 2228 pause sel 100 ui 0/-1 | sim 28 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2231 2230 pause sel 100 ui 0/-1 | sim 29 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2233 2232 pause sel 100 ui 0/-1 | sim 30 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2235 2234 pause sel 100 ui 0/-1 | sim 31 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2237 2236 pause sel 100 ui 0/-1 | sim 32 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2237 2236 sim 32 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2239 2238 pause sel 100 ui 0/-1 | sim 33 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2240 2239 f 16 p 11833 v 32440 t 0 l 0 | vert 20030493 tex 00000000 2d 00000000 state 04dd6aad
+A 2240 2239 n 5504 abs 15512012 h 75c903e0
+M 2241 2240 pause sel 100 ui 0/-1 | sim 34 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2243 2242 pause sel 100 ui 0/-1 | sim 35 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2245 2244 pause sel 100 ui 0/-1 | sim 36 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2247 2246 pause sel 100 ui 0/-1 | sim 37 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2249 2248 pause sel 100 ui 0/-1 | sim 38 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2251 2250 pause sel 100 ui 0/-1 | sim 39 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2253 2252 pause sel 100 ui 0/-1 | sim 40 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2255 2254 pause sel 100 ui 0/-1 | sim 41 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2257 2256 pause sel 100 ui 0/-1 | sim 42 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2259 2258 pause sel 100 ui 0/-1 | sim 43 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2261 2260 pause sel 100 ui 0/-1 | sim 44 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2263 2262 pause sel 100 ui 0/-1 | sim 45 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2265 2264 pause sel 100 ui 0/-1 | sim 46 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2267 2266 pause sel 100 ui 0/-1 | sim 47 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2269 2268 pause sel 100 ui 0/-1 | sim 48 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2269 2268 sim 48 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2271 2270 pause sel 100 ui 0/-1 | sim 49 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2272 2271 f 16 p 14144 v 38894 t 0 l 0 | vert 8b76d6f3 tex 00000000 2d 00000000 state a9abbaa7
+A 2272 2271 n 5520 abs 22101930 h 36420abe
+M 2273 2272 pause sel 100 ui 0/-1 | sim 50 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2275 2274 pause sel 100 ui 0/-1 | sim 51 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2277 2276 pause sel 100 ui 0/-1 | sim 52 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2279 2278 pause sel 100 ui 0/-1 | sim 53 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2281 2280 pause sel 100 ui 0/-1 | sim 54 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2283 2282 pause sel 100 ui 0/-1 | sim 55 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2285 2284 pause sel 100 ui 0/-1 | sim 56 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2287 2286 pause sel 100 ui 0/-1 | sim 57 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2289 2288 pause sel 100 ui 0/-1 | sim 58 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2291 2290 pause sel 100 ui 0/-1 | sim 59 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2293 2292 pause sel 100 ui 0/-1 | sim 60 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2295 2294 pause sel 100 ui 0/-1 | sim 61 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2297 2296 pause sel 100 ui 0/-1 | sim 62 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2299 2298 pause sel 100 ui 0/-1 | sim 63 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2301 2300 pause sel 100 ui 0/-1 | sim 64 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2301 2300 sim 64 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2303 2302 pause sel 100 ui 0/-1 | sim 65 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2304 2303 f 16 p 19351 v 53593 t 0 l 0 | vert 91f04d2c tex 00000000 2d 00000000 state 72fecc15
+A 2304 2303 n 5504 abs 29622816 h 5f3b411d
+M 2305 2304 pause sel 100 ui 0/-1 | sim 66 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2307 2306 pause sel 100 ui 0/-1 | sim 67 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2309 2308 pause sel 100 ui 0/-1 | sim 68 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2311 2310 pause sel 100 ui 0/-1 | sim 69 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2313 2312 pause sel 100 ui 0/-1 | sim 70 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2315 2314 pause sel 100 ui 0/-1 | sim 71 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2317 2316 pause sel 100 ui 0/-1 | sim 72 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2319 2318 pause sel 100 ui 0/-1 | sim 73 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2321 2320 pause sel 100 ui 0/-1 | sim 74 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2323 2322 pause sel 100 ui 0/-1 | sim 75 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2325 2324 pause sel 100 ui 0/-1 | sim 76 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2327 2326 pause sel 100 ui 0/-1 | sim 77 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2329 2328 pause sel 100 ui 0/-1 | sim 78 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2331 2330 pause sel 100 ui 0/-1 | sim 79 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2333 2332 pause sel 100 ui 0/-1 | sim 80 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2333 2332 sim 80 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2335 2334 pause sel 100 ui 0/-1 | sim 81 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2336 2335 f 16 p 19253 v 54033 t 0 l 0 | vert ba807930 tex 00000000 2d 00000000 state 9a5d0049
+A 2336 2335 n 5520 abs 38940566 h 9c8ac157
+M 2337 2336 pause sel 100 ui 0/-1 | sim 82 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2339 2338 pause sel 100 ui 0/-1 | sim 83 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2341 2340 pause sel 100 ui 0/-1 | sim 84 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2343 2342 pause sel 100 ui 0/-1 | sim 85 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2345 2344 pause sel 100 ui 0/-1 | sim 86 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2347 2346 pause sel 100 ui 0/-1 | sim 87 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2349 2348 pause sel 100 ui 0/-1 | sim 88 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2351 2350 pause sel 100 ui 0/-1 | sim 89 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2353 2352 pause sel 100 ui 0/-1 | sim 90 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2355 2354 pause sel 100 ui 0/-1 | sim 91 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2357 2356 pause sel 100 ui 0/-1 | sim 92 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2359 2358 pause sel 100 ui 0/-1 | sim 93 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2361 2360 pause sel 100 ui 0/-1 | sim 94 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2363 2362 pause sel 100 ui 0/-1 | sim 95 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2365 2364 pause sel 100 ui 0/-1 | sim 96 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2365 2364 sim 96 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2367 2366 pause sel 100 ui 0/-1 | sim 97 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2368 2367 f 16 p 21339 v 60732 t 0 l 0 | vert d3122fad tex 00000000 2d 00000000 state 36eba019
+A 2368 2367 n 5504 abs 46530756 h 72d02c43
+M 2369 2368 pause sel 100 ui 0/-1 | sim 98 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2371 2370 pause sel 100 ui 0/-1 | sim 99 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2373 2372 pause sel 100 ui 0/-1 | sim 100 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2375 2374 pause sel 100 ui 0/-1 | sim 101 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2377 2376 pause sel 100 ui 0/-1 | sim 102 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2379 2378 pause sel 100 ui 0/-1 | sim 103 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2381 2380 pause sel 100 ui 0/-1 | sim 104 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2383 2382 pause sel 100 ui 0/-1 | sim 105 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2385 2384 pause sel 100 ui 0/-1 | sim 106 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2387 2386 pause sel 100 ui 0/-1 | sim 107 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2389 2388 pause sel 100 ui 0/-1 | sim 108 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2391 2390 pause sel 100 ui 0/-1 | sim 109 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2393 2392 pause sel 100 ui 0/-1 | sim 110 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2395 2394 pause sel 100 ui 0/-1 | sim 111 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2397 2396 pause sel 100 ui 0/-1 | sim 112 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2397 2396 sim 112 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2399 2398 pause sel 100 ui 0/-1 | sim 113 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2400 2399 f 16 p 22485 v 66945 t 0 l 0 | vert 42ca41b6 tex 00000000 2d 00000000 state 42f566bb
+A 2400 2399 n 5520 abs 42635272 h caa9b2b6
+M 2401 2400 pause sel 100 ui 0/-1 | sim 114 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2403 2402 pause sel 100 ui 0/-1 | sim 115 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2405 2404 pause sel 100 ui 0/-1 | sim 116 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2407 2406 pause sel 100 ui 0/-1 | sim 117 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2409 2408 pause sel 100 ui 0/-1 | sim 118 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2411 2410 pause sel 100 ui 0/-1 | sim 119 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2413 2412 pause sel 100 ui 0/-1 | sim 120 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2415 2414 pause sel 100 ui 0/-1 | sim 121 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2417 2416 pause sel 100 ui 0/-1 | sim 122 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2419 2418 pause sel 100 ui 0/-1 | sim 123 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2421 2420 pause sel 100 ui 0/-1 | sim 124 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2423 2422 pause sel 100 ui 0/-1 | sim 125 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2425 2424 pause sel 100 ui 0/-1 | sim 126 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2427 2426 pause sel 100 ui 0/-1 | sim 127 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2429 2428 pause sel 100 ui 0/-1 | sim 128 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2429 2428 sim 128 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2431 2430 pause sel 100 ui 0/-1 | sim 129 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2432 2431 f 16 p 32605 v 100169 t 0 l 0 | vert 1ea3f683 tex 00000000 2d 00000000 state d7cfb6c9
+A 2432 2431 n 5504 abs 39258052 h 21613753
+M 2433 2432 pause sel 100 ui 0/-1 | sim 130 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2435 2434 pause sel 100 ui 0/-1 | sim 131 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2437 2436 pause sel 100 ui 0/-1 | sim 132 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2439 2438 pause sel 100 ui 0/-1 | sim 133 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2441 2440 pause sel 100 ui 0/-1 | sim 134 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2443 2442 pause sel 100 ui 0/-1 | sim 135 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2445 2444 pause sel 100 ui 0/-1 | sim 136 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2447 2446 pause sel 100 ui 0/-1 | sim 137 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2449 2448 pause sel 100 ui 0/-1 | sim 138 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2451 2450 pause sel 100 ui 0/-1 | sim 139 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2453 2452 pause sel 100 ui 0/-1 | sim 140 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2455 2454 pause sel 100 ui 0/-1 | sim 141 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2457 2456 pause sel 100 ui 0/-1 | sim 142 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2459 2458 pause sel 100 ui 0/-1 | sim 143 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2461 2460 pause sel 100 ui 0/-1 | sim 144 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2461 2460 sim 144 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2463 2462 pause sel 100 ui 0/-1 | sim 145 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2464 2463 f 16 p 75022 v 234372 t 0 l 0 | vert 42436bca tex 00000000 2d 00000000 state 1cea6e61
+A 2464 2463 n 5520 abs 38529764 h fca94766
+M 2465 2464 pause sel 100 ui 0/-1 | sim 146 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2467 2466 pause sel 100 ui 0/-1 | sim 147 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2469 2468 pause sel 100 ui 0/-1 | sim 148 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2471 2470 pause sel 100 ui 0/-1 | sim 149 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2473 2472 pause sel 100 ui 0/-1 | sim 150 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2475 2474 pause sel 100 ui 0/-1 | sim 151 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2477 2476 pause sel 100 ui 0/-1 | sim 152 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2479 2478 pause sel 100 ui 0/-1 | sim 153 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2481 2480 pause sel 100 ui 0/-1 | sim 154 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2483 2482 pause sel 100 ui 0/-1 | sim 155 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2485 2484 pause sel 100 ui 0/-1 | sim 156 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2487 2486 pause sel 100 ui 0/-1 | sim 157 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2489 2488 pause sel 100 ui 0/-1 | sim 158 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2491 2490 pause sel 100 ui 0/-1 | sim 159 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2493 2492 pause sel 100 ui 0/-1 | sim 160 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2493 2492 sim 160 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2495 2494 pause sel 100 ui 0/-1 | sim 161 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2496 2495 f 16 p 86495 v 279588 t 0 l 0 | vert 3105dad0 tex 00000000 2d 00000000 state 8f03c198
+A 2496 2495 n 5504 abs 34258876 h 934a12e7
+M 2497 2496 pause sel 100 ui 0/-1 | sim 162 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2499 2498 pause sel 100 ui 0/-1 | sim 163 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2501 2500 pause sel 100 ui 0/-1 | sim 164 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2503 2502 pause sel 100 ui 0/-1 | sim 165 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2505 2504 pause sel 100 ui 0/-1 | sim 166 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2507 2506 pause sel 100 ui 0/-1 | sim 167 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2509 2508 pause sel 100 ui 0/-1 | sim 168 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2511 2510 pause sel 100 ui 0/-1 | sim 169 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2513 2512 pause sel 100 ui 0/-1 | sim 170 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2515 2514 pause sel 100 ui 0/-1 | sim 171 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2517 2516 pause sel 100 ui 0/-1 | sim 172 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2519 2518 pause sel 100 ui 0/-1 | sim 173 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2521 2520 pause sel 100 ui 0/-1 | sim 174 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2523 2522 pause sel 100 ui 0/-1 | sim 175 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2525 2524 pause sel 100 ui 0/-1 | sim 176 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2525 2524 sim 176 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2527 2526 pause sel 100 ui 0/-1 | sim 177 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2528 2527 f 16 p 86747 v 284309 t 0 l 0 | vert 9a593f77 tex 00000000 2d 00000000 state 54daff1f
+A 2528 2527 n 5520 abs 32316808 h 5d05a7b0
+M 2529 2528 pause sel 100 ui 0/-1 | sim 178 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2531 2530 pause sel 100 ui 0/-1 | sim 179 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2533 2532 pause sel 100 ui 0/-1 | sim 180 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2535 2534 pause sel 100 ui 0/-1 | sim 181 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2537 2536 pause sel 100 ui 0/-1 | sim 182 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2539 2538 pause sel 100 ui 0/-1 | sim 183 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2541 2540 pause sel 100 ui 0/-1 | sim 184 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2543 2542 pause sel 100 ui 0/-1 | sim 185 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2545 2544 pause sel 100 ui 0/-1 | sim 186 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2547 2546 pause sel 100 ui 0/-1 | sim 187 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2549 2548 pause sel 100 ui 0/-1 | sim 188 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2551 2550 pause sel 100 ui 0/-1 | sim 189 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2553 2552 pause sel 100 ui 0/-1 | sim 190 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2555 2554 pause sel 100 ui 0/-1 | sim 191 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2557 2556 pause sel 100 ui 0/-1 | sim 192 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2557 2556 sim 192 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2559 2558 pause sel 100 ui 0/-1 | sim 193 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2560 2559 f 16 p 81500 v 269200 t 0 l 0 | vert 3537b436 tex 00000000 2d 00000000 state 9ca828a9
+A 2560 2559 n 5504 abs 33974900 h 425a6c88
+M 2561 2560 pause sel 100 ui 0/-1 | sim 194 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2563 2562 pause sel 100 ui 0/-1 | sim 195 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2565 2564 pause sel 100 ui 0/-1 | sim 196 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2567 2566 pause sel 100 ui 0/-1 | sim 197 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2569 2568 pause sel 100 ui 0/-1 | sim 198 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2571 2570 pause sel 100 ui 0/-1 | sim 199 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2573 2572 pause sel 100 ui 0/-1 | sim 200 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2575 2574 pause sel 100 ui 0/-1 | sim 201 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2577 2576 pause sel 100 ui 0/-1 | sim 202 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2579 2578 pause sel 100 ui 0/-1 | sim 203 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2581 2580 pause sel 100 ui 0/-1 | sim 204 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2583 2582 pause sel 100 ui 0/-1 | sim 205 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2585 2584 pause sel 100 ui 0/-1 | sim 206 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2587 2586 pause sel 100 ui 0/-1 | sim 207 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2589 2588 pause sel 100 ui 0/-1 | sim 208 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2589 2588 sim 208 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2591 2590 pause sel 100 ui 0/-1 | sim 209 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2592 2591 f 16 p 81373 v 268968 t 0 l 0 | vert 1a70eebd tex 00000000 2d 00000000 state b6790cc7
+A 2592 2591 n 5520 abs 34752108 h 23edaac3
+M 2593 2592 pause sel 100 ui 0/-1 | sim 210 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2595 2594 pause sel 100 ui 0/-1 | sim 211 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2597 2596 pause sel 100 ui 0/-1 | sim 212 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2599 2598 pause sel 100 ui 0/-1 | sim 213 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2601 2600 pause sel 100 ui 0/-1 | sim 214 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2603 2602 pause sel 100 ui 0/-1 | sim 215 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2605 2604 pause sel 100 ui 0/-1 | sim 216 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2607 2606 pause sel 100 ui 0/-1 | sim 217 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2609 2608 pause sel 100 ui 0/-1 | sim 218 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2611 2610 pause sel 100 ui 0/-1 | sim 219 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2613 2612 pause sel 100 ui 0/-1 | sim 220 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2615 2614 pause sel 100 ui 0/-1 | sim 221 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2617 2616 pause sel 100 ui 0/-1 | sim 222 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2619 2618 pause sel 100 ui 0/-1 | sim 223 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2621 2620 pause sel 100 ui 0/-1 | sim 224 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2621 2620 sim 224 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2623 2622 pause sel 100 ui 0/-1 | sim 225 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2624 2623 f 16 p 81172 v 268527 t 0 l 0 | vert 76f61718 tex 00000000 2d 00000000 state f6f113f5
+A 2624 2623 n 5520 abs 34380590 h 83760e58
+M 2625 2624 pause sel 100 ui 0/-1 | sim 226 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2627 2626 pause sel 100 ui 0/-1 | sim 227 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2629 2628 pause sel 100 ui 0/-1 | sim 228 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2631 2630 pause sel 100 ui 0/-1 | sim 229 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2633 2632 pause sel 100 ui 0/-1 | sim 230 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2635 2634 pause sel 100 ui 0/-1 | sim 231 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2637 2636 pause sel 100 ui 0/-1 | sim 232 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2639 2638 pause sel 100 ui 0/-1 | sim 233 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2641 2640 pause sel 100 ui 0/-1 | sim 234 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2643 2642 pause sel 100 ui 0/-1 | sim 235 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2645 2644 pause sel 100 ui 0/-1 | sim 236 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2647 2646 pause sel 100 ui 0/-1 | sim 237 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2649 2648 pause sel 100 ui 0/-1 | sim 238 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2651 2650 pause sel 100 ui 0/-1 | sim 239 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2653 2652 pause sel 100 ui 0/-1 | sim 240 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2653 2652 sim 240 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2655 2654 pause sel 100 ui 0/-1 | sim 241 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2656 2655 f 16 p 80753 v 267762 t 0 l 0 | vert f8d0592c tex 00000000 2d 00000000 state 8cb4674a
+A 2656 2655 n 5504 abs 34300432 h 92dc45ca
+M 2657 2656 pause sel 100 ui 0/-1 | sim 242 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2659 2658 pause sel 100 ui 0/-1 | sim 243 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2661 2660 pause sel 100 ui 0/-1 | sim 244 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2663 2662 pause sel 100 ui 0/-1 | sim 245 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2665 2664 pause sel 100 ui 0/-1 | sim 246 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2667 2666 pause sel 100 ui 0/-1 | sim 247 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2669 2668 pause sel 100 ui 0/-1 | sim 248 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2671 2670 pause sel 100 ui 0/-1 | sim 249 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2673 2672 pause sel 100 ui 0/-1 | sim 250 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2675 2674 pause sel 100 ui 0/-1 | sim 251 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2677 2676 pause sel 100 ui 0/-1 | sim 252 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2679 2678 pause sel 100 ui 0/-1 | sim 253 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2681 2680 pause sel 100 ui 0/-1 | sim 254 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2683 2682 pause sel 100 ui 0/-1 | sim 255 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2685 2684 pause sel 100 ui 0/-1 | sim 256 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2685 2684 sim 256 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2687 2686 pause sel 100 ui 0/-1 | sim 257 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2688 2687 f 16 p 79811 v 265029 t 0 l 0 | vert a64cd229 tex 00000000 2d 00000000 state 64d9d564
+A 2688 2687 n 5520 abs 36285938 h 37d48f41
+M 2689 2688 pause sel 100 ui 0/-1 | sim 258 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2691 2690 pause sel 100 ui 0/-1 | sim 259 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2693 2692 pause sel 100 ui 0/-1 | sim 260 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2695 2694 pause sel 100 ui 0/-1 | sim 261 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2697 2696 pause sel 100 ui 0/-1 | sim 262 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2699 2698 pause sel 100 ui 0/-1 | sim 263 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2701 2700 pause sel 100 ui 0/-1 | sim 264 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2703 2702 pause sel 100 ui 0/-1 | sim 265 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2705 2704 pause sel 100 ui 0/-1 | sim 266 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2707 2706 pause sel 100 ui 0/-1 | sim 267 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2709 2708 pause sel 100 ui 0/-1 | sim 268 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2711 2710 pause sel 100 ui 0/-1 | sim 269 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2713 2712 pause sel 100 ui 0/-1 | sim 270 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2715 2714 pause sel 100 ui 0/-1 | sim 271 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2717 2716 pause sel 100 ui 0/-1 | sim 272 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2717 2716 sim 272 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2719 2718 pause sel 100 ui 0/-1 | sim 273 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2720 2719 f 16 p 78942 v 262487 t 0 l 0 | vert ba5e0702 tex 00000000 2d 00000000 state 2868f3e0
+A 2720 2719 n 5504 abs 40025296 h 1d9513bd
+M 2721 2720 pause sel 100 ui 0/-1 | sim 274 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2723 2722 pause sel 100 ui 0/-1 | sim 275 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2725 2724 pause sel 100 ui 0/-1 | sim 276 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2727 2726 pause sel 100 ui 0/-1 | sim 277 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2729 2728 pause sel 100 ui 0/-1 | sim 278 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2731 2730 pause sel 100 ui 0/-1 | sim 279 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2733 2732 pause sel 100 ui 0/-1 | sim 280 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2735 2734 pause sel 100 ui 0/-1 | sim 281 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2737 2736 pause sel 100 ui 0/-1 | sim 282 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2739 2738 pause sel 100 ui 0/-1 | sim 283 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2741 2740 pause sel 100 ui 0/-1 | sim 284 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2743 2742 pause sel 100 ui 0/-1 | sim 285 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2745 2744 pause sel 100 ui 0/-1 | sim 286 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2747 2746 pause sel 100 ui 0/-1 | sim 287 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2749 2748 pause sel 100 ui 0/-1 | sim 288 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2749 2748 sim 288 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2751 2750 pause sel 100 ui 0/-1 | sim 289 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2752 2751 f 16 p 79708 v 264270 t 0 l 0 | vert 5a5a6bc8 tex 00000000 2d 00000000 state ebdfd964
+A 2752 2751 n 5520 abs 38332256 h cd4a9fed
+M 2753 2752 pause sel 100 ui 0/-1 | sim 290 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2755 2754 pause sel 100 ui 0/-1 | sim 291 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2757 2756 pause sel 100 ui 0/-1 | sim 292 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2759 2758 pause sel 100 ui 0/-1 | sim 293 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2761 2760 pause sel 100 ui 0/-1 | sim 294 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2763 2762 pause sel 100 ui 0/-1 | sim 295 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2765 2764 pause sel 100 ui 0/-1 | sim 296 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2767 2766 pause sel 100 ui 0/-1 | sim 297 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2769 2768 pause sel 100 ui 0/-1 | sim 298 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2771 2770 pause sel 100 ui 0/-1 | sim 299 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2773 2772 pause sel 100 ui 0/-1 | sim 300 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2775 2774 pause sel 100 ui 0/-1 | sim 301 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2777 2776 pause sel 100 ui 0/-1 | sim 302 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2779 2778 pause sel 100 ui 0/-1 | sim 303 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2781 2780 pause sel 100 ui 0/-1 | sim 304 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2781 2780 sim 304 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2783 2782 pause sel 100 ui 0/-1 | sim 305 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2784 2783 f 16 p 80776 v 266398 t 131072 l 0 | vert 95b09806 tex faf36641 2d 00000000 state eb0cd700
+A 2784 2783 n 5504 abs 42072582 h b3d3ca0d
+M 2785 2784 pause sel 100 ui 0/-1 | sim 306 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2787 2786 pause sel 100 ui 0/-1 | sim 307 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2789 2788 pause sel 100 ui 0/-1 | sim 308 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2791 2790 pause sel 100 ui 0/-1 | sim 309 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2793 2792 pause sel 100 ui 0/-1 | sim 310 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2795 2794 pause sel 100 ui 0/-1 | sim 311 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2797 2796 pause sel 100 ui 0/-1 | sim 312 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2799 2798 pause sel 100 ui 0/-1 | sim 313 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2801 2800 pause sel 100 ui 0/-1 | sim 314 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2803 2802 pause sel 100 ui 0/-1 | sim 315 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2805 2804 pause sel 100 ui 0/-1 | sim 316 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2807 2806 pause sel 100 ui 0/-1 | sim 317 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2809 2808 pause sel 100 ui 0/-1 | sim 318 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2811 2810 pause sel 100 ui 0/-1 | sim 319 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2813 2812 pause sel 100 ui 0/-1 | sim 320 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2813 2812 sim 320 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2815 2814 pause sel 100 ui 0/-1 | sim 321 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2816 2815 f 16 p 80845 v 264741 t 0 l 0 | vert bcf83521 tex 00000000 2d 00000000 state a8fe13c3
+A 2816 2815 n 5520 abs 42732932 h 6c14bbb2
+M 2817 2816 pause sel 100 ui 0/-1 | sim 322 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2819 2818 pause sel 100 ui 0/-1 | sim 323 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2821 2820 pause sel 100 ui 0/-1 | sim 324 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2823 2822 pause sel 100 ui 0/-1 | sim 325 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2825 2824 pause sel 100 ui 0/-1 | sim 326 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2827 2826 pause sel 100 ui 0/-1 | sim 327 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2829 2828 pause sel 100 ui 0/-1 | sim 328 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2831 2830 pause sel 100 ui 0/-1 | sim 329 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2833 2832 pause sel 100 ui 0/-1 | sim 330 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2835 2834 pause sel 100 ui 0/-1 | sim 331 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2837 2836 pause sel 100 ui 0/-1 | sim 332 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2839 2838 pause sel 100 ui 0/-1 | sim 333 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2841 2840 pause sel 100 ui 0/-1 | sim 334 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2843 2842 pause sel 100 ui 0/-1 | sim 335 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2845 2844 pause sel 100 ui 0/-1 | sim 336 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2845 2844 sim 336 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2847 2846 pause sel 100 ui 0/-1 | sim 337 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2848 2847 f 16 p 86467 v 282515 t 0 l 0 | vert 5314a11f tex 00000000 2d 00000000 state 124ede40
+A 2848 2847 n 5504 abs 50198074 h 14bcdba8
+M 2849 2848 pause sel 100 ui 0/-1 | sim 338 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2851 2850 pause sel 100 ui 0/-1 | sim 339 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2853 2852 pause sel 100 ui 0/-1 | sim 340 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2855 2854 pause sel 100 ui 0/-1 | sim 341 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2857 2856 pause sel 100 ui 0/-1 | sim 342 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2859 2858 pause sel 100 ui 0/-1 | sim 343 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2861 2860 pause sel 100 ui 0/-1 | sim 344 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2863 2862 pause sel 100 ui 0/-1 | sim 345 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2865 2864 pause sel 100 ui 0/-1 | sim 346 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2867 2866 pause sel 100 ui 0/-1 | sim 347 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2869 2868 pause sel 100 ui 0/-1 | sim 348 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2871 2870 pause sel 100 ui 0/-1 | sim 349 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2873 2872 pause sel 100 ui 0/-1 | sim 350 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2875 2874 pause sel 100 ui 0/-1 | sim 351 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2877 2876 pause sel 100 ui 0/-1 | sim 352 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2877 2876 sim 352 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2879 2878 pause sel 100 ui 0/-1 | sim 353 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2880 2879 f 16 p 86389 v 282308 t 0 l 0 | vert 4802ac54 tex 00000000 2d 00000000 state 124ede40
+A 2880 2879 n 5520 abs 44744210 h dd9d772d
+M 2881 2880 pause sel 100 ui 0/-1 | sim 354 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2883 2882 pause sel 100 ui 0/-1 | sim 355 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2885 2884 pause sel 100 ui 0/-1 | sim 356 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2887 2886 pause sel 100 ui 0/-1 | sim 357 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2889 2888 pause sel 100 ui 0/-1 | sim 358 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2891 2890 pause sel 100 ui 0/-1 | sim 359 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2893 2892 pause sel 100 ui 0/-1 | sim 360 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2895 2894 pause sel 100 ui 0/-1 | sim 361 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2897 2896 pause sel 100 ui 0/-1 | sim 362 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2899 2898 pause sel 100 ui 0/-1 | sim 363 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2901 2900 pause sel 100 ui 0/-1 | sim 364 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2903 2902 pause sel 100 ui 0/-1 | sim 365 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2905 2904 pause sel 100 ui 0/-1 | sim 366 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2907 2906 pause sel 100 ui 0/-1 | sim 367 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2909 2908 pause sel 100 ui 0/-1 | sim 368 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2909 2908 sim 368 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2911 2910 pause sel 100 ui 0/-1 | sim 369 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2912 2911 f 16 p 86313 v 282029 t 0 l 0 | vert 5d55154f tex 00000000 2d 00000000 state 124ede40
+A 2912 2911 n 5504 abs 40478498 h cdf2ec37
+M 2913 2912 pause sel 100 ui 0/-1 | sim 370 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2915 2914 pause sel 100 ui 0/-1 | sim 371 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2917 2916 pause sel 100 ui 0/-1 | sim 372 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2919 2918 pause sel 100 ui 0/-1 | sim 373 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2921 2920 pause sel 100 ui 0/-1 | sim 374 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2923 2922 pause sel 100 ui 0/-1 | sim 375 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2925 2924 pause sel 100 ui 0/-1 | sim 376 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2927 2926 pause sel 100 ui 0/-1 | sim 377 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2929 2928 pause sel 100 ui 0/-1 | sim 378 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2931 2930 pause sel 100 ui 0/-1 | sim 379 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2933 2932 pause sel 100 ui 0/-1 | sim 380 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2935 2934 pause sel 100 ui 0/-1 | sim 381 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2937 2936 pause sel 100 ui 0/-1 | sim 382 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2939 2938 pause sel 100 ui 0/-1 | sim 383 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2941 2940 pause sel 100 ui 0/-1 | sim 384 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2941 2940 sim 384 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2943 2942 pause sel 100 ui 0/-1 | sim 385 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2944 2943 f 16 p 86367 v 282233 t 0 l 0 | vert abcfc5bf tex 00000000 2d 00000000 state 124ede40
+A 2944 2943 n 5520 abs 38114992 h 5605a434
+M 2945 2944 pause sel 100 ui 0/-1 | sim 386 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2947 2946 pause sel 100 ui 0/-1 | sim 387 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2949 2948 pause sel 100 ui 0/-1 | sim 388 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2951 2950 pause sel 100 ui 0/-1 | sim 389 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2953 2952 pause sel 100 ui 0/-1 | sim 390 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2955 2954 pause sel 100 ui 0/-1 | sim 391 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2957 2956 pause sel 100 ui 0/-1 | sim 392 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2959 2958 pause sel 100 ui 0/-1 | sim 393 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2961 2960 pause sel 100 ui 0/-1 | sim 394 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2963 2962 pause sel 100 ui 0/-1 | sim 395 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2965 2964 pause sel 100 ui 0/-1 | sim 396 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2967 2966 pause sel 100 ui 0/-1 | sim 397 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2969 2968 pause sel 100 ui 0/-1 | sim 398 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2971 2970 pause sel 100 ui 0/-1 | sim 399 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2973 2972 pause sel 100 ui 0/-1 | sim 400 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 2973 2972 sim 400 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 2975 2974 pause sel 100 ui 0/-1 | sim 401 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 2976 2975 f 16 p 86654 v 283106 t 0 l 0 | vert 603c2b32 tex 00000000 2d 00000000 state 124ede40
+A 2976 2975 n 5504 abs 47595762 h a7e90221
+M 2977 2976 pause sel 100 ui 0/-1 | sim 402 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2979 2978 pause sel 100 ui 0/-1 | sim 403 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2981 2980 pause sel 100 ui 0/-1 | sim 404 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2983 2982 pause sel 100 ui 0/-1 | sim 405 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2985 2984 pause sel 100 ui 0/-1 | sim 406 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2987 2986 pause sel 100 ui 0/-1 | sim 407 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2989 2988 pause sel 100 ui 0/-1 | sim 408 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2991 2990 pause sel 100 ui 0/-1 | sim 409 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2993 2992 pause sel 100 ui 0/-1 | sim 410 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2995 2994 pause sel 100 ui 0/-1 | sim 411 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2997 2996 pause sel 100 ui 0/-1 | sim 412 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 2999 2998 pause sel 100 ui 0/-1 | sim 413 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3001 3000 pause sel 100 ui 0/-1 | sim 414 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3003 3002 pause sel 100 ui 0/-1 | sim 415 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3005 3004 pause sel 100 ui 0/-1 | sim 416 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3005 3004 sim 416 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3007 3006 pause sel 100 ui 0/-1 | sim 417 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3008 3007 f 16 p 86599 v 282977 t 0 l 0 | vert cd430bdc tex 00000000 2d 00000000 state 124ede40
+A 3008 3007 n 5520 abs 37288114 h 9c341838
+M 3009 3008 pause sel 100 ui 0/-1 | sim 418 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3011 3010 pause sel 100 ui 0/-1 | sim 419 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3013 3012 pause sel 100 ui 0/-1 | sim 420 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3015 3014 pause sel 100 ui 0/-1 | sim 421 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3017 3016 pause sel 100 ui 0/-1 | sim 422 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3019 3018 pause sel 100 ui 0/-1 | sim 423 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3021 3020 pause sel 100 ui 0/-1 | sim 424 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3023 3022 pause sel 100 ui 0/-1 | sim 425 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3025 3024 pause sel 100 ui 0/-1 | sim 426 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3027 3026 pause sel 100 ui 0/-1 | sim 427 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3029 3028 pause sel 100 ui 0/-1 | sim 428 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3031 3030 pause sel 100 ui 0/-1 | sim 429 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3033 3032 pause sel 100 ui 0/-1 | sim 430 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3035 3034 pause sel 100 ui 0/-1 | sim 431 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3037 3036 pause sel 100 ui 0/-1 | sim 432 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3037 3036 sim 432 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3039 3038 pause sel 100 ui 0/-1 | sim 433 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3040 3039 f 16 p 86547 v 282807 t 0 l 0 | vert b30dde47 tex 00000000 2d 00000000 state 124ede40
+A 3040 3039 n 5504 abs 36373564 h aa0a4b04
+M 3041 3040 pause sel 100 ui 0/-1 | sim 434 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3043 3042 pause sel 100 ui 0/-1 | sim 435 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3045 3044 pause sel 100 ui 0/-1 | sim 436 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3047 3046 pause sel 100 ui 0/-1 | sim 437 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3049 3048 pause sel 100 ui 0/-1 | sim 438 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3051 3050 pause sel 100 ui 0/-1 | sim 439 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3053 3052 pause sel 100 ui 0/-1 | sim 440 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3055 3054 pause sel 100 ui 0/-1 | sim 441 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3057 3056 pause sel 100 ui 0/-1 | sim 442 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3059 3058 pause sel 100 ui 0/-1 | sim 443 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3061 3060 pause sel 100 ui 0/-1 | sim 444 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3063 3062 pause sel 100 ui 0/-1 | sim 445 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3065 3064 pause sel 100 ui 0/-1 | sim 446 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3067 3066 pause sel 100 ui 0/-1 | sim 447 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3069 3068 pause sel 100 ui 0/-1 | sim 448 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3069 3068 sim 448 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3071 3070 pause sel 100 ui 0/-1 | sim 449 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3072 3071 f 16 p 86446 v 282437 t 0 l 0 | vert ae7ef10a tex 00000000 2d 00000000 state 124ede40
+A 3072 3071 n 5520 abs 37284386 h 22bc7300
+M 3073 3072 pause sel 100 ui 0/-1 | sim 450 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3075 3074 pause sel 100 ui 0/-1 | sim 451 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3077 3076 pause sel 100 ui 0/-1 | sim 452 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3079 3078 pause sel 100 ui 0/-1 | sim 453 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3081 3080 pause sel 100 ui 0/-1 | sim 454 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3083 3082 pause sel 100 ui 0/-1 | sim 455 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3085 3084 pause sel 100 ui 0/-1 | sim 456 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3087 3086 pause sel 100 ui 0/-1 | sim 457 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3089 3088 pause sel 100 ui 0/-1 | sim 458 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3091 3090 pause sel 100 ui 0/-1 | sim 459 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3093 3092 pause sel 100 ui 0/-1 | sim 460 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3095 3094 pause sel 100 ui 0/-1 | sim 461 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3097 3096 pause sel 100 ui 0/-1 | sim 462 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3099 3098 pause sel 100 ui 0/-1 | sim 463 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3101 3100 pause sel 100 ui 0/-1 | sim 464 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3101 3100 sim 464 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3103 3102 pause sel 100 ui 0/-1 | sim 465 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3104 3103 f 16 p 86309 v 282096 t 0 l 0 | vert c93497b3 tex 00000000 2d 00000000 state 124ede40
+A 3104 3103 n 5504 abs 50291432 h 783a64e6
+M 3105 3104 pause sel 100 ui 0/-1 | sim 466 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3107 3106 pause sel 100 ui 0/-1 | sim 467 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3109 3108 pause sel 100 ui 0/-1 | sim 468 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3111 3110 pause sel 100 ui 0/-1 | sim 469 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3113 3112 pause sel 100 ui 0/-1 | sim 470 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3115 3114 pause sel 100 ui 0/-1 | sim 471 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3117 3116 pause sel 100 ui 0/-1 | sim 472 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3119 3118 pause sel 100 ui 0/-1 | sim 473 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3121 3120 pause sel 100 ui 0/-1 | sim 474 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3123 3122 pause sel 100 ui 0/-1 | sim 475 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3125 3124 pause sel 100 ui 0/-1 | sim 476 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3127 3126 pause sel 100 ui 0/-1 | sim 477 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3129 3128 pause sel 100 ui 0/-1 | sim 478 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3131 3130 pause sel 100 ui 0/-1 | sim 479 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3133 3132 pause sel 100 ui 0/-1 | sim 480 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3133 3132 sim 480 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3135 3134 pause sel 100 ui 0/-1 | sim 481 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3136 3135 f 16 p 86467 v 282521 t 0 l 0 | vert caea4e61 tex 00000000 2d 00000000 state 124ede40
+A 3136 3135 n 5520 abs 46436972 h ce957d35
+M 3137 3136 pause sel 100 ui 0/-1 | sim 482 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3139 3138 pause sel 100 ui 0/-1 | sim 483 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3141 3140 pause sel 100 ui 0/-1 | sim 484 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3143 3142 pause sel 100 ui 0/-1 | sim 485 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3145 3144 pause sel 100 ui 0/-1 | sim 486 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3147 3146 pause sel 100 ui 0/-1 | sim 487 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3149 3148 pause sel 100 ui 0/-1 | sim 488 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3151 3150 pause sel 100 ui 0/-1 | sim 489 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3153 3152 pause sel 100 ui 0/-1 | sim 490 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3155 3154 pause sel 100 ui 0/-1 | sim 491 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3157 3156 pause sel 100 ui 0/-1 | sim 492 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3159 3158 pause sel 100 ui 0/-1 | sim 493 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3161 3160 pause sel 100 ui 0/-1 | sim 494 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3163 3162 pause sel 100 ui 0/-1 | sim 495 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3165 3164 pause sel 100 ui 0/-1 | sim 496 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3165 3164 sim 496 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3167 3166 pause sel 100 ui 0/-1 | sim 497 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3168 3167 f 16 p 86683 v 283150 t 0 l 0 | vert 82d928ef tex 00000000 2d 00000000 state 124ede40
+A 3168 3167 n 5520 abs 40714756 h 84d631d3
+M 3169 3168 pause sel 100 ui 0/-1 | sim 498 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3171 3170 pause sel 100 ui 0/-1 | sim 499 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3173 3172 pause sel 100 ui 0/-1 | sim 500 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3175 3174 pause sel 100 ui 0/-1 | sim 501 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3177 3176 pause sel 100 ui 0/-1 | sim 502 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3179 3178 pause sel 100 ui 0/-1 | sim 503 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3181 3180 pause sel 100 ui 0/-1 | sim 504 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3183 3182 pause sel 100 ui 0/-1 | sim 505 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3185 3184 pause sel 100 ui 0/-1 | sim 506 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3187 3186 pause sel 100 ui 0/-1 | sim 507 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3189 3188 pause sel 100 ui 0/-1 | sim 508 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3191 3190 pause sel 100 ui 0/-1 | sim 509 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3193 3192 pause sel 100 ui 0/-1 | sim 510 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3195 3194 pause sel 100 ui 0/-1 | sim 511 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3197 3196 pause sel 100 ui 0/-1 | sim 512 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3197 3196 sim 512 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3199 3198 pause sel 100 ui 0/-1 | sim 513 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3200 3199 f 16 p 86477 v 282590 t 0 l 0 | vert a09e88b7 tex 00000000 2d 00000000 state 124ede40
+A 3200 3199 n 5504 abs 36547112 h 4e1c0755
+M 3201 3200 pause sel 100 ui 0/-1 | sim 514 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3203 3202 pause sel 100 ui 0/-1 | sim 515 over 0 lap 0 node 19 speed 0.000000 pos -66.036346 -54.239639
+M 3205 3204 pause sel 100 ui 0/-1 | sim 516 over 0 lap 0 node 19 speed 0.000000 pos -66.036293 -54.239643
+M 3207 3206 pause sel 100 ui 0/-1 | sim 517 over 0 lap 0 node 19 speed 0.003375 pos -66.036400 -54.239632
+M 3209 3208 pause sel 100 ui 0/-1 | sim 518 over 0 lap 0 node 19 speed 0.003375 pos -66.036400 -54.239632
+M 3211 3210 pause sel 100 ui 0/-1 | sim 519 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239632
+M 3213 3212 pause sel 100 ui 0/-1 | sim 520 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239632
+M 3215 3214 pause sel 100 ui 0/-1 | sim 521 over 0 lap 0 node 19 speed 0.000000 pos -66.036346 -54.239635
+M 3217 3216 pause sel 100 ui 0/-1 | sim 522 over 0 lap 0 node 19 speed 0.000000 pos -66.036293 -54.239639
+M 3219 3218 pause sel 100 ui 0/-1 | sim 523 over 0 lap 0 node 19 speed 0.003375 pos -66.036400 -54.239628
+M 3221 3220 pause sel 100 ui 0/-1 | sim 524 over 0 lap 0 node 19 speed 0.003375 pos -66.036400 -54.239628
+M 3223 3222 pause sel 100 ui 0/-1 | sim 525 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239628
+M 3225 3224 pause sel 100 ui 0/-1 | sim 526 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239628
+M 3227 3226 pause sel 100 ui 0/-1 | sim 527 over 0 lap 0 node 19 speed 0.000000 pos -66.036453 -54.239624
+M 3229 3228 pause sel 100 ui 0/-1 | sim 528 over 0 lap 0 node 19 speed 0.000000 pos -66.036507 -54.239620
+C 3229 3228 sim 528 n 8 | 0 0 19 7 0 0.000000 -66.036507 3.065833 -54.239620 | 1 0 16 6 0 0.563281 -53.091324 3.359382 -46.859943 | 2 0 13 5 0 0.756344 -38.034916 3.653051 -48.332226 | 3 0 10 4 0 0.601910 -27.334911 4.056406 -37.729523 | 4 0 7 3 0 0.778760 -12.184626 4.172039 -37.834217 | 5 0 4 2 0 0.789207 -2.092940 4.348181 -26.675831 | 6 0 1 1 0 0.791549 12.993979 4.475965 -26.060741 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3231 3230 pause sel 100 ui 0/-1 | sim 529 over 0 lap 0 node 19 speed 0.003368 pos -66.033646 -54.239750
+R 3232 3231 f 16 p 86454 v 282500 t 0 l 0 | vert 91e872d4 tex 00000000 2d 00000000 state 124ede40
+A 3232 3231 n 5520 abs 48849334 h ec33a811
+M 3233 3232 pause sel 100 ui 0/-1 | sim 530 over 0 lap 0 node 19 speed 0.003368 pos -66.030785 -54.239880
+M 3235 3234 pause sel 100 ui 0/-1 | sim 531 over 0 lap 0 node 19 speed 0.183226 pos -66.025215 -54.240120
+M 3237 3236 pause sel 100 ui 0/-1 | sim 532 over 0 lap 0 node 19 speed 0.183226 pos -66.019539 -54.240372
+M 3239 3238 pause sel 100 ui 0/-1 | sim 533 over 0 lap 0 node 19 speed 0.363497 pos -66.010994 -54.240749
+M 3241 3240 pause sel 100 ui 0/-1 | sim 534 over 0 lap 0 node 19 speed 0.363497 pos -66.002449 -54.241127
+M 3243 3242 pause sel 100 ui 0/-1 | sim 535 over 0 lap 0 node 19 speed 0.547548 pos -65.991020 -54.241634
+M 3245 3244 pause sel 100 ui 0/-1 | sim 536 over 0 lap 0 node 19 speed 0.547548 pos -65.979591 -54.242142
+M 3247 3246 pause sel 100 ui 0/-1 | sim 537 over 0 lap 0 node 19 speed 0.732011 pos -65.965279 -54.242775
+M 3249 3248 pause sel 100 ui 0/-1 | sim 538 over 0 lap 0 node 19 speed 0.732011 pos -65.950966 -54.243408
+M 3251 3250 pause sel 100 ui 0/-1 | sim 539 over 0 lap 0 node 19 speed 0.916885 pos -65.933762 -54.244171
+M 3253 3252 pause sel 100 ui 0/-1 | sim 540 over 0 lap 0 node 19 speed 0.916885 pos -65.916557 -54.244934
+M 3255 3254 pause sel 100 ui 0/-1 | sim 541 over 0 lap 0 node 19 speed 1.102171 pos -65.896469 -54.245823
+M 3257 3256 pause sel 100 ui 0/-1 | sim 542 over 0 lap 0 node 19 speed 1.102171 pos -65.876381 -54.246712
+M 3259 3258 pause sel 100 ui 0/-1 | sim 543 over 0 lap 0 node 19 speed 1.286861 pos -65.853333 -54.247734
+M 3261 3260 pause sel 100 ui 0/-1 | sim 544 over 0 lap 0 node 19 speed 1.286861 pos -65.830284 -54.248756
+C 3261 3260 sim 544 n 8 | 0 0 19 7 0 1.286861 -65.830284 3.058746 -54.248756 | 1 0 16 6 0 1.321287 -52.836330 3.369230 -46.799038 | 2 0 13 5 0 1.902070 -37.683716 3.661455 -48.201847 | 3 0 10 4 0 1.491786 -27.055573 4.061143 -37.650978 | 4 0 7 3 0 1.921280 -11.834845 4.176702 -37.674595 | 5 0 4 2 0 2.085238 -1.719004 4.352430 -26.504902 | 6 0 1 1 0 2.091033 13.363716 4.479857 -25.878250 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3263 3262 pause sel 100 ui 0/-1 | sim 545 over 0 lap 0 node 19 speed 1.476492 pos -65.804535 -54.249897
+R 3264 3263 f 16 p 85980 v 280986 t 0 l 0 | vert d0b18e16 tex 00000000 2d 00000000 state 8e5b5749
+A 3264 3263 n 5504 abs 37553866 h a3896f82
+M 3265 3264 pause sel 100 ui 0/-1 | sim 546 over 0 lap 0 node 19 speed 1.476492 pos -65.778656 -54.251041
+M 3267 3266 pause sel 100 ui 0/-1 | sim 547 over 0 lap 0 node 19 speed 1.657687 pos -65.749809 -54.252323
+M 3269 3268 pause sel 100 ui 0/-1 | sim 548 over 0 lap 0 node 19 speed 1.657687 pos -65.720963 -54.253605
+M 3271 3270 pause sel 100 ui 0/-1 | sim 549 over 0 lap 0 node 19 speed 1.848186 pos -65.689400 -54.255005
+M 3273 3272 pause sel 100 ui 0/-1 | sim 550 over 0 lap 0 node 19 speed 1.848186 pos -65.657707 -54.256409
+M 3275 3274 pause sel 100 ui 0/-1 | sim 551 over 0 lap 0 node 19 speed 2.030218 pos -65.623032 -54.257946
+M 3277 3276 pause sel 100 ui 0/-1 | sim 552 over 0 lap 0 node 19 speed 2.030218 pos -65.588356 -54.259483
+M 3279 3278 pause sel 100 ui 0/-1 | sim 553 over 0 lap 0 node 19 speed 2.221585 pos -65.550949 -54.261139
+M 3281 3280 pause sel 100 ui 0/-1 | sim 554 over 0 lap 0 node 19 speed 2.221585 pos -65.513412 -54.262798
+M 3283 3282 pause sel 100 ui 0/-1 | sim 555 over 0 lap 0 node 19 speed 2.404453 pos -65.472878 -54.264595
+M 3285 3284 pause sel 100 ui 0/-1 | sim 556 over 0 lap 0 node 19 speed 2.404453 pos -65.432343 -54.266392
+M 3287 3286 pause sel 100 ui 0/-1 | sim 557 over 0 lap 0 node 19 speed 2.596687 pos -65.389069 -54.268311
+M 3289 3288 pause sel 100 ui 0/-1 | sim 558 over 0 lap 0 node 19 speed 2.596687 pos -65.345665 -54.270233
+M 3291 3290 pause sel 100 ui 0/-1 | sim 559 over 0 lap 0 node 19 speed 2.780392 pos -65.299248 -54.272289
+M 3293 3292 pause sel 100 ui 0/-1 | sim 560 over 0 lap 0 node 19 speed 2.780392 pos -65.252831 -54.274345
+C 3293 3292 sim 560 n 8 | 0 0 19 7 0 2.780392 -65.252831 3.065405 -54.274345 | 1 0 16 6 0 2.540736 -52.316498 3.389489 -46.688110 | 2 0 13 5 0 3.517984 -36.987839 3.677644 -47.930317 | 3 0 10 4 0 2.816507 -26.476990 4.071087 -37.512070 | 4 0 7 3 0 3.355134 -11.180496 4.185121 -37.366032 | 5 0 4 2 0 3.923193 -0.959608 4.360795 -26.163296 | 6 0 1 1 0 3.932157 14.106033 4.487505 -25.496605 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3295 3294 pause sel 100 ui 0/-1 | sim 561 over 0 lap 0 node 19 speed 2.973492 pos -65.203667 -54.276524
+R 3296 3295 f 16 p 85572 v 279425 t 0 l 0 | vert b995aea3 tex 00000000 2d 00000000 state 9fd44238
+A 3296 3295 n 5520 abs 36213578 h 3ce4fcbd
+M 3297 3296 pause sel 100 ui 0/-1 | sim 562 over 0 lap 0 node 19 speed 2.973492 pos -65.154373 -54.278706
+M 3299 3298 pause sel 100 ui 0/-1 | sim 563 over 0 lap 0 node 19 speed 3.158034 pos -65.102051 -54.281025
+M 3301 3300 pause sel 100 ui 0/-1 | sim 564 over 0 lap 0 node 19 speed 3.158034 pos -65.049728 -54.283344
+M 3303 3302 pause sel 100 ui 0/-1 | sim 565 over 0 lap 0 node 19 speed 3.352001 pos -64.994644 -54.285786
+M 3305 3304 pause sel 100 ui 0/-1 | sim 566 over 0 lap 0 node 19 speed 3.352001 pos -64.939430 -54.288231
+M 3307 3306 pause sel 100 ui 0/-1 | sim 567 over 0 lap 0 node 19 speed 3.537379 pos -64.881172 -54.290813
+M 3309 3308 pause sel 100 ui 0/-1 | sim 568 over 0 lap 0 node 19 speed 3.537379 pos -64.822914 -54.293396
+M 3311 3310 pause sel 100 ui 0/-1 | sim 569 over 0 lap 0 node 19 speed 3.732213 pos -64.761879 -54.296101
+M 3313 3312 pause sel 100 ui 0/-1 | sim 570 over 0 lap 0 node 19 speed 3.732213 pos -64.700714 -54.298809
+M 3315 3314 pause sel 100 ui 0/-1 | sim 571 over 0 lap 0 node 19 speed 3.918425 pos -64.636497 -54.301655
+M 3317 3316 pause sel 100 ui 0/-1 | sim 572 over 0 lap 0 node 19 speed 3.918425 pos -64.572281 -54.304501
+M 3319 3318 pause sel 100 ui 0/-1 | sim 573 over 0 lap 0 node 19 speed 4.114038 pos -64.505264 -54.307472
+M 3321 3320 pause sel 100 ui 0/-1 | sim 574 over 0 lap 0 node 19 speed 4.114038 pos -64.438126 -54.310448
+M 3323 3322 pause sel 100 ui 0/-1 | sim 575 over 0 lap 0 node 19 speed 4.300913 pos -64.367928 -54.313560
+M 3325 3324 pause sel 100 ui 0/-1 | sim 576 over 0 lap 0 node 19 speed 4.300913 pos -64.297729 -54.316673
+C 3325 3324 sim 576 n 8 | 0 0 19 7 0 4.300913 -64.297729 3.076224 -54.316673 | 1 0 16 6 0 4.078545 -51.433678 3.423888 -46.541878 | 2 0 13 5 0 5.359850 -35.881989 3.703101 -47.481792 | 3 0 10 4 0 4.294935 -25.548372 4.086817 -37.282303 | 4 0 7 3 0 4.942970 -10.179920 4.188354 -36.884052 | 5 0 3 2 0 5.979906 0.255879 4.366386 -25.619389 | 6 0 0 1 0 5.992135 15.285170 4.493121 -24.871925 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3327 3326 pause sel 100 ui 0/-1 | sim 577 over 0 lap 0 node 19 speed 4.497219 pos -64.224724 -54.319908
+R 3328 3327 f 16 p 85910 v 280167 t 0 l 0 | vert fb6b51a3 tex 00000000 2d 00000000 state d5fe4ef3
+A 3328 3327 n 5504 abs 35100842 h aac3762b
+M 3329 3328 pause sel 100 ui 0/-1 | sim 578 over 0 lap 0 node 19 speed 4.497219 pos -64.151596 -54.323147
+M 3331 3330 pause sel 100 ui 0/-1 | sim 579 over 0 lap 0 node 19 speed 4.684753 pos -64.075394 -54.326523
+M 3333 3332 pause sel 100 ui 0/-1 | sim 580 over 0 lap 0 node 19 speed 4.684753 pos -63.999191 -54.329899
+M 3335 3334 pause sel 100 ui 0/-1 | sim 581 over 0 lap 0 node 19 speed 4.881750 pos -63.920174 -54.333401
+M 3337 3336 pause sel 100 ui 0/-1 | sim 582 over 0 lap 0 node 19 speed 4.881750 pos -63.841034 -54.336906
+M 3339 3338 pause sel 100 ui 0/-1 | sim 583 over 0 lap 0 node 19 speed 5.069945 pos -63.758808 -54.340549
+M 3341 3340 pause sel 100 ui 0/-1 | sim 584 over 0 lap 0 node 19 speed 5.069945 pos -63.676582 -54.344193
+M 3343 3342 pause sel 100 ui 0/-1 | sim 585 over 0 lap 0 node 18 speed 5.267634 pos -63.591827 -54.347973
+M 3345 3344 pause sel 100 ui 0/-1 | sim 586 over 0 lap 0 node 18 speed 5.267634 pos -63.506691 -54.351749
+M 3347 3346 pause sel 100 ui 0/-1 | sim 587 over 0 lap 0 node 18 speed 5.454021 pos -63.418552 -54.355652
+M 3349 3348 pause sel 100 ui 0/-1 | sim 588 over 0 lap 0 node 18 speed 5.454021 pos -63.330414 -54.359554
+M 3351 3350 pause sel 100 ui 0/-1 | sim 589 over 0 lap 0 node 18 speed 5.646402 pos -63.239265 -54.363590
+M 3353 3352 pause sel 100 ui 0/-1 | sim 590 over 0 lap 0 node 18 speed 5.646402 pos -63.148117 -54.367626
+M 3355 3354 pause sel 100 ui 0/-1 | sim 591 over 0 lap 0 node 18 speed 5.839106 pos -63.053959 -54.371796
+M 3357 3356 pause sel 100 ui 0/-1 | sim 592 over 0 lap 0 node 18 speed 5.839106 pos -62.959801 -54.375965
+C 3357 3356 sim 592 n 8 | 0 0 18 7 0 5.839106 -62.959801 3.117515 -54.375965 | 1 0 15 6 0 5.780217 -50.129776 3.463743 -46.405151 | 2 0 12 5 0 7.280748 -34.340893 3.729056 -46.838158 | 3 0 9 4 0 5.851906 -24.234808 4.107375 -37.020554 | 4 0 6 3 0 6.554723 -8.820057 4.214847 -36.221260 | 5 0 3 2 0 8.150764 1.961439 4.383366 -24.859737 | 6 0 0 1 0 8.163729 16.929922 4.516473 -23.981636 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3359 3358 pause sel 100 ui 0/-1 | sim 593 over 0 lap 0 node 18 speed 6.032134 pos -62.862621 -54.380264
+R 3360 3359 f 16 p 87607 v 286211 t 0 l 0 | vert 6091221f tex 00000000 2d 00000000 state fbf8c8b9
+A 3360 3359 n 5520 abs 34018014 h 1a735989
+M 3361 3360 pause sel 100 ui 0/-1 | sim 594 over 0 lap 0 node 18 speed 6.032134 pos -62.765442 -54.384563
+M 3363 3362 pause sel 100 ui 0/-1 | sim 595 over 0 lap 0 node 18 speed 6.225485 pos -62.665241 -54.388996
+M 3365 3364 pause sel 100 ui 0/-1 | sim 596 over 0 lap 0 node 18 speed 6.225485 pos -62.565041 -54.393429
+M 3367 3366 pause sel 100 ui 0/-1 | sim 597 over 0 lap 0 node 18 speed 6.419160 pos -62.461811 -54.397999
+M 3369 3368 pause sel 100 ui 0/-1 | sim 598 over 0 lap 0 node 18 speed 6.419160 pos -62.358582 -54.402569
+M 3371 3370 pause sel 100 ui 0/-1 | sim 599 over 0 lap 0 node 18 speed 6.613158 pos -62.252319 -54.407272
+M 3373 3372 pause sel 100 ui 0/-1 | sim 600 over 0 lap 0 node 18 speed 6.613158 pos -62.146057 -54.411976
+M 3375 3374 pause sel 100 ui 0/-1 | sim 601 over 0 lap 0 node 18 speed 6.807478 pos -62.036755 -54.416813
+M 3377 3376 pause sel 100 ui 0/-1 | sim 602 over 0 lap 0 node 18 speed 6.807478 pos -61.927452 -54.421650
+M 3379 3378 pause sel 100 ui 0/-1 | sim 603 over 0 lap 0 node 18 speed 7.002122 pos -61.815109 -54.426620
+M 3381 3380 pause sel 100 ui 0/-1 | sim 604 over 0 lap 0 node 18 speed 7.002122 pos -61.702766 -54.431591
+M 3383 3382 pause sel 100 ui 0/-1 | sim 605 over 0 lap 0 node 18 speed 7.197088 pos -61.587372 -54.436699
+M 3385 3384 pause sel 100 ui 0/-1 | sim 606 over 0 lap 0 node 18 speed 7.197088 pos -61.471977 -54.441807
+M 3387 3386 pause sel 100 ui 0/-1 | sim 607 over 0 lap 0 node 18 speed 7.392377 pos -61.353531 -54.447048
+M 3389 3388 pause sel 100 ui 0/-1 | sim 608 over 0 lap 0 node 18 speed 7.392377 pos -61.235085 -54.452290
+C 3389 3388 sim 608 n 8 | 0 0 18 7 0 7.392377 -61.235085 3.147671 -54.452290 | 1 0 15 6 0 7.544839 -48.386562 3.517186 -46.285881 | 2 0 12 5 0 9.180432 -32.363438 3.778578 -46.001320 | 3 0 9 4 0 7.459640 -22.518671 4.132297 -36.740707 | 4 0 6 3 0 8.170031 -7.099565 4.236869 -35.379066 | 5 0 3 2 0 10.299534 4.157371 4.404554 -23.872337 | 6 0 0 1 0 10.304828 19.031797 4.534181 -22.803349 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+R 3392 3391 f 17 p 87076 v 284594 t 131072 l 0 | vert 0b1e64a9 tex 013c64dd 2d 00000000 state 05664e81
+A 3392 3391 n 5504 abs 30404726 h 1365543c
+R 3424 3423 f 16 p 45076 v 132887 t 0 l 0 | vert 82b97b18 tex 00000000 2d 00000000 state 5d2783a5
+A 3424 3423 n 5520 abs 0 h 1005e2c5
+M 3455 3454 pause sel 2 ui 0/-1 | sim 608 over 0 lap 0 node 18 speed 7.392377 pos -61.235085 -54.452290
+R 3456 3455 f 16 p 38811 v 114069 t 0 l 0 | vert 5831b6ed tex 00000000 2d 00000000 state e36ef891
+A 3456 3455 n 5504 abs 0 h 590c15c5
+M 3471 3470 pause sel 2 ui 1/1 | sim 608 over 0 lap 0 node 18 speed 7.392377 pos -61.235085 -54.452290
+M 3483 3482 pause sel 2 ui 1/0 | sim 608 over 0 lap 0 node 18 speed 7.392377 pos -61.235085 -54.452290
+R 3488 3487 f 16 p 32494 v 95243 t 0 l 0 | vert b2f6e2d3 tex 00000000 2d 00000000 state b80f34dc
+A 3488 3487 n 5520 abs 0 h 1005e2c5
+M 3499 3498 pause sel 2 ui 0/-1 | sim 0 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3501 3500 pause sel 2 ui 0/-1 | sim 7 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3503 3502 pause sel 2 ui 0/-1 | sim 9 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3505 3504 pause sel 2 ui 0/-1 | sim 10 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3507 3506 pause sel 2 ui 0/-1 | sim 11 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3509 3508 pause sel 2 ui 0/-1 | sim 12 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3511 3510 pause sel 2 ui 0/-1 | sim 13 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3513 3512 pause sel 2 ui 0/-1 | sim 14 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3515 3514 pause sel 2 ui 0/-1 | sim 15 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3517 3516 pause sel 2 ui 0/-1 | sim 16 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3517 3516 sim 16 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3519 3518 pause sel 2 ui 0/-1 | sim 17 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3520 3519 f 15 p 17294 v 48549 t 0 l 0 | vert 11d6220a tex 00000000 2d 00000000 state 4a4cf665
+A 3520 3519 n 5504 abs 9605694 h ab74a784
+M 3521 3520 pause sel 2 ui 0/-1 | sim 18 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3523 3522 pause sel 2 ui 0/-1 | sim 19 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3525 3524 pause sel 2 ui 0/-1 | sim 20 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3527 3526 pause sel 2 ui 0/-1 | sim 21 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3529 3528 pause sel 2 ui 0/-1 | sim 22 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3531 3530 pause sel 2 ui 0/-1 | sim 23 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3533 3532 pause sel 2 ui 0/-1 | sim 24 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3535 3534 pause sel 2 ui 0/-1 | sim 25 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3537 3536 pause sel 2 ui 0/-1 | sim 26 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3539 3538 pause sel 2 ui 0/-1 | sim 27 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3541 3540 pause sel 2 ui 0/-1 | sim 28 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3543 3542 pause sel 2 ui 0/-1 | sim 29 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3545 3544 pause sel 2 ui 0/-1 | sim 30 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3547 3546 pause sel 2 ui 0/-1 | sim 31 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3549 3548 pause sel 2 ui 0/-1 | sim 32 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3549 3548 sim 32 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3551 3550 pause sel 2 ui 0/-1 | sim 33 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3552 3551 f 16 p 11827 v 32415 t 0 l 0 | vert ea6e99e1 tex 00000000 2d 00000000 state d8837f67
+A 3552 3551 n 5520 abs 14805612 h 8767b31a
+M 3553 3552 pause sel 2 ui 0/-1 | sim 34 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3555 3554 pause sel 2 ui 0/-1 | sim 35 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3557 3556 pause sel 2 ui 0/-1 | sim 36 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3559 3558 pause sel 2 ui 0/-1 | sim 37 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3561 3560 pause sel 2 ui 0/-1 | sim 38 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3563 3562 pause sel 2 ui 0/-1 | sim 39 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3565 3564 pause sel 2 ui 0/-1 | sim 40 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3567 3566 pause sel 2 ui 0/-1 | sim 41 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3569 3568 pause sel 2 ui 0/-1 | sim 42 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3571 3570 pause sel 2 ui 0/-1 | sim 43 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3573 3572 pause sel 2 ui 0/-1 | sim 44 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3575 3574 pause sel 2 ui 0/-1 | sim 45 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3577 3576 pause sel 2 ui 0/-1 | sim 46 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3579 3578 pause sel 2 ui 0/-1 | sim 47 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3581 3580 pause sel 2 ui 0/-1 | sim 48 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3581 3580 sim 48 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3583 3582 pause sel 2 ui 0/-1 | sim 49 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3584 3583 f 16 p 14046 v 38610 t 0 l 0 | vert 41ae2d5f tex 00000000 2d 00000000 state 08444f61
+A 3584 3583 n 5504 abs 23345874 h 0655a6fb
+M 3585 3584 pause sel 2 ui 0/-1 | sim 50 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3587 3586 pause sel 2 ui 0/-1 | sim 51 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3589 3588 pause sel 2 ui 0/-1 | sim 52 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3591 3590 pause sel 2 ui 0/-1 | sim 53 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3593 3592 pause sel 2 ui 0/-1 | sim 54 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3595 3594 pause sel 2 ui 0/-1 | sim 55 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3597 3596 pause sel 2 ui 0/-1 | sim 56 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3599 3598 pause sel 2 ui 0/-1 | sim 57 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3601 3600 pause sel 2 ui 0/-1 | sim 58 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3603 3602 pause sel 2 ui 0/-1 | sim 59 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3605 3604 pause sel 2 ui 0/-1 | sim 60 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3607 3606 pause sel 2 ui 0/-1 | sim 61 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3609 3608 pause sel 2 ui 0/-1 | sim 62 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3611 3610 pause sel 2 ui 0/-1 | sim 63 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3613 3612 pause sel 2 ui 0/-1 | sim 64 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3613 3612 sim 64 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3615 3614 pause sel 2 ui 0/-1 | sim 65 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3616 3615 f 16 p 19284 v 53355 t 0 l 0 | vert 9490805c tex 00000000 2d 00000000 state 8081363f
+A 3616 3615 n 5520 abs 33446306 h 310855f9
+M 3617 3616 pause sel 2 ui 0/-1 | sim 66 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3619 3618 pause sel 2 ui 0/-1 | sim 67 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3621 3620 pause sel 2 ui 0/-1 | sim 68 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3623 3622 pause sel 2 ui 0/-1 | sim 69 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3625 3624 pause sel 2 ui 0/-1 | sim 70 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3627 3626 pause sel 2 ui 0/-1 | sim 71 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3629 3628 pause sel 2 ui 0/-1 | sim 72 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3631 3630 pause sel 2 ui 0/-1 | sim 73 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3633 3632 pause sel 2 ui 0/-1 | sim 74 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3635 3634 pause sel 2 ui 0/-1 | sim 75 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3637 3636 pause sel 2 ui 0/-1 | sim 76 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3639 3638 pause sel 2 ui 0/-1 | sim 77 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3641 3640 pause sel 2 ui 0/-1 | sim 78 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3643 3642 pause sel 2 ui 0/-1 | sim 79 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3645 3644 pause sel 2 ui 0/-1 | sim 80 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3645 3644 sim 80 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3647 3646 pause sel 2 ui 0/-1 | sim 81 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3648 3647 f 16 p 19309 v 54202 t 0 l 0 | vert af428ebc tex 00000000 2d 00000000 state cecc3029
+A 3648 3647 n 5520 abs 40785420 h bd650440
+M 3649 3648 pause sel 2 ui 0/-1 | sim 82 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3651 3650 pause sel 2 ui 0/-1 | sim 83 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3653 3652 pause sel 2 ui 0/-1 | sim 84 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3655 3654 pause sel 2 ui 0/-1 | sim 85 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3657 3656 pause sel 2 ui 0/-1 | sim 86 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3659 3658 pause sel 2 ui 0/-1 | sim 87 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3661 3660 pause sel 2 ui 0/-1 | sim 88 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3663 3662 pause sel 2 ui 0/-1 | sim 89 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3665 3664 pause sel 2 ui 0/-1 | sim 90 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3667 3666 pause sel 2 ui 0/-1 | sim 91 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3669 3668 pause sel 2 ui 0/-1 | sim 92 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3671 3670 pause sel 2 ui 0/-1 | sim 93 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3673 3672 pause sel 2 ui 0/-1 | sim 94 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3675 3674 pause sel 2 ui 0/-1 | sim 95 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3677 3676 pause sel 2 ui 0/-1 | sim 96 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3677 3676 sim 96 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3679 3678 pause sel 2 ui 0/-1 | sim 97 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3680 3679 f 16 p 21265 v 60500 t 0 l 0 | vert 97590c26 tex 00000000 2d 00000000 state d35026b1
+A 3680 3679 n 5504 abs 45666822 h fa2a4daa
+M 3681 3680 pause sel 2 ui 0/-1 | sim 98 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3683 3682 pause sel 2 ui 0/-1 | sim 99 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3685 3684 pause sel 2 ui 0/-1 | sim 100 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3687 3686 pause sel 2 ui 0/-1 | sim 101 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3689 3688 pause sel 2 ui 0/-1 | sim 102 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3691 3690 pause sel 2 ui 0/-1 | sim 103 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3693 3692 pause sel 2 ui 0/-1 | sim 104 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3695 3694 pause sel 2 ui 0/-1 | sim 105 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3697 3696 pause sel 2 ui 0/-1 | sim 106 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3699 3698 pause sel 2 ui 0/-1 | sim 107 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3701 3700 pause sel 2 ui 0/-1 | sim 108 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3703 3702 pause sel 2 ui 0/-1 | sim 109 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3705 3704 pause sel 2 ui 0/-1 | sim 110 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3707 3706 pause sel 2 ui 0/-1 | sim 111 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3709 3708 pause sel 2 ui 0/-1 | sim 112 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3709 3708 sim 112 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3711 3710 pause sel 2 ui 0/-1 | sim 113 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3712 3711 f 16 p 22329 v 66461 t 0 l 0 | vert 14bc8597 tex 00000000 2d 00000000 state cbab560d
+A 3712 3711 n 5520 abs 42914050 h 0ae7c6c7
+M 3713 3712 pause sel 2 ui 0/-1 | sim 114 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3715 3714 pause sel 2 ui 0/-1 | sim 115 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3717 3716 pause sel 2 ui 0/-1 | sim 116 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3719 3718 pause sel 2 ui 0/-1 | sim 117 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3721 3720 pause sel 2 ui 0/-1 | sim 118 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3723 3722 pause sel 2 ui 0/-1 | sim 119 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3725 3724 pause sel 2 ui 0/-1 | sim 120 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3727 3726 pause sel 2 ui 0/-1 | sim 121 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3729 3728 pause sel 2 ui 0/-1 | sim 122 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3731 3730 pause sel 2 ui 0/-1 | sim 123 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3733 3732 pause sel 2 ui 0/-1 | sim 124 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3735 3734 pause sel 2 ui 0/-1 | sim 125 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3737 3736 pause sel 2 ui 0/-1 | sim 126 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3739 3738 pause sel 2 ui 0/-1 | sim 127 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3741 3740 pause sel 2 ui 0/-1 | sim 128 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3741 3740 sim 128 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3743 3742 pause sel 2 ui 0/-1 | sim 129 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3744 3743 f 16 p 32626 v 100250 t 0 l 0 | vert 1842a3f9 tex 00000000 2d 00000000 state c5d03edb
+A 3744 3743 n 5504 abs 43592344 h fa284c0c
+M 3745 3744 pause sel 2 ui 0/-1 | sim 130 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3747 3746 pause sel 2 ui 0/-1 | sim 131 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3749 3748 pause sel 2 ui 0/-1 | sim 132 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3751 3750 pause sel 2 ui 0/-1 | sim 133 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3753 3752 pause sel 2 ui 0/-1 | sim 134 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3755 3754 pause sel 2 ui 0/-1 | sim 135 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3757 3756 pause sel 2 ui 0/-1 | sim 136 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3759 3758 pause sel 2 ui 0/-1 | sim 137 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3761 3760 pause sel 2 ui 0/-1 | sim 138 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3763 3762 pause sel 2 ui 0/-1 | sim 139 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3765 3764 pause sel 2 ui 0/-1 | sim 140 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3767 3766 pause sel 2 ui 0/-1 | sim 141 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3769 3768 pause sel 2 ui 0/-1 | sim 142 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3771 3770 pause sel 2 ui 0/-1 | sim 143 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3773 3772 pause sel 2 ui 0/-1 | sim 144 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3773 3772 sim 144 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3775 3774 pause sel 2 ui 0/-1 | sim 145 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3776 3775 f 16 p 75580 v 236338 t 0 l 0 | vert 970b3800 tex 00000000 2d 00000000 state 4bd2a01f
+A 3776 3775 n 5520 abs 44113024 h 0fc11142
+M 3777 3776 pause sel 2 ui 0/-1 | sim 146 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3779 3778 pause sel 2 ui 0/-1 | sim 147 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3781 3780 pause sel 2 ui 0/-1 | sim 148 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3783 3782 pause sel 2 ui 0/-1 | sim 149 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3785 3784 pause sel 2 ui 0/-1 | sim 150 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3787 3786 pause sel 2 ui 0/-1 | sim 151 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3789 3788 pause sel 2 ui 0/-1 | sim 152 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3791 3790 pause sel 2 ui 0/-1 | sim 153 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3793 3792 pause sel 2 ui 0/-1 | sim 154 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3795 3794 pause sel 2 ui 0/-1 | sim 155 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3797 3796 pause sel 2 ui 0/-1 | sim 156 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3799 3798 pause sel 2 ui 0/-1 | sim 157 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3801 3800 pause sel 2 ui 0/-1 | sim 158 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3803 3802 pause sel 2 ui 0/-1 | sim 159 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3805 3804 pause sel 2 ui 0/-1 | sim 160 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3805 3804 sim 160 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3807 3806 pause sel 2 ui 0/-1 | sim 161 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3808 3807 f 16 p 87005 v 281292 t 0 l 0 | vert 65a2c21e tex 00000000 2d 00000000 state d8e76de0
+A 3808 3807 n 5504 abs 40844448 h 0fbe4c46
+M 3809 3808 pause sel 2 ui 0/-1 | sim 162 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3811 3810 pause sel 2 ui 0/-1 | sim 163 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3813 3812 pause sel 2 ui 0/-1 | sim 164 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3815 3814 pause sel 2 ui 0/-1 | sim 165 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3817 3816 pause sel 2 ui 0/-1 | sim 166 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3819 3818 pause sel 2 ui 0/-1 | sim 167 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3821 3820 pause sel 2 ui 0/-1 | sim 168 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3823 3822 pause sel 2 ui 0/-1 | sim 169 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3825 3824 pause sel 2 ui 0/-1 | sim 170 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3827 3826 pause sel 2 ui 0/-1 | sim 171 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3829 3828 pause sel 2 ui 0/-1 | sim 172 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3831 3830 pause sel 2 ui 0/-1 | sim 173 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3833 3832 pause sel 2 ui 0/-1 | sim 174 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3835 3834 pause sel 2 ui 0/-1 | sim 175 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3837 3836 pause sel 2 ui 0/-1 | sim 176 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3837 3836 sim 176 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3839 3838 pause sel 2 ui 0/-1 | sim 177 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3840 3839 f 16 p 86808 v 284492 t 0 l 0 | vert 2f4b77a0 tex 00000000 2d 00000000 state 54daff1f
+A 3840 3839 n 5520 abs 43325010 h e7c4561d
+M 3841 3840 pause sel 2 ui 0/-1 | sim 178 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3843 3842 pause sel 2 ui 0/-1 | sim 179 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3845 3844 pause sel 2 ui 0/-1 | sim 180 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3847 3846 pause sel 2 ui 0/-1 | sim 181 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3849 3848 pause sel 2 ui 0/-1 | sim 182 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3851 3850 pause sel 2 ui 0/-1 | sim 183 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3853 3852 pause sel 2 ui 0/-1 | sim 184 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3855 3854 pause sel 2 ui 0/-1 | sim 185 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3857 3856 pause sel 2 ui 0/-1 | sim 186 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3859 3858 pause sel 2 ui 0/-1 | sim 187 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3861 3860 pause sel 2 ui 0/-1 | sim 188 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3863 3862 pause sel 2 ui 0/-1 | sim 189 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3865 3864 pause sel 2 ui 0/-1 | sim 190 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3867 3866 pause sel 2 ui 0/-1 | sim 191 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3869 3868 pause sel 2 ui 0/-1 | sim 192 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3869 3868 sim 192 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3871 3870 pause sel 2 ui 0/-1 | sim 193 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3872 3871 f 16 p 81390 v 268864 t 0 l 0 | vert 47210568 tex 00000000 2d 00000000 state 690be6fb
+A 3872 3871 n 5504 abs 43760786 h 8fe28f76
+M 3873 3872 pause sel 2 ui 0/-1 | sim 194 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3875 3874 pause sel 2 ui 0/-1 | sim 195 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3877 3876 pause sel 2 ui 0/-1 | sim 196 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3879 3878 pause sel 2 ui 0/-1 | sim 197 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3881 3880 pause sel 2 ui 0/-1 | sim 198 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3883 3882 pause sel 2 ui 0/-1 | sim 199 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3885 3884 pause sel 2 ui 0/-1 | sim 200 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3887 3886 pause sel 2 ui 0/-1 | sim 201 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3889 3888 pause sel 2 ui 0/-1 | sim 202 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3891 3890 pause sel 2 ui 0/-1 | sim 203 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3893 3892 pause sel 2 ui 0/-1 | sim 204 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3895 3894 pause sel 2 ui 0/-1 | sim 205 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3897 3896 pause sel 2 ui 0/-1 | sim 206 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3899 3898 pause sel 2 ui 0/-1 | sim 207 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3901 3900 pause sel 2 ui 0/-1 | sim 208 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3901 3900 sim 208 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3903 3902 pause sel 2 ui 0/-1 | sim 209 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3904 3903 f 16 p 81292 v 268718 t 0 l 0 | vert 4a807a3c tex 00000000 2d 00000000 state af4c42ad
+A 3904 3903 n 5520 abs 43639034 h 0e69fad8
+M 3905 3904 pause sel 2 ui 0/-1 | sim 210 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3907 3906 pause sel 2 ui 0/-1 | sim 211 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3909 3908 pause sel 2 ui 0/-1 | sim 212 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3911 3910 pause sel 2 ui 0/-1 | sim 213 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3913 3912 pause sel 2 ui 0/-1 | sim 214 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3915 3914 pause sel 2 ui 0/-1 | sim 215 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3917 3916 pause sel 2 ui 0/-1 | sim 216 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3919 3918 pause sel 2 ui 0/-1 | sim 217 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3921 3920 pause sel 2 ui 0/-1 | sim 218 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3923 3922 pause sel 2 ui 0/-1 | sim 219 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3925 3924 pause sel 2 ui 0/-1 | sim 220 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3927 3926 pause sel 2 ui 0/-1 | sim 221 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3929 3928 pause sel 2 ui 0/-1 | sim 222 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3931 3930 pause sel 2 ui 0/-1 | sim 223 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3933 3932 pause sel 2 ui 0/-1 | sim 224 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3933 3932 sim 224 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3935 3934 pause sel 2 ui 0/-1 | sim 225 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3936 3935 f 16 p 81181 v 268572 t 0 l 0 | vert 023aa4f1 tex 00000000 2d 00000000 state 0883e7b7
+A 3936 3935 n 5504 abs 42288018 h 49af814b
+M 3937 3936 pause sel 2 ui 0/-1 | sim 226 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3939 3938 pause sel 2 ui 0/-1 | sim 227 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3941 3940 pause sel 2 ui 0/-1 | sim 228 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3943 3942 pause sel 2 ui 0/-1 | sim 229 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3945 3944 pause sel 2 ui 0/-1 | sim 230 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3947 3946 pause sel 2 ui 0/-1 | sim 231 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3949 3948 pause sel 2 ui 0/-1 | sim 232 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3951 3950 pause sel 2 ui 0/-1 | sim 233 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3953 3952 pause sel 2 ui 0/-1 | sim 234 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3955 3954 pause sel 2 ui 0/-1 | sim 235 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3957 3956 pause sel 2 ui 0/-1 | sim 236 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3959 3958 pause sel 2 ui 0/-1 | sim 237 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3961 3960 pause sel 2 ui 0/-1 | sim 238 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3963 3962 pause sel 2 ui 0/-1 | sim 239 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3965 3964 pause sel 2 ui 0/-1 | sim 240 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3965 3964 sim 240 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3967 3966 pause sel 2 ui 0/-1 | sim 241 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 3968 3967 f 16 p 81129 v 268964 t 0 l 0 | vert e9bba007 tex 00000000 2d 00000000 state 8cb4674a
+A 3968 3967 n 5520 abs 40111582 h 0b66f01c
+M 3969 3968 pause sel 2 ui 0/-1 | sim 242 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3971 3970 pause sel 2 ui 0/-1 | sim 243 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3973 3972 pause sel 2 ui 0/-1 | sim 244 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3975 3974 pause sel 2 ui 0/-1 | sim 245 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3977 3976 pause sel 2 ui 0/-1 | sim 246 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3979 3978 pause sel 2 ui 0/-1 | sim 247 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3981 3980 pause sel 2 ui 0/-1 | sim 248 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3983 3982 pause sel 2 ui 0/-1 | sim 249 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3985 3984 pause sel 2 ui 0/-1 | sim 250 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3987 3986 pause sel 2 ui 0/-1 | sim 251 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3989 3988 pause sel 2 ui 0/-1 | sim 252 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3991 3990 pause sel 2 ui 0/-1 | sim 253 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3993 3992 pause sel 2 ui 0/-1 | sim 254 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3995 3994 pause sel 2 ui 0/-1 | sim 255 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 3997 3996 pause sel 2 ui 0/-1 | sim 256 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 3997 3996 sim 256 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 3999 3998 pause sel 2 ui 0/-1 | sim 257 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 4000 3999 f 16 p 80070 v 265794 t 0 l 0 | vert b363c7f6 tex 00000000 2d 00000000 state 64d9d564
+A 4000 3999 n 5504 abs 39944832 h 40607374
+M 4001 4000 pause sel 2 ui 0/-1 | sim 258 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4003 4002 pause sel 2 ui 0/-1 | sim 259 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4005 4004 pause sel 2 ui 0/-1 | sim 260 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4007 4006 pause sel 2 ui 0/-1 | sim 261 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4009 4008 pause sel 2 ui 0/-1 | sim 262 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4011 4010 pause sel 2 ui 0/-1 | sim 263 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4013 4012 pause sel 2 ui 0/-1 | sim 264 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4015 4014 pause sel 2 ui 0/-1 | sim 265 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4017 4016 pause sel 2 ui 0/-1 | sim 266 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4019 4018 pause sel 2 ui 0/-1 | sim 267 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4021 4020 pause sel 2 ui 0/-1 | sim 268 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4023 4022 pause sel 2 ui 0/-1 | sim 269 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4025 4024 pause sel 2 ui 0/-1 | sim 270 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4027 4026 pause sel 2 ui 0/-1 | sim 271 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4029 4028 pause sel 2 ui 0/-1 | sim 272 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 4029 4028 sim 272 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 4031 4030 pause sel 2 ui 0/-1 | sim 273 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 4032 4031 f 16 p 79207 v 263284 t 0 l 0 | vert d3896193 tex 00000000 2d 00000000 state 6637a0aa
+A 4032 4031 n 5520 abs 44219670 h fcf68728
+M 4033 4032 pause sel 2 ui 0/-1 | sim 274 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4035 4034 pause sel 2 ui 0/-1 | sim 275 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4037 4036 pause sel 2 ui 0/-1 | sim 276 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4039 4038 pause sel 2 ui 0/-1 | sim 277 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4041 4040 pause sel 2 ui 0/-1 | sim 278 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4043 4042 pause sel 2 ui 0/-1 | sim 279 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4045 4044 pause sel 2 ui 0/-1 | sim 280 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4047 4046 pause sel 2 ui 0/-1 | sim 281 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4049 4048 pause sel 2 ui 0/-1 | sim 282 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4051 4050 pause sel 2 ui 0/-1 | sim 283 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4053 4052 pause sel 2 ui 0/-1 | sim 284 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4055 4054 pause sel 2 ui 0/-1 | sim 285 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4057 4056 pause sel 2 ui 0/-1 | sim 286 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4059 4058 pause sel 2 ui 0/-1 | sim 287 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4061 4060 pause sel 2 ui 0/-1 | sim 288 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 4061 4060 sim 288 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 4063 4062 pause sel 2 ui 0/-1 | sim 289 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 4064 4063 f 16 p 80002 v 265153 t 0 l 0 | vert 67a3537b tex 00000000 2d 00000000 state fc19f2d4
+A 4064 4063 n 5504 abs 45269564 h d5ab3468
+M 4065 4064 pause sel 2 ui 0/-1 | sim 290 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4067 4066 pause sel 2 ui 0/-1 | sim 291 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4069 4068 pause sel 2 ui 0/-1 | sim 292 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4071 4070 pause sel 2 ui 0/-1 | sim 293 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4073 4072 pause sel 2 ui 0/-1 | sim 294 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4075 4074 pause sel 2 ui 0/-1 | sim 295 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4077 4076 pause sel 2 ui 0/-1 | sim 296 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4079 4078 pause sel 2 ui 0/-1 | sim 297 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4081 4080 pause sel 2 ui 0/-1 | sim 298 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4083 4082 pause sel 2 ui 0/-1 | sim 299 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4085 4084 pause sel 2 ui 0/-1 | sim 300 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4087 4086 pause sel 2 ui 0/-1 | sim 301 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4089 4088 pause sel 2 ui 0/-1 | sim 302 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4091 4090 pause sel 2 ui 0/-1 | sim 303 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4093 4092 pause sel 2 ui 0/-1 | sim 304 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 4093 4092 sim 304 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 4095 4094 pause sel 2 ui 0/-1 | sim 305 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 4096 4095 f 16 p 80952 v 266926 t 131072 l 0 | vert 09b67850 tex faf36641 2d 00000000 state 67ad38f8
+A 4096 4095 n 5520 abs 47685724 h db715f08
+M 4097 4096 pause sel 2 ui 0/-1 | sim 306 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4099 4098 pause sel 2 ui 0/-1 | sim 307 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4101 4100 pause sel 2 ui 0/-1 | sim 308 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4103 4102 pause sel 2 ui 0/-1 | sim 309 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4105 4104 pause sel 2 ui 0/-1 | sim 310 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4107 4106 pause sel 2 ui 0/-1 | sim 311 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4109 4108 pause sel 2 ui 0/-1 | sim 312 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4111 4110 pause sel 2 ui 0/-1 | sim 313 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4113 4112 pause sel 2 ui 0/-1 | sim 314 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4115 4114 pause sel 2 ui 0/-1 | sim 315 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4117 4116 pause sel 2 ui 0/-1 | sim 316 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4119 4118 pause sel 2 ui 0/-1 | sim 317 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4121 4120 pause sel 2 ui 0/-1 | sim 318 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4123 4122 pause sel 2 ui 0/-1 | sim 319 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4125 4124 pause sel 2 ui 0/-1 | sim 320 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 4125 4124 sim 320 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 4127 4126 pause sel 2 ui 0/-1 | sim 321 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 4128 4127 f 16 p 81157 v 265683 t 0 l 0 | vert e44d7ce4 tex 00000000 2d 00000000 state a8fe13c3
+A 4128 4127 n 5504 abs 48581246 h ff1dad6f
+M 4129 4128 pause sel 2 ui 0/-1 | sim 322 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4131 4130 pause sel 2 ui 0/-1 | sim 323 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4133 4132 pause sel 2 ui 0/-1 | sim 324 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4135 4134 pause sel 2 ui 0/-1 | sim 325 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4137 4136 pause sel 2 ui 0/-1 | sim 326 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4139 4138 pause sel 2 ui 0/-1 | sim 327 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4141 4140 pause sel 2 ui 0/-1 | sim 328 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4143 4142 pause sel 2 ui 0/-1 | sim 329 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4145 4144 pause sel 2 ui 0/-1 | sim 330 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4147 4146 pause sel 2 ui 0/-1 | sim 331 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4149 4148 pause sel 2 ui 0/-1 | sim 332 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4151 4150 pause sel 2 ui 0/-1 | sim 333 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4153 4152 pause sel 2 ui 0/-1 | sim 334 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4155 4154 pause sel 2 ui 0/-1 | sim 335 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4157 4156 pause sel 2 ui 0/-1 | sim 336 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 4157 4156 sim 336 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 4159 4158 pause sel 2 ui 0/-1 | sim 337 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 4160 4159 f 16 p 86568 v 282873 t 0 l 0 | vert 8bcc2367 tex 00000000 2d 00000000 state 124ede40
+A 4160 4159 n 5520 abs 54662132 h 5782b2ad
+M 4161 4160 pause sel 2 ui 0/-1 | sim 338 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4163 4162 pause sel 2 ui 0/-1 | sim 339 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4165 4164 pause sel 2 ui 0/-1 | sim 340 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4167 4166 pause sel 2 ui 0/-1 | sim 341 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4169 4168 pause sel 2 ui 0/-1 | sim 342 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4171 4170 pause sel 2 ui 0/-1 | sim 343 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4173 4172 pause sel 2 ui 0/-1 | sim 344 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4175 4174 pause sel 2 ui 0/-1 | sim 345 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4177 4176 pause sel 2 ui 0/-1 | sim 346 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4179 4178 pause sel 2 ui 0/-1 | sim 347 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4181 4180 pause sel 2 ui 0/-1 | sim 348 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4183 4182 pause sel 2 ui 0/-1 | sim 349 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4185 4184 pause sel 2 ui 0/-1 | sim 350 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4187 4186 pause sel 2 ui 0/-1 | sim 351 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4189 4188 pause sel 2 ui 0/-1 | sim 352 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 4189 4188 sim 352 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 4191 4190 pause sel 2 ui 0/-1 | sim 353 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 4192 4191 f 16 p 86416 v 282385 t 0 l 0 | vert 5e21753a tex 00000000 2d 00000000 state 124ede40
+A 4192 4191 n 5520 abs 46996508 h 14431bfb
+M 4193 4192 pause sel 2 ui 0/-1 | sim 354 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4195 4194 pause sel 2 ui 0/-1 | sim 355 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4197 4196 pause sel 2 ui 0/-1 | sim 356 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4199 4198 pause sel 2 ui 0/-1 | sim 357 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4201 4200 pause sel 2 ui 0/-1 | sim 358 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4203 4202 pause sel 2 ui 0/-1 | sim 359 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4205 4204 pause sel 2 ui 0/-1 | sim 360 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4207 4206 pause sel 2 ui 0/-1 | sim 361 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4209 4208 pause sel 2 ui 0/-1 | sim 362 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4211 4210 pause sel 2 ui 0/-1 | sim 363 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4213 4212 pause sel 2 ui 0/-1 | sim 364 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4215 4214 pause sel 2 ui 0/-1 | sim 365 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4217 4216 pause sel 2 ui 0/-1 | sim 366 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4219 4218 pause sel 2 ui 0/-1 | sim 367 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4221 4220 pause sel 2 ui 0/-1 | sim 368 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 4221 4220 sim 368 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 4223 4222 pause sel 2 ui 0/-1 | sim 369 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 4224 4223 f 16 p 86588 v 282899 t 0 l 0 | vert cb470c13 tex 00000000 2d 00000000 state 124ede40
+A 4224 4223 n 5504 abs 44157306 h 6c2e4ea6
+M 4225 4224 pause sel 2 ui 0/-1 | sim 370 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4227 4226 pause sel 2 ui 0/-1 | sim 371 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4229 4228 pause sel 2 ui 0/-1 | sim 372 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4231 4230 pause sel 2 ui 0/-1 | sim 373 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4233 4232 pause sel 2 ui 0/-1 | sim 374 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4235 4234 pause sel 2 ui 0/-1 | sim 375 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4237 4236 pause sel 2 ui 0/-1 | sim 376 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4239 4238 pause sel 2 ui 0/-1 | sim 377 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4241 4240 pause sel 2 ui 0/-1 | sim 378 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4243 4242 pause sel 2 ui 0/-1 | sim 379 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4245 4244 pause sel 2 ui 0/-1 | sim 380 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4247 4246 pause sel 2 ui 0/-1 | sim 381 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4249 4248 pause sel 2 ui 0/-1 | sim 382 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4251 4250 pause sel 2 ui 0/-1 | sim 383 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4253 4252 pause sel 2 ui 0/-1 | sim 384 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 4253 4252 sim 384 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 4255 4254 pause sel 2 ui 0/-1 | sim 385 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 4256 4255 f 16 p 86751 v 283472 t 0 l 0 | vert f1f70aed tex 00000000 2d 00000000 state 4a407052
+A 4256 4255 n 5520 abs 44866030 h c6135bd9
+M 4257 4256 pause sel 2 ui 0/-1 | sim 386 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4259 4258 pause sel 2 ui 0/-1 | sim 387 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4261 4260 pause sel 2 ui 0/-1 | sim 388 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4263 4262 pause sel 2 ui 0/-1 | sim 389 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4265 4264 pause sel 2 ui 0/-1 | sim 390 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4267 4266 pause sel 2 ui 0/-1 | sim 391 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4269 4268 pause sel 2 ui 0/-1 | sim 392 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4271 4270 pause sel 2 ui 0/-1 | sim 393 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4273 4272 pause sel 2 ui 0/-1 | sim 394 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4275 4274 pause sel 2 ui 0/-1 | sim 395 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4277 4276 pause sel 2 ui 0/-1 | sim 396 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4279 4278 pause sel 2 ui 0/-1 | sim 397 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4281 4280 pause sel 2 ui 0/-1 | sim 398 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4283 4282 pause sel 2 ui 0/-1 | sim 399 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4285 4284 pause sel 2 ui 0/-1 | sim 400 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+C 4285 4284 sim 400 n 8 | 0 0 19 7 0 0.000000 -66.036400 3.065821 -54.239635 | 1 0 16 6 0 0.000000 -53.179165 3.356006 -46.881840 | 2 0 13 5 0 0.000000 -38.149204 3.650354 -48.373661 | 3 0 10 4 0 0.000000 -27.425001 4.054883 -37.764687 | 4 0 7 3 0 0.000000 -12.298864 4.170529 -37.885361 | 5 0 4 2 0 0.000000 -2.207798 4.346842 -26.729658 | 6 0 1 1 0 0.000000 12.879418 4.474754 -26.116077 | 7 0 0 0 0 0.000000 15.678574 4.597923 -21.364319
+M 4287 4286 pause sel 2 ui 0/-1 | sim 401 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 4288 4287 f 16 p 87968 v 288285 t 0 l 0 | vert 9e1e986d tex 00000000 2d 00000000 state bf2f6880
+A 4288 4287 n 5504 abs 52706592 h 29900d26
+M 4289 4288 pause sel 2 ui 0/-1 | sim 402 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4291 4290 pause sel 2 ui 0/-1 | sim 403 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4293 4292 pause sel 2 ui 0/-1 | sim 404 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4295 4294 pause sel 2 ui 0/-1 | sim 405 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4297 4296 pause sel 2 ui 0/-1 | sim 406 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4299 4298 pause sel 2 ui 0/-1 | sim 407 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4301 4300 pause sel 2 ui 0/-1 | sim 408 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4303 4302 pause sel 2 ui 0/-1 | sim 409 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4305 4304 pause sel 2 ui 0/-1 | sim 410 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4307 4306 pause sel 2 ui 0/-1 | sim 411 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4309 4308 pause sel 2 ui 0/-1 | sim 412 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4311 4310 pause sel 2 ui 0/-1 | sim 413 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4313 4312 pause sel 2 ui 0/-1 | sim 414 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4315 4314 pause sel 100 ui 0/-1 | sim 414 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 4320 4319 f 17 p 79825 v 258324 t 131072 l 0 | vert 9eac5d3b tex 013c64dd 2d 00000000 state d7197d41
+A 4320 4319 n 5520 abs 38463020 h 658df9a3
+R 4352 4351 f 16 p 41658 v 122966 t 0 l 0 | vert dd26c881 tex 00000000 2d 00000000 state 2c34bac6
+A 4352 4351 n 5504 abs 0 h 590c15c5
+M 4379 4378 pause sel 3 ui 0/-1 | sim 414 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 4384 4383 f 16 p 34263 v 101529 t 0 l 0 | vert 26d2c9d7 tex 00000000 2d 00000000 state f6ce5d0f
+A 4384 4383 n 5520 abs 0 h 1005e2c5
+M 4395 4394 pause sel 3 ui 1/3 | sim 414 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4407 4406 pause sel 3 ui 1/2 | sim 414 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 4416 4415 f 16 p 30081 v 89608 t 0 l 0 | vert aa66010d tex 00000000 2d 00000000 state f30807f1
+A 4416 4415 n 5504 abs 0 h 590c15c5
+M 4423 4422 pause sel 3 ui 1/1 | sim 414 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+M 4435 4434 pause sel 3 ui 1/0 | sim 414 over 0 lap 0 node 19 speed 0.000000 pos -66.036400 -54.239635
+R 4448 4447 f 16 p 29408 v 88185 t 0 l 0 | vert 0e148243 tex 00000000 2d 00000000 state d437e74f
+A 4448 4447 n 5520 abs 0 h 1005e2c5
+F config.dat 172af2ac84feebf7f4c6632e353ed380 6308

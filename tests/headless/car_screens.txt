@@ -1,0 +1,129 @@
+# car_screens (spec A09 T06): the screens of the car and the others race.txt does not open, by focus/click/answer.
+# - setup -> credits (setup's B00: flags=0x1 in setup.mnu, but selectable): the credits roll, the mode list, pause.
+# - main -> car1 (#3): the transmission; the colour button; the colour list opened with Enter, its last item (the
+#   custom colour) opens the colour picker (seg069 colpick), where the arrows move and Enter takes, Esc leaves.
+#   cedbasic (the car's tuning, seg035 cartune): seven sliders and cancel; one slider and done; default (its dialog:
+#   button 0, Yes) and done. compare: its list (#1) turns into compare2 (fe_compare2_screen_update, g_cmpclass), with
+#   its two lists. showcase: the stats list, interior (the zoom slider); interior's escape goes back to showcase.
+# - main -> location -> records: the laps list.
+# - Not selectable here, so left out: car1's CONVERTIBLE_OPT and records' MMB00. Then the exit, as options.txt.
+
+# setup -> credits
+waitmenu setup
+click B00
+waitmenu credits
+wait 3000
+focus CREDITMODE
+key right
+wait 2000
+click PAUSE
+wait 1000
+click escape
+waitmenu setup
+
+# single race, main -> car1: transmission, colour, the colour picker
+click B01
+waitui
+answer 0
+waitmenu main
+click #3
+waitmenu car1
+click #2
+click CAR_COLOR_CHANGE_BUTTON
+wait 1000
+focus CAR_COLOR_SELECT_P1
+key enter
+wait 500
+key down 12
+wait 500
+key enter
+wait 1000
+key right 3
+key down 2
+wait 500
+key enter
+wait 1000
+key esc
+wait 1000
+
+# cedbasic: sliders and cancel; one slider and done; default and done
+click CE_EDITP1
+waitmenu cedbasic
+focus CE_ENGINETUNE
+key right 2
+focus CE_BRAKEBAL
+key left 2
+focus CE_STEERINGSPD
+key right
+focus CE_BGRRATS
+key left
+focus CE_SUSPENSION
+key right
+focus CE_AERODYN
+key left
+focus CE_TIRES
+key right
+click CEB_CANCEL
+waitmenu car1
+click CE_EDITP1
+waitmenu cedbasic
+focus CE_ENGINETUNE
+key right 3
+click CEB_DONE
+waitmenu car1
+click CE_EDITP1
+waitmenu cedbasic
+click CEB_DEFAULT
+waitui
+answer 0
+waitui off
+click CEB_DONE
+waitmenu car1
+
+# compare -> compare2, showcase -> interior
+click carcompare
+waitmenu compare
+click #1
+waitmenu compare2
+click #24
+click #26
+wait 500
+click escape
+waitmenu car1
+click showcase
+waitmenu showcase
+click statschoiceb
+wait 500
+click interior
+waitmenu interior
+focus ZoomSlider
+key right 3
+wait 1000
+click escape
+waitmenu showcase
+click escape
+waitmenu car1
+click escape
+waitmenu main
+
+# location -> records
+click MAIN_LOCATION_BUTTON
+waitmenu location
+click >records
+waitmenu records
+click RECORDS_LAPBUT
+wait 500
+click escape
+waitmenu location
+click escape
+waitmenu main
+
+# quit the game
+click exitprogram
+waitui
+answer 0
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

@@ -1,0 +1,15 @@
+# focus/click/answer (spec A09 review 1): answer on a message box (ui mode 2, no buttons: [Purchase your initial
+# car!] after a new profile, as save_names.txt) must fail with exit code 3. Not in the network.
+waitmenu setup
+click SETUP_CIRCUITRACING
+waitui
+key backspace 20
+key x
+key y
+key z
+wait 300
+answer 1
+waitmenu Cr_show
+waitui
+answer 0
+kill 0

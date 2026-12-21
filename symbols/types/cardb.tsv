@@ -1,0 +1,112 @@
+struct	offset	type	name	confidence	evidence
+CarRecord	size	0x3bc		high	car database entry (one per car folder), mem_alloc(0x3bc)+memset in cardb_load_all_cars (0x473d20); copied from fedata.* / car.VIV via 0xef dwords after a 2-byte header; singly linked list g_cardb_car_list
+CarRecord	0x0	CarRecord*	next	high	list link: cardb_list_next, cardb_list_append, cardb_list_unlink, cardb_reload_cars (*p = next)
+CarRecord	0x4	CarStringTable	string_table	high	cardb_get_string/cardb_stringtable_get take rec+4; cardb_init_stringtable fills count/data/offsets at +4/+8/+0xc after the file copy
+CarRecord	0x10	char[256]	name	high	cardb_get_display_name returns rec+0x10; cardb_compare_by_name strcmp; cardb_cur_set_name sprintf(rec+0x10,fmt,0x100); load copies string #2 here
+CarRecord	0x110	char[256]	folder_name	high	cardb_get_folder_name; cardb_build_car_dir_path; load compares with stricmp to the Cars subdir name and stores it
+CarRecord	0x210	char[256]	folder_name_copy	low	cardb_load_all_cars stores the folder name here too; no reader seen
+CarRecord	0x310	char[4]	type_tag	low	cardb_load_all_cars strncpy 4 bytes from "car" literal at 0x594521
+CarRecord	0x315	char[7]	alt_name	low	cardb_get_alt_name returns rec+0x315; load copies the file's original +0x110 string there (up to 7 bytes before id)
+CarRecord	0x31c	int	id	high	car id 0..0x31 (cardb_get_id_ptr returns rec+0x31c, cardb_id_ptr_to_index, cardb_is_locked, cardb_cur_set_id); id->index map g_cardb_id_to_index
+CarRecord	0x320	int	unk_320	low	cardb_get_field_320 (event requirement type 4 compares it)
+CarRecord	0x324	short[2]	user_value_a	medium	cardb_get_user_value_a/set (which 0/1); saved/loaded in car .FEC prefs by cardb_write_prefs_file/read_prefs_body
+CarRecord	0x328	short[2]	user_value_b	medium	cardb_get_user_value_b/set (which 0/1); written first in prefs file
+CarRecord	0x32c	int	color_count	high	cardb_load_car_colors stores count from mrc_load_viv_car_colors; cardb_get_color_count returns +1 (user slot)
+CarRecord	0x330	uchar[64]	colors_rgba	high	16 RGBA paint colors read from car.fce (mrc_load_viv_car_colors, 0x10 entries); cardb_get_color_rgba idx*4+0x330..0x333
+CarRecord	0x370	uchar[8]	user_colors_rgba	high	2 user RGBA slots; cardb_get_color_rgba/cardb_set_user_color slot*4+0x370; prefs file writes 8 bytes
+CarRecord	0x378	uint	flags	high	bit tests in cardb_flag_0x* accessors, cardb_is_locked (bit0), cardb_reload_cars (bit 8 = user car), cardb_cur_set_flags; load sets bits 4,8,0x10,0x20 on +0x379
+CarRecord	0x37c	uint	unk_37c	low	low nibble set from the 2-byte file header (load) and returned by cardb_get_flags_low_nibble
+CarRecord	0x380	int	class_id	high	cardb_get_class; bucket key in cardb_build_class_lists; cardb_cur_set_class
+CarRecord	0x384	short	unk_384	low	cardb_get_field_384 (0x80 when missing); used as rotation by the car viewer
+CarRecord	0x386	char	marker	medium	load requires '\n' here else the record is rejected
+CarRecord	0x387	uchar[20]	stats	high	stat bytes at stat*4+level (levels 0..3, stats 0..4): cardb_get_stat_scaled; load forces level monotonic non-decreasing
+CarRecord	0x39c	int[4]	price	medium	cardb_get_field_39c(car,n) reads int at n*4; [0] used as price (career money checks 0x464480 etc)
+CarRecord	0x3ac	vec3	fce_dims	medium	dimensions vec3 (default 2.0/1.5/5.0) copied from car.fce +0x4c by mrc_load_viv_car_colors; cardb_get_color_table_ptr returns it; becomes RacerSetup.dims (half extents)
+CarRecord	0x3b8	char	unk_3b8	low	cardb_get_field_3b8 returns it
+CarRecord	0x3b9	uchar	unk_3b9	low	cardb_get_field_3b9 returns it; cardb_cur_set_3b9
+CarStringTable	size	0xc		medium	string table header embedded at CarRecord+4; count from file offset 0x3be, offsets table at file+0x3c0; cardb_init_stringtable/cardb_stringtable_get
+CarStringTable	0x0	short	count	high	cardb_stringtable_get: n < count; cardb_get_string
+CarStringTable	0x4	void*	data	high	raw fedata buffer (mem_alloc local_50+1) freed by cardb_free_stringtable
+CarStringTable	0x8	int*	offsets	high	cardb_stringtable_get returns data + offsets[n]; set to data+0x3c0
+CarPerf	size	0x464		high	car performance/physics block parsed from Carp.txt by cfgtbl_parse_text (table 0x5bd414, 81 keys, defaults block 0x119 dwords); array of 16 at 0x66cad8 (memset 0x4640 in carsetup_setup_all_cars); Car+0x474 points at it
+CarPerf	0x0	int	serial_number	high	parsed from Carp.txt key 'Serial Number' (cfgtbl table 0x5bd414 entry 0)
+CarPerf	0x4	int	car_classification	high	parsed from Carp.txt key 'Car Classification' (cfgtbl table 0x5bd414 entry 1)
+CarPerf	0x8	float	mass	high	parsed from Carp.txt key 'mass [kg]' (cfgtbl table 0x5bd414 entry 2); rbody_init (0x4448d0) uses it as mass and in cardyn_apply_tuning vel->rpm
+CarPerf	0xc	int	gear_count	high	parsed from Carp.txt key 'number of gears (reverse + neutral + forward gears)' (cfgtbl table 0x5bd414 entry 3); loop bound over gear arrays in cardyn_apply_tuning_to_car_params; 0x40d2e0 uses it (reve
+CarPerf	0x10	int	gear_count_auto	high	parsed from Carp.txt key 'number of gears (automatic, r, n, forward)' (cfgtbl table 0x5bd414 entry 4); copied over gear_count when automatic (cardyn_apply_tuning_to_car_params)
+CarPerf	0x14	int	shift_delay	high	parsed from Carp.txt key 'gear shift delay (ticks)' (cfgtbl table 0x5bd414 entry 5); 0x40d2e0 copies to car shift timer +0x5d8
+CarPerf	0x18	int[8]	shift_blip_rpm	high	parsed from Carp.txt key 'shift blip in rpm (size 8)' (cfgtbl table 0x5bd414 entry 6)
+CarPerf	0x38	int[8]	brake_blip_rpm	high	parsed from Carp.txt key 'brake blip in rpm (size 8)' (cfgtbl table 0x5bd414 entry 7)
+CarPerf	0x98	float[8]	vel_to_rpm_ratio	high	parsed from Carp.txt key 'velocity to rpm ratio (size 8)' (cfgtbl table 0x5bd414 entry 8); per-gear table; scaled by tuning +0x48 and used for car rpm ratios (cardyn_apply_tuning_to_car_params, 0x40d2
+CarPerf	0xb8	float[8]	vel_to_rpm_ratio_auto	high	parsed from Carp.txt key 'velocity to rpm ratio automatic(size 8)' (cfgtbl table 0x5bd414 entry 9)
+CarPerf	0x58	float[8]	gear_ratios	high	parsed from Carp.txt key 'gear ratios (size 8)' (cfgtbl table 0x5bd414 entry 10); overwritten by automatic table when auto (cardyn_apply_tuning_to_car_params)
+CarPerf	0x78	float[8]	gear_ratios_auto	high	parsed from Carp.txt key 'gear ratios automatic (size 8)' (cfgtbl table 0x5bd414 entry 11)
+CarPerf	0xd8	float[8]	gear_efficiency	high	parsed from Carp.txt key 'gear efficiency (size 8)' (cfgtbl table 0x5bd414 entry 12); overwritten by automatic table when auto; clamped >=1 in some modes
+CarPerf	0xf8	float[8]	gear_efficiency_auto	high	parsed from Carp.txt key 'gear efficiency automatic (size 8)' (cfgtbl table 0x5bd414 entry 13)
+CarPerf	0x118	float[21]	torque_curve	high	parsed from Carp.txt key 'torque curve (size 21) in 500 rpm increments' (cfgtbl table 0x5bd414 entry 14); 21 entries per 500 rpm; cardyn_lookup_engine_torque reads it; cardyn_apply_tuning scales it
+CarPerf	0x16c	float	final_gear	high	parsed from Carp.txt key 'final gear' (cfgtbl table 0x5bd414 entry 15); overwritten by final_gear_auto when auto (cardyn_apply_tuning_to_car_params)
+CarPerf	0x170	float	final_gear_auto	high	parsed from Carp.txt key 'final gear automatic' (cfgtbl table 0x5bd414 entry 16)
+CarPerf	0x174	int	engine_min_rpm	high	parsed from Carp.txt key 'engine minimum rpm' (cfgtbl table 0x5bd414 entry 17); used with redline to derive torque-table bound in cardyn_apply_tuning_to_car_params
+CarPerf	0x178	int	engine_redline_rpm	high	parsed from Carp.txt key 'engine redline in rpm' (cfgtbl table 0x5bd414 entry 18); rpm limit: 0x40d2e0, tachometer hud_draw_tachometer, cardyn_apply_tuning
+CarPerf	0x17c	float	max_velocity	high	parsed from Carp.txt key 'maximum velocity of car [m/s]' (cfgtbl table 0x5bd414 entry 19); scaled by tuning +0x48/+0x50/+0x3c in cardyn_apply_tuning_to_car_params; copied to top_speed_cap first
+CarPerf	0x180	float	top_speed_cap	high	parsed from Carp.txt key 'top speed cap [m/s]' (cfgtbl table 0x5bd414 entry 20); speed cap read by 0x403430, 0x40d910, hud 0x4d3250; initialised from max_velocity; adjusted by tuning +0x40
+CarPerf	0x184	float	front_drive_ratio	high	parsed from Carp.txt key 'front drive ratio' (cfgtbl table 0x5bd414 entry 21); 0x40d910 uses in steering/slip calc
+CarPerf	0x188	uchar	abs_enabled	high	parsed from Carp.txt key 'Uses Antilock Brake System' (cfgtbl table 0x5bd414 entry 22)
+CarPerf	0x18c	float	max_brake_decel	high	parsed from Carp.txt key 'maximum braking deceleration' (cfgtbl table 0x5bd414 entry 23); 0x40d550 braking decel
+CarPerf	0x190	float	front_brake_bias	high	parsed from Carp.txt key 'front bias brake ratio' (cfgtbl table 0x5bd414 entry 24); adjusted by tuning +0x40 (brake balance), clamped, in cardyn_apply_tuning_to_car_params
+CarPerf	0x194	uchar[8]	gas_inc_curve	high	parsed from Carp.txt key 'gas increasing curve' (cfgtbl table 0x5bd414 entry 25)
+CarPerf	0x19c	uchar[8]	gas_dec_curve	high	parsed from Carp.txt key 'gas decreasing curve' (cfgtbl table 0x5bd414 entry 26)
+CarPerf	0x1a4	float[8]	brake_inc_curve	high	parsed from Carp.txt key 'brake increasing curve' (cfgtbl table 0x5bd414 entry 27)
+CarPerf	0x1c4	float[8]	brake_dec_curve	high	parsed from Carp.txt key 'brake decreasing curve' (cfgtbl table 0x5bd414 entry 28)
+CarPerf	0x1e4	float	wheel_base	high	parsed from Carp.txt key 'wheel base' (cfgtbl table 0x5bd414 entry 29)
+CarPerf	0x1e8	float	front_grip_bias	high	parsed from Carp.txt key 'front grip bias' (cfgtbl table 0x5bd414 entry 30); scaled by tuning +0x44 and clamped in cardyn_apply_tuning_to_car_params
+CarPerf	0x1ec	int	power_steering	high	parsed from Carp.txt key 'power steering (boolean)' (cfgtbl table 0x5bd414 entry 31); 0x4c0cb0 tests nonzero (force feedback)
+CarPerf	0x1f0	float	min_steer_accel	high	parsed from Carp.txt key 'minimum steering acceleration' (cfgtbl table 0x5bd414 entry 32); scaled by tuning +0x44 in cardyn_apply_tuning_to_car_params
+CarPerf	0x1f4	float	turn_in_ramp	high	parsed from Carp.txt key 'turn in ramp' (cfgtbl table 0x5bd414 entry 33)
+CarPerf	0x1f8	float	turn_out_ramp	high	parsed from Carp.txt key 'turn out ramp' (cfgtbl table 0x5bd414 entry 34)
+CarPerf	0x1fc	float	lateral_grip_mult	high	parsed from Carp.txt key 'lateral acceleration grip multiplier' (cfgtbl table 0x5bd414 entry 35); 0x40e610/0x40ee90 lateral grip
+CarPerf	0x200	float	understeer_gradient	high	parsed from Carp.txt key 'understeer gradient' (cfgtbl table 0x5bd414 entry 36); 0x40e610 area (parsed key id 0x50)
+CarPerf	0x204	float	aero_downforce_mult	high	parsed from Carp.txt key 'aerodynamic downforce multiplier' (cfgtbl table 0x5bd414 entry 37); scaled by tuning +0x50 in cardyn_apply_tuning_to_car_params
+CarPerf	0x208	float	gas_off_factor	high	parsed from Carp.txt key 'gas off factor' (cfgtbl table 0x5bd414 entry 38)
+CarPerf	0x20c	float	g_transfer_factor	high	parsed from Carp.txt key 'g transfer factor' (cfgtbl table 0x5bd414 entry 39); scaled by tuning +0x4c and clamped; 0x40d910 uses
+CarPerf	0x210	float	turning_circle_radius	high	parsed from Carp.txt key 'turning circle radius' (cfgtbl table 0x5bd414 entry 40); adjusted by tuning +0x44; 0x40d6b0 uses
+CarPerf	0x214	int[3]	tire_specs_front	high	parsed from Carp.txt key 'tire specs front' (cfgtbl table 0x5bd414 entry 41)
+CarPerf	0x220	int[3]	tire_specs_rear	high	parsed from Carp.txt key 'tire specs rear' (cfgtbl table 0x5bd414 entry 42)
+CarPerf	0x22c	float	tire_wear	high	parsed from Carp.txt key 'tire wear' (cfgtbl table 0x5bd414 entry 43)
+CarPerf	0x230	float	slide_multiplier	high	parsed from Carp.txt key 'Slide Multiplier' (cfgtbl table 0x5bd414 entry 44)
+CarPerf	0x234	float	spin_velocity_cap	high	parsed from Carp.txt key 'Spin Velocity Cap' (cfgtbl table 0x5bd414 entry 45)
+CarPerf	0x238	float	slide_velocity_cap	high	parsed from Carp.txt key 'Slide Velocity Cap' (cfgtbl table 0x5bd414 entry 46)
+CarPerf	0x23c	int	slide_assist_factor	high	parsed from Carp.txt key 'Slide Assistance Factor' (cfgtbl table 0x5bd414 entry 47)
+CarPerf	0x240	int	push_factor	high	parsed from Carp.txt key 'Push Factor' (cfgtbl table 0x5bd414 entry 48)
+CarPerf	0x244	float	low_turn_factor	high	parsed from Carp.txt key 'Low Turn Factor (the lower the figure, the better the turn)' (cfgtbl table 0x5bd414 entry 49)
+CarPerf	0x248	float	high_turn_factor	high	parsed from Carp.txt key 'High Turn Factor (the lower the figure, the better the turn)' (cfgtbl table 0x5bd414 entry 50)
+CarPerf	0x24c	float	pitch_roll_factor	high	parsed from Carp.txt key 'pitch roll factor' (cfgtbl table 0x5bd414 entry 51); 0x4494b0/0x44bd80 body pitch/roll; divided by tuning in apply_tuning
+CarPerf	0x250	float	road_bumpiness	high	parsed from Carp.txt key 'road bumpiness factor' (cfgtbl table 0x5bd414 entry 52); 0x4493f0 road bump amplitude
+CarPerf	0x254	int	spoiler_type	high	parsed from Carp.txt key 'spoiler function type' (cfgtbl table 0x5bd414 entry 53)
+CarPerf	0x258	float	spoiler_speed	high	parsed from Carp.txt key 'spoiler activation speed [m/s]' (cfgtbl table 0x5bd414 entry 54)
+CarPerf	0x25c	int	gradual_turn_cutoff	high	parsed from Carp.txt key 'gradual turn cutoff' (cfgtbl table 0x5bd414 entry 55)
+CarPerf	0x260	int	medium_turn_cutoff	high	parsed from Carp.txt key 'medium turn cutoff' (cfgtbl table 0x5bd414 entry 56)
+CarPerf	0x264	int	sharp_turn_cutoff	high	parsed from Carp.txt key 'sharp turn cutoff' (cfgtbl table 0x5bd414 entry 57)
+CarPerf	0x268	float	medium_turn_speed_mod	high	parsed from Carp.txt key 'medium turn speed modifier' (cfgtbl table 0x5bd414 entry 58)
+CarPerf	0x26c	float	sharp_turn_speed_mod	high	parsed from Carp.txt key 'sharp turn speed modifier' (cfgtbl table 0x5bd414 entry 59)
+CarPerf	0x270	float	extreme_turn_speed_mod	high	parsed from Carp.txt key 'extreme turn speed modifier' (cfgtbl table 0x5bd414 entry 60)
+CarPerf	0x274	int	subdivide_level	high	parsed from Carp.txt key 'subdivide level' (cfgtbl table 0x5bd414 entry 61)
+CarPerf	0x278	float	camera_arm	high	parsed from Carp.txt key 'camera arm' (cfgtbl table 0x5bd414 entry 62); 0x43e7d0 camera distance
+CarPerf	0x27c	float	body_damage	high	parsed from Carp.txt key 'Body Damage' (cfgtbl table 0x5bd414 entry 63)
+CarPerf	0x280	float	engine_damage	high	parsed from Carp.txt key 'Engine Damage' (cfgtbl table 0x5bd414 entry 64)
+CarPerf	0x284	float	suspension_damage	high	parsed from Carp.txt key 'Suspension Damage' (cfgtbl table 0x5bd414 entry 65)
+CarPerf	0x288	float	engine_tuning	high	parsed from Carp.txt key 'Engine Tuning' (cfgtbl table 0x5bd414 entry 66)
+CarPerf	0x28c	float	brake_balance	high	parsed from Carp.txt key 'Brake Balance' (cfgtbl table 0x5bd414 entry 67)
+CarPerf	0x290	float	steering_speed	high	parsed from Carp.txt key 'Steering Speed' (cfgtbl table 0x5bd414 entry 68)
+CarPerf	0x294	float	gear_rat_factor	high	parsed from Carp.txt key 'Gear Rat Factor' (cfgtbl table 0x5bd414 entry 69)
+CarPerf	0x298	float	suspension_stiffness	high	parsed from Carp.txt key 'Suspension Stiffness' (cfgtbl table 0x5bd414 entry 70)
+CarPerf	0x29c	float	aero_factor	high	parsed from Carp.txt key 'Aero Factor' (cfgtbl table 0x5bd414 entry 71)
+CarPerf	0x2a0	float	tire_factor	high	parsed from Carp.txt key 'Tire Factor' (cfgtbl table 0x5bd414 entry 72)
+CarPerf	0x2a4	float[14]	ai_acc0	high	parsed from Carp.txt key 'AI ACC0 acceleration table section' (cfgtbl table 0x5bd414 entry 73); AI acceleration table section 0, 14 floats; 0x40d910/0x40ee90/0x40f570 read +0x2a4 and following
+CarPerf	0x2dc	float[14]	ai_acc1	high	parsed from Carp.txt key 'AI ACC1 acceleration table section' (cfgtbl table 0x5bd414 entry 74)
+CarPerf	0x314	float[14]	ai_acc2	high	parsed from Carp.txt key 'AI ACC2 acceleration table section' (cfgtbl table 0x5bd414 entry 75)
+CarPerf	0x34c	float[14]	ai_acc3	high	parsed from Carp.txt key 'AI ACC3 acceleration table section' (cfgtbl table 0x5bd414 entry 76)
+CarPerf	0x384	float[14]	ai_acc4	high	parsed from Carp.txt key 'AI ACC4 acceleration table section' (cfgtbl table 0x5bd414 entry 77)
+CarPerf	0x3bc	float[14]	ai_acc5	high	parsed from Carp.txt key 'AI ACC5 acceleration table section' (cfgtbl table 0x5bd414 entry 78)
+CarPerf	0x3f4	float[14]	ai_acc6	high	parsed from Carp.txt key 'AI ACC6 acceleration table section' (cfgtbl table 0x5bd414 entry 79)
+CarPerf	0x42c	float[14]	ai_acc7	high	parsed from Carp.txt key 'AI ACC7 acceleration table section' (cfgtbl table 0x5bd414 entry 80)

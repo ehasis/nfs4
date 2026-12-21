@@ -1,0 +1,64 @@
+#! timeout 300
+#! channels MCRA
+# pursuit_getaway (spec R05 T05): Hot Pursuit, Getaway mode (PURSUIT_MODE_SELECTOR, g_pursuit 1; Enter on it moves
+# to the next mode: 0 Classic, 1 Getaway, 2 Time Trap), the player as the racer, driven by the AI (spec A02, mode 2):
+# the cops chase the racer until they arrest it (~42 s of race); the game replays the race, then the results.
+# As pursuit_auto.txt, with one Enter on PURSUIT_MODE_SELECTOR in main before racenow.
+# No channel F: a Getaway record (seg089 fe_update_race_standings, g_hp_table) keeps in its first field a pointer from
+# cardb_get_id_ptr, and config.dat saves it (offset 0xc2c); the heap address changes from run to run, in the
+# original too.
+
+autodrive 2
+
+# frontend: Hot Pursuit, Getaway (the dialog takes one key at a time)
+waitmenu setup
+select B01 20 left
+key enter
+waitui
+wait 500
+key down
+wait 600
+key enter
+waitmenu main
+select PURSUIT_MODE_SELECTOR 30 down
+wait 600
+key enter
+wait 1000
+select racenow 30 down
+key enter
+
+# the race: the AI drives until the race ends; then the game plays the race back
+waitrace
+waitreplay 900000
+waitsim 200
+
+# pause: quit the replay to the race results
+key esc
+select PSE_QUITBUTTON 10 right
+key enter
+waitui
+key up
+wait 600
+key up
+wait 600
+key up
+wait 600
+key enter
+
+# results: back to the main menu
+waitmenu postgame
+select escape 30 down
+key enter
+
+# frontend: quit the game
+waitmenu main
+select exitprogram 20 right
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

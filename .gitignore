@@ -1,0 +1,14 @@
+# Build output and the local toolchain (tools/toolenv.sh)
+/build/
+/ext/
+
+# Local data: the settings of this checkout (local.cfg.example) and backups of the game's SaveData
+/local.cfg
+/backups/
+
+# Tool leftovers
+__pycache__/
+*.pyc
+*.bak-*
+*.err
+/src/include/data/*.tmp

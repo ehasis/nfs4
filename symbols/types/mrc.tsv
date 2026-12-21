@@ -1,0 +1,73 @@
+struct	offset	type	name	confidence	evidence
+Mrc	size	0x2038		high	3D car model: .fce file image loaded as one blob; fixed 0x2038-byte header (template copy = 0x80e dwords in mrc_init_object), data tables at +0x2038+offset; alloc = file size
+Mrc	0x0	uint	magic	high	mrc_init_object: if *mrc != 0x101014 copies template header; mrc_init_header_template sets it
+Mrc	0x4	uint	polys	high	mrc_init_object allocs nPoly*0x84+nVert*4 and stores ptr; mrc_build_polys/queue_visible_polys index it; mrc_free_object frees it; R09b T09: the model is the .fce file image, so on x86-64 this pointer lives in the side vector of the model (D36, seg125 MRC_POLYS), and the type keeps the word
+Mrc	0x8	int	num_polys	high	mrc_init_object alloc size mrc[2]*0x84; mrc_light_vertices scratch = polys + num_polys*0x84
+Mrc	0xc	int	num_verts	high	mrc_save_base_geometry copies num_verts*12 bytes; damage state count
+Mrc	0x10	int	num_textures	high	mrc_init_object_tga requires ==1; mrc_build_car_textures loops it; handles stored at +0x1f38
+Mrc	0x14	int	verts_off	high	offset (from +0x2038) of vec3 vertex positions; mrc_get_part_size/scale_part_verts/save_base_geometry
+Mrc	0x18	int	normals_off	high	offset of vec3 normals; mrc_transform_part (normals), save_base_geometry
+Mrc	0x1c	int	faces_off	high	offset of 0x38-byte MrcFace table; mrc_build_polys, mrc_update_damage_poly_flags
+Mrc	0x20	int	proj_verts_off	high	offset of 0x20-byte MrcVertex array (projected verts); mrc_build_polys, mrc_transform_part dst
+Mrc	0x24	int	scratch_a_off	medium	vec3-per-vertex scratch: mrc_apply_damage_sphere (vec3_array_add dst), mrc_transform_part_flagged tmp
+Mrc	0x28	int	scratch_b_off	medium	vec3-per-vertex scratch for rotated normals: mrc_transform_part tmp, transform_part_flagged lit tmp
+Mrc	0x2c	int	base_verts_off	high	undamaged copy of vertices: mrc_save_base_geometry (+0x14->+0x2c), restore, apply_damage_sphere lerp source
+Mrc	0x30	int	base_normals_off	high	undamaged copy of normals: mrc_save_base_geometry (+0x18->+0x30)
+Mrc	0x34	int	damaged_verts_off	medium	damaged-shape vertices; mrc_apply_damage_sphere/apply_damage_state lerp base(+0x2c) to this by factor; mrc_scale_part_verts scales it
+Mrc	0x38	int	damaged_normals_off	medium	damaged-shape normals lerped in mrc_apply_damage_sphere/apply_damage_state
+Mrc	0x3c	int	damage_off	high	per-vertex float damage factor array; memclear in save/restore_base_geometry, mrc_save_damage_state copies it
+Mrc	0x40	int	vflags_off	high	per-vertex dword flags (bit0 = damaged), byte accessed; mrc_restore_base_geometry clears bit0, update_damage_poly_flags tests; transform_verts bit 4 = skip rotation
+Mrc	0x4c	vec3	dims	medium	template defaults 2.0,1.5,5.0 (mrc_init_header_template); mrc_load_viv_car_colors reads 12 bytes; +0x50/+0x54 used as height/length offset by car3d_draw_car, cardraw_calc_driver_offset, exhaust
+Mrc	0x58	int	num_dummies	high	mrc_find_dummy_by_name loop bound; car3d_add_all_lights; mrc_mirror_model_x
+Mrc	0x5c	vec3[16]	dummy_pos	high	dummy/light positions: car3d_transform_light_point model+0x5c+index*12; mrc_mirror_model_x negates x; 16 entries fit before +0x11c
+Mrc	0x11c	int	num_parts	high	mrc_find_part_by_name/classify/transform_all_parts loop bound
+Mrc	0x120	vec3[64]	part_pos	high	per-part origin: mrc_transform_all_parts passes +0x120+i*12; apply_damage_sphere; mirror negates x; 64 entries up to +0x420
+Mrc	0x420	int[64]	part_first_vert	high	mrc_build_polys/mrc_get_part_size/transform_part: first vertex index of part
+Mrc	0x520	int[64]	part_vert_count	high	mrc_get_part_size/scale_part_verts/transform_part: vertex count of part
+Mrc	0x620	int[64]	part_first_poly	high	mrc_build_polys/queue_visible_polys: first poly index of part
+Mrc	0x720	int[64]	part_poly_count	high	mrc_build_polys/queue_visible_polys/update_damage_poly_flags: poly count of part
+Mrc	0x820	int	num_colors	high	mrc_find_nearest_color loop bound; mrc_load_object_files color_index % this; dash_load copies it
+Mrc	0x824	uchar[64]	colors_hsva	medium	16 entries x 4 bytes (h,s,v,a) read by mrc_find_nearest_color/mrc_load_viv_car_colors (fread 0x40 at 0x824); car3d_pick_car_color
+Mrc	0x864	uint[16]	tint_table_a	medium	per color index 4-byte tint: mrc_tint_palette256/mrc_build_car_textures pass mrc+idx*4+0x864; dash_load copies 16 dwords
+Mrc	0x8a4	uint[16]	tint_table_b	medium	second tint table, same use (mrc+idx*4+0x8a4)
+Mrc	0x8e4	uint[16]	tint_table_c	medium	third tint table, same use (mrc+idx*4+0x8e4); dash_load copies 16 dwords
+Mrc	0xa28	MrcName[16]	dummy_names	high	mrc_find_dummy_by_name (strstr stride 0x40); car3d_add_s_lights/all_lights: first char = light kind (H/T/B/P/S), +4 digit size
+Mrc	0xe28	MrcName[64]	part_names	high	mrc_find_part_by_name (strcmp stride 0x40), mrc_classify_part_name, dash_parse_part_ranges
+Mrc	0x1f38	int[64]	texture_handles	high	mrc_build_car_textures stores mrc_alloc_texture handle at +0x1f38+i*4; mrc_init_object_tga; queue_visible_polys index by tex id; cardraw_load_fce_simple sets mrc[0x7ce]
+MrcName	size	0x40		high	fixed 64-byte name entry (part names at Mrc+0xe28, dummy names at Mrc+0xa28; stride 0x40 in strcmp/strstr loops)
+MrcName	0x0	char[64]	text	high	mrc_find_part_by_name strcmp; mrc_find_dummy_by_name strstr
+MrcVertex	size	0x20		high	projected/lit vertex record, array at Mrc+proj_verts_off+0x2038; stride 0x20 in mrc_build_polys, mrc_min_vertex_depth, mrc_set_vertex_colors
+MrcVertex	0x0	float	sx	high	clip_transform_project_verts dst[0]: screen x after projection
+MrcVertex	0x4	float	sy	high	clip_transform_project_verts dst[1]: screen y
+MrcVertex	0x8	float	depth	high	mrc_min_vertex_depth reads float at +8; clip_transform_project_verts dst[2]=z
+MrcVertex	0xc	float	inv_z	high	clip_transform_project_verts dst[3] = 1/z
+MrcVertex	0x10	uint	color	high	mrc_set_vertex_colors / mrc_light_vertices write lit ARGB; queue_visible_polys copies to poly colors
+MrcVertex	0x14	uint	clip_flags	medium	clip_transform_project_verts writes byte outcode (1/2/4/8 sides, 0x10 behind); mrc_build_polys clears dword; queue_visible_polys tests bytes
+MrcVertex	0x18	float	env_u	high	mrc_compute_env_uv writes +0x18
+MrcVertex	0x1c	float	env_v	high	mrc_compute_env_uv writes +0x1c
+MrcFace	size	0x38		high	file triangle record, table at Mrc+faces_off+0x2038, stride 0x38 in mrc_build_polys/mrc_update_damage_poly_flags
+MrcFace	0x0	ushort	tex_and_flags	medium	mrc_build_polys copies to poly+6 (low byte texture index, high byte flag bits)
+MrcFace	0x4	int	vert0	high	mrc_build_polys: vertex index *0x20 -> poly v0; update_damage_poly_flags uses it
+MrcFace	0x8	int	vert1	high	mrc_build_polys: poly v1
+MrcFace	0xc	int	vert2	high	mrc_build_polys: poly v2
+MrcFace	0x1c	ushort	flags	medium	mrc_build_polys tests bits 1,2,4,8 (remapped into poly flags); update_damage_poly_flags tests mask 0x3e0, 0x3c0; byte +0x1d bit 4
+MrcFace	0x20	float	u0	medium	mrc_build_polys copies to poly+0x20
+MrcFace	0x24	float	u1	medium	copied to poly+0x28
+MrcFace	0x28	float	u2	medium	copied to poly+0x30
+MrcFace	0x2c	float	v0	medium	copied to poly+0x24
+MrcFace	0x30	float	v1	medium	copied to poly+0x2c
+MrcFace	0x34	float	v2	medium	copied to poly+0x34
+MrcPoly	size	0x84		high	runtime poly record, array Mrc.polys (mem_alloc nPoly*0x84); stride 0x84 in mrc_build_polys, queue_visible_polys; mrc_copy_draw_list_to_temp copies 0x21 dwords
+MrcPoly	0x0	MrcPoly*	next	high	mrc_queue_visible_polys links draw list through first dword (g_mrc_draw_list_tail)
+MrcPoly	0x4	ushort	vert_count	medium	mrc_build_polys sets 3
+MrcPoly	0x6	uchar	tex_index	high	queue_visible_polys: (ushort&0xff&~0xc0)*4+0x1f38 handle lookup
+MrcPoly	0x7	uchar	flags	high	bit0 backface-skip, bit1 alpha color, bit2 no env, bit3 env alt color, 0x10 damaged, 0x20, 0x40 env on, 0x80 queued (mrc_build_polys/queue_visible_polys/update_damage_poly_flags)
+MrcPoly	0x8	MrcVertex*	v0	high	mrc_build_polys sets vertex pointer; mrc_queue_visible_polys uses
+MrcPoly	0xc	MrcVertex*	v1	high	mrc_build_polys
+MrcPoly	0x10	MrcVertex*	v2	high	mrc_build_polys
+MrcPoly	0x18	int	texture	high	queue_visible_polys: piVar6[6] = texture handle (or DAT_00823cac override if damaged)
+MrcPoly	0x20	float[6]	uv	medium	u0,v0,u1,v1,u2,v2 from MrcFace (mrc_build_polys); damage reset writes 0x20..0x34
+MrcPoly	0x40	uint[3]	colors	high	queue_visible_polys copies vertex colors (piVar6[0x10..0x12])
+MrcPoly	0x50	int	env_texture	medium	queue_visible_polys piVar6[0x14]=env_tex
+MrcPoly	0x54	float[6]	env_uv	medium	queue_visible_polys copies MrcVertex.env_u/env_v (piVar6[0x15..0x1a])
+MrcPoly	0x74	uint[3]	env_colors	medium	queue_visible_polys piVar6[0x1d..0x1f] = DAT_005bcffc/DAT_005bd008

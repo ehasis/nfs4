@@ -1,0 +1,16 @@
+# boot_movies: the game with its movies on (the opening FMVs, MAD decoding into the 2D buffer: channel R), up to the
+# setup menu, then out through exitprogram (Enter opens [Quit ...?] on No, left: Yes, Enter)
+#! ini NoMovies=0
+#! timeout 300
+
+waitmenu setup 240000
+select exitprogram 20 left
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

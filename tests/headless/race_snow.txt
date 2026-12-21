@@ -1,0 +1,47 @@
+# race_snow (spec A09 T05): a short single race on a snow track, with the weather on, changing the camera while it
+# runs. main -> location: the track list takes left/right (right 6 from the default Hills: Germany, Coastal, Park,
+# France, UK, Snowy); the weather button with Enter (on: the sky ini TrW.ini, whose [weather] type 2 is snow,
+# seg181 g_weather_kind 2). The headless log names the track and the weather when the race starts. The race: the
+# throttle through the countdown and ~10 s, C (the camera key of the defaults) four times; then the pause's quit to
+# the system, as race_quick.txt.
+
+# frontend: single race, main -> location: Snowy, weather on
+waitmenu setup
+click B01
+waitui
+answer 0
+waitmenu main
+click MAIN_LOCATION_BUTTON
+waitmenu location
+focus LOCATION_TRACKS_LIST
+key right 6
+wait 1000
+click LOCATION_WEATHER_BUTTON
+click racenow
+
+# race: throttle, the camera changed four times
+waitrace
+holdsim up 600
+key c
+holdsim up 120
+key c
+holdsim up 120
+key c
+holdsim up 120
+key c
+holdsim up 120
+
+# pause: quit to the system
+key esc
+waitmenu pause
+click PSE_QUITBUTTON
+waitui
+key up
+key enter
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after quit to system
+kill 4

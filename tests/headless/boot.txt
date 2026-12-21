@@ -1,0 +1,7 @@
+# boot: start, sit on the title / main menu, then close the window (abrupt exit path)
+log boot test
+wait 15000
+key enter
+wait 10000
+log closing
+close

@@ -1,0 +1,36 @@
+# split: split screen (setup B02 -> [Select race type:] on Single Race, Enter -> mainsplt -> racenow): two players,
+# two views. Only one of them drives: up is the throttle of car 1; car 0, the other player, takes no key tried
+# (w a q e i 8 shift ctrl space) and presumably its default is a game controller, which the headless mode has not
+# (no DirectInput), so it stays at the start. Then Esc -> pause -> PSE_QUITBUTTON ([Quit to:] on Cancel: up =
+# System) -> [Quit Need For Speed: High Stakes?] on No: left = Yes -> the game exits by itself with code 0.
+
+waitmenu setup
+select B02 20 left
+key enter
+waitui
+dismissui
+waitmenu mainsplt 30000
+wait 3000
+select racenow 20 left
+key enter
+
+# race: throttle of car 1 held through the start countdown, then ~10 s of driving
+waitrace 60000
+holdsim up 1200
+
+# pause: quit to the system
+key esc
+wait 2000
+select PSE_QUITBUTTON 10 right
+key enter
+waitui
+key up
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after the quit
+kill 4

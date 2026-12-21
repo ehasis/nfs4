@@ -1,0 +1,26 @@
+# focus/click/answer (spec A09 T02): the proof of the three kinds of target and of answer, on the path of options.txt.
+# Not in the network. Run: python -I tools/headless_run.py tests/headless/focus/proof.txt --det; exit code 0.
+# setup: click by codelink (B01, single race), then the dialog's button 0
+waitmenu setup
+click B01
+waitui
+answer 0
+# main: click by the screen the button leads to (its nextmenu); options: click by index (3, graphics)
+waitmenu main
+click >options
+waitmenu options
+click #3
+waitmenu graphics
+focus CARSHADE
+key right
+key esc
+waitmenu options
+key esc
+# quit: button 0 of the exit dialog is Yes (its default is No: options.txt presses left)
+waitmenu main
+click exitprogram
+waitui
+answer 0
+wait 10000
+log still running after exitprogram
+kill 4

@@ -1,0 +1,23 @@
+file	number	reason
+seg026.c	*	fixed point 16.16 (draw and fog distances)
+seg037.c	*	colour multipliers and masks
+seg043.c	*	float mantissa mask
+seg066.c	*	car list filter flag
+seg068.c	*	control codes (bindings)
+seg072.c	0x800000	tom de cor
+seg072.c	0xacffff	cor
+seg072.c	0x9dc2fb	cor
+seg081.c	*	car list filter flag
+seg088.c	*	cor
+seg094.c	*	cor
+seg098.c	*	cor
+seg110.c	0x800000	bits de FLT_MIN
+seg111.c	*	bits de FLT_MIN
+seg113.c	*	control codes (bindings)
+seg134.c	0x800000	video memory size
+seg218.c	*	bit do CPUID
+seg271.c	0x800000	window style (WS_BORDER)
+seg302.c	*	YUV table constants
+seg335.c	*	pixel masks
+seg380.c	*	bytes "ini"
+seg544.c	*	24-bit integer limit

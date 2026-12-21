@@ -1,0 +1,6 @@
+# local.cfg: the local settings of this checkout (copy this file to local.cfg; local.cfg is not in git).
+# tools/localcfg.py reads it.
+
+# The folder of your Need for Speed: High Stakes installation (nfs4.exe 4.50 with the Modern Patch, Data/, SaveData/).
+# Forward slashes work everywhere; on Linux (WSL) a Windows path is read as /mnt/<drive>/...
+game_dir = C:/Games/Need For Speed High Stakes

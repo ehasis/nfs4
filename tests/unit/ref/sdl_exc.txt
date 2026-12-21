@@ -1,0 +1,26 @@
+ok   probe: no debugger (run without one)
+ok   probe: SEH chain as before
+ok   probe again
+ok   access violation: one report
+ok   access violation: code and address
+ok   access violation: not a breakpoint
+ok   access violation: UnhandledExceptionFilter says execute
+ok   access violation: crash block, rest of fn not run
+ok   access violation: SEH chain as before
+ok   IsBadReadPtr inside: TRUE
+ok   IsBadReadPtr inside: handled inside, no report
+ok   breakpoint: reported as one
+ok   breakpoint: crash block
+ok   breakpoint: SEH chain as before
+ok   continue: reported
+ok   continue: RaiseException returned, no crash block
+ok   continue: SEH chain as before
+ok   nested: the inner guard takes it, the outer goes on
+ok   nested: SEH chain as before
+ok   registers and locals of the caller after 7 jumps back
+ok   7 reports, 7 crash blocks
+ok   NFS4SDL_TESTCRASH: write to address 0 reported
+ok   NFS4SDL_TESTCRASH: crash block, fn not run
+ok   no exception: fn runs, no report
+ok   end: SEH chain as before
+25 checks, 0 failed

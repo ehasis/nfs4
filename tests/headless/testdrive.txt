@@ -1,0 +1,68 @@
+# testdrive (spec R05 T05): the car screens of a single race, short (D13): car1 -> showcase (the car's details:
+# statschoiceb, then slides, the photo viewer) -> racenow from showcase, the test drive of the car, with the
+# throttle held (as race.txt) -> quit -> main -> exitprogram -> exit code 0.
+# setup -> B01 -> [Select race type:] on Single Race -> main -> entry 3 (no codelink) = car1 -> showcase ->
+# showcase: statschoiceb, slides (menu slides: Enter on prevslide, Esc back) -> racenow -> race -> Esc -> pause ->
+# PSE_QUITBUTTON ([Quit to:] 0 View Replay, 1 Race Results, 2 Main Menu, 3 System, 4 Cancel, opens on Cancel: up up =
+# Main Menu; then left Enter, as race.txt) -> main -> exitprogram
+
+# frontend: single race, the car screen
+waitmenu setup
+select B01 20 left
+key enter
+waitui
+key enter
+waitmenu main
+selectidx 3 30 down
+key enter
+waitmenu car1
+wait 1500
+
+# the showcase of the car: details and photos
+select showcase 30 down
+key enter
+waitmenu showcase
+wait 1500
+select statschoiceb 20 down
+key enter
+wait 1500
+select slides 20 down
+key enter
+waitmenu slides
+wait 1500
+key enter
+wait 1500
+key esc
+waitmenu showcase
+wait 1500
+
+# the test drive
+select racenow 20 down
+key enter
+waitrace
+holdsim up 1490
+
+# pause: quit the drive
+key esc
+select PSE_QUITBUTTON 10 right
+key enter
+waitui
+key up
+key up
+key enter
+key left
+key enter
+waitover
+
+# frontend: quit the game
+waitmenu main
+select exitprogram 20 right
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

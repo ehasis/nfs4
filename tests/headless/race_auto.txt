@@ -1,0 +1,47 @@
+#! timeout 300
+# race_auto: the single race of race.txt driven to the finish by the AI (spec A02, mode 2: the AI plans and a
+# controller drives through the player's input ring, on the player's physics; src/runtime/autodrive.c).
+# setup -> B01 -> main -> racenow -> race (every lap, no keys) -> the game replays the finished race -> Esc ->
+# pause -> PSE_QUITBUTTON ([Quit to:]: up up Enter, left Enter) -> main -> exitprogram (left Enter) -> exit code 0
+
+autodrive 2
+
+# frontend: single race
+waitmenu setup
+select B01 20 left
+key enter
+waitui
+key enter
+waitmenu main
+select racenow 20 left
+key enter
+
+# race: the AI drives every lap; after the finish line the game plays the race back
+waitrace
+waitreplay 900000
+waitsim 200
+
+# pause: quit the replay
+key esc
+select PSE_QUITBUTTON 10 right
+key enter
+waitui
+key up
+key up
+key enter
+key left
+key enter
+waitover
+
+# frontend: quit the game
+waitmenu main
+select exitprogram 20 right
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

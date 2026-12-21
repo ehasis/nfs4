@@ -1,0 +1,76 @@
+# options: the options screens of the single race (main -> Options, the button between racenow and exitprogram):
+# audio (sound effects volume down), graphics (car shading), HUD (speedometer), then out through exitprogram. The
+# new settings go to config.dat (channel F).
+# Navigation measured on the trace (channel M): entering the options screen nothing is highlighted (sel 100) and
+# left goes 14 12 11 10 6 5 4 3 2 1 0; the tabs are 0 audio, 1 controls, 2 camera, 3 graphics, 4 HUD. Back from a
+# sub-menu the screen animates the selection by itself and leaves it on a list box (11), where the arrows change
+# the value, so every tab is visited from a fresh entry: main -> Options -> tab -> change -> Esc -> Esc -> main.
+# The tabs without a codelink are reached with selectidx (it waits for the highlight, which reads 100 while moving).
+
+# frontend: single race
+waitmenu setup
+select B01 20 left
+key enter
+waitui
+key enter
+
+# audio: sound effects volume down three steps
+waitmenu main
+select racenow 20 left
+key right
+key enter
+waitmenu options
+select AudioB 20 left
+key enter
+waitmenu audio
+select ASLD_SOUNDFX 20 down
+key left 3
+key esc
+waitmenu options
+key esc
+
+# graphics: car shading
+waitmenu main
+select racenow 20 left
+key right
+key enter
+waitmenu options
+selectidx 3 20 left
+key enter
+waitmenu graphics
+select CARSHADE 20 down
+key right
+key esc
+waitmenu options
+key esc
+
+# HUD: speedometer (speedoButton is entry 7: showHudButton 5, showHudCascade 6 in the monitor log). The HUD screen
+# sweeps its selection over all entries when it opens (14 ticks a step, ~2 s, after ~0.3 s on 100): wait it out.
+waitmenu main
+select racenow 20 left
+key right
+key enter
+waitmenu options
+selectidx 4 20 left
+key enter
+waitmenu hud
+wait 3000
+selectidx 7 20 down
+key right
+key esc
+waitmenu options
+key esc
+
+# quit the game (main lands on the opponents list box here, where right changes the value: go by racenow)
+waitmenu main
+select racenow 20 left
+select exitprogram 20 right
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

@@ -1,0 +1,59 @@
+#! timeout 300
+# pursuit_auto (spec R05 T05): a Hot Pursuit race, the player as the racer the cops chase, driven to the finish by
+# the AI (spec A02, mode 2), and its results.
+# setup -> B01 -> [Select race type:] (0 Single Race, 1 Hot Pursuit, 2 Knockout, 3 Tournament, 4 Cancel): down,
+# Enter -> main (PURSUIT_MODE_SELECTOR as the menu leaves it) -> racenow -> race (every lap, ~266 s of race, two
+# repositions) -> the game replays it -> Esc -> pause -> PSE_QUITBUTTON -> [Quit to:] (0 Race Results, 1 Main Menu,
+# 2 System, 3 Cancel; opens on Cancel): up x3 = Race Results -> postgame -> Main Menu (codelink "escape Main_Menu")
+# -> main -> exitprogram -> exit code 0
+
+autodrive 2
+
+# frontend: Hot Pursuit (the dialog takes one key at a time)
+waitmenu setup
+select B01 20 left
+key enter
+waitui
+wait 500
+key down
+wait 600
+key enter
+waitmenu main
+select racenow 30 down
+key enter
+
+# the race: the AI drives every lap past the cops; after the finish line the game plays the race back
+waitrace
+waitreplay 900000
+waitsim 200
+
+# pause: quit the replay to the race results
+key esc
+select PSE_QUITBUTTON 10 right
+key enter
+waitui
+key up
+wait 600
+key up
+wait 600
+key up
+wait 600
+key enter
+
+# results: back to the main menu
+waitmenu postgame
+select escape 30 down
+key enter
+
+# frontend: quit the game
+waitmenu main
+select exitprogram 20 right
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

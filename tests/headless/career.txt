@@ -1,0 +1,54 @@
+# career: the circuit racing of the SaveData snapshot (its DB/ player): setup -> SETUP_CIRCUITRACING (Enter opens
+# [Please Select or Create Your Profile] on Load: Enter loads the player) -> mainCR -> CIRCUIT1 -> cr_circ (the car
+# model loads asynchronously: seg293, settled by the deterministic clock) -> B11 starts the race (B10 forfeits) ->
+# throttle -> Esc -> pause -> PSE_QUITBUTTON ([Quit to:] on Cancel: up up = Main Menu, Enter, then [Yes] with left)
+# -> cr_circ -> Esc -> mainCR -> out through exitprogram.
+
+waitmenu setup
+select SETUP_CIRCUITRACING 20 left
+key enter
+waitui
+dismissui
+waitmenu mainCR
+wait 3000
+select CIRCUIT1 20 left
+key enter
+waitmenu cr_circ
+wait 3000
+select B11 20 left
+key enter
+
+# race: throttle held through the start countdown, then ~10 s of driving
+waitrace
+holdsim up 1200
+
+# pause: quit to the main menu
+key esc
+select PSE_QUITBUTTON 10 right
+key enter
+waitui
+key up
+key up
+key enter
+waitui
+key left
+key enter
+waitover
+
+# frontend: the quit lands on cr_circ (no exitprogram there): Esc to mainCR (lands on 7, escape; left stops on the
+# D00 panel at 1, right reaches exitprogram at 9), out through exitprogram
+waitmenu cr_circ
+wait 3000
+key esc
+waitmenu mainCR
+wait 3000
+select exitprogram 30 right
+key enter
+waitui
+key left
+key enter
+
+# the game should be gone by now
+wait 10000
+log still running after exitprogram
+kill 4

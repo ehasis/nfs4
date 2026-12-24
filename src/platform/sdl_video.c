@@ -220,6 +220,11 @@ static GLint u_a2c;
 static int g_fxaa = 1;                  /* FXAA: post-process anti-aliasing when presenting */
 static GLuint g_prog_blit;
 static GLint ub_rect, ub_uv, ub_tex;
+static int g_smooth = 1;                /* [SDL] SmoothImages: big tiled images (loading screens) scaled with a filter */
+static GLuint g_prog_img;
+static GLint ui_rect, ui_uv, ui_tex, ui_box;
+static int g_img;                       /* tiles waiting in g_sfbo, and their box in game pixels */
+static int g_imgbox[4];
 
 static SDL_IOStream *g_log;             /* SDL3THRASH_LOG; without it the lines go to the platform's log */
 static char g_dump_dir[DIR_MAX];
@@ -448,6 +453,23 @@ static const char *k_fs_blit =
     "    o_col = vec4(c.rgb, 1.0);\n"
     "}\n";
 
+/* a tiled image put together at the mode's size, scaled up: bilinear with premultiplied alpha, inside its box */
+static const char *k_fs_img =
+    "#version 330 core\n"
+    "in vec2 v_uv;\n"                          /* game pixels */
+    "uniform sampler2D u_tex;\n"
+    "uniform vec4 u_box;\n"                    /* first and last pixel */
+    "out vec4 o_col;\n"
+    "vec4 px(vec2 p) {\n"
+    "    vec4 c = texelFetch(u_tex, ivec2(clamp(p, u_box.xy, u_box.zw)), 0);\n"
+    "    return vec4(c.rgb * c.a, c.a);\n"
+    "}\n"
+    "void main() {\n"
+    "    vec2 p = v_uv - 0.5, i = floor(p), f = p - i;\n"
+    "    o_col = mix(mix(px(i), px(i + vec2(1.0, 0.0)), f.x),\n"
+    "                mix(px(i + vec2(0.0, 1.0)), px(i + vec2(1.0, 1.0)), f.x), f.y);\n"
+    "}\n";
+
 static GLuint compile(GLenum type, const char *src)
 {
     GLuint s = glCreateShader(type);
@@ -503,8 +525,13 @@ static int gl_setup(void)
     g_prog = link(k_vs, k_fs);
     g_prog_present = link(k_vs_present, k_fs_present);
     g_prog_blit = link(k_vs_blit, k_fs_blit);
-    if (!g_prog || !g_prog_present || !g_prog_blit)
+    g_prog_img = link(k_vs_blit, k_fs_img);
+    if (!g_prog || !g_prog_present || !g_prog_blit || !g_prog_img)
         return 0;
+    ui_rect = glGetUniformLocation(g_prog_img, "u_rect");
+    ui_uv = glGetUniformLocation(g_prog_img, "u_uv");
+    ui_tex = glGetUniformLocation(g_prog_img, "u_tex");
+    ui_box = glGetUniformLocation(g_prog_img, "u_box");
     ub_rect = glGetUniformLocation(g_prog_blit, "u_rect");
     ub_uv = glGetUniformLocation(g_prog_blit, "u_uv");
     ub_tex = glGetUniformLocation(g_prog_blit, "u_tex");
@@ -821,11 +848,72 @@ static void apply_state(void)
     }
 }
 
+/* The game turns the filter off (state 7) only to draw an image of more than 10 tiles, each its own texture: scaled up,
+   the image comes out in blocks, and a filter per tile would leave seams. The tiles go to g_sfbo at the mode's size,
+   and image_end() scales the whole image when the filter comes back. */
+static void image_begin(void)
+{
+    int i;
+
+    glDisable(GL_BLEND);
+    glBindFramebuffer(GL_FRAMEBUFFER, g_sfbo);
+    glViewport(0, 0, g_W, g_H);
+    glUniform2f(u_half, 0.0f, 0.0f);    /* one texel per pixel: sample at the texel centers, not at their edges */
+    if (!g_img) {
+        glDisable(GL_SCISSOR_TEST);
+        glClearColor(0, 0, 0, 0);
+        glClear(GL_COLOR_BUFFER_BIT);
+        g_img = 1;
+        g_imgbox[0] = g_W;
+        g_imgbox[1] = g_H;
+        g_imgbox[2] = g_imgbox[3] = 0;
+    }
+    for (i = 0; i < g_bn; i++) {
+        int x = (int)g_batch[i].x, y = (int)g_batch[i].y;
+
+        x = x < 0 ? 0 : x > g_W ? g_W : x;
+        y = y < 0 ? 0 : y > g_H ? g_H : y;
+        if (x < g_imgbox[0]) g_imgbox[0] = x;
+        if (y < g_imgbox[1]) g_imgbox[1] = y;
+        if (x > g_imgbox[2]) g_imgbox[2] = x;
+        if (y > g_imgbox[3]) g_imgbox[3] = y;
+    }
+}
+
+static void image_end(void)
+{
+    float x0 = (float)g_imgbox[0], y0 = (float)g_imgbox[1], x1 = (float)g_imgbox[2], y1 = (float)g_imgbox[3];
+
+    if (!g_img)
+        return;
+    g_img = 0;
+    if (x1 <= x0 || y1 <= y0)
+        return;
+    bind_target();
+    glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_SAMPLE_ALPHA_TO_COVERAGE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    glUseProgram(g_prog_img);
+    glUniform4f(ui_rect, 2.0f * x0 / g_W - 1.0f, 2.0f * y0 / g_H - 1.0f, 2.0f * x1 / g_W - 1.0f, 2.0f * y1 / g_H - 1.0f);
+    glUniform4f(ui_uv, x0, y0, x1, y1);
+    glUniform4f(ui_box, x0, y0, x1 - 1.0f, y1 - 1.0f);
+    glUniform1i(ui_tex, 0);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, g_stex);
+    glBindSampler(0, 0);
+    glBindVertexArray(g_vao);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+}
+
 static void flush(void)
 {
     if (g_bn == 0)
         return;
     apply_state();
+    if (g_smooth && st.filter == 0 && !st.depth && st.blend == 0 && (g_RW != g_W || g_RH != g_H))
+        image_begin();
     glBindVertexArray(g_vao);
     glBindBuffer(GL_ARRAY_BUFFER, g_vbo);
     glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)g_bn * sizeof(TVert), g_batch, GL_STREAM_DRAW);
@@ -1111,6 +1199,8 @@ EXPORT int __stdcall THRASH_init(void)
         g_aniso = atoi(buf);
     if (cfg("ALPHA_TO_COVERAGE", buf, sizeof(buf)) != NULL)
         g_a2c = atoi(buf) != 0;
+    if (cfg("SMOOTH_IMAGES", buf, sizeof(buf)) != NULL)
+        g_smooth = atoi(buf) != 0;
     if (cfg("RENDER", buf, sizeof(buf)) != NULL && sscanf(buf, "%dx%d", &g_render_cfg_w, &g_render_cfg_h) != 2)
         g_render_cfg_w = g_render_cfg_h = 0;
     /* built into the SDL build (spec R04): SDL is up and the window is the platform's, created with
@@ -1396,6 +1486,8 @@ EXPORT int __stdcall THRASH_setstate(unsigned state, intptr_t v)   /* v: pointer
         if (v < 0 || v > 2)
             return 0;
         CHANGE(filter, v);
+        if (v != 0)
+            image_end();
         return 1;
     case 10:
         if (v != 0 && v != 2)

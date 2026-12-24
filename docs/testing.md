@@ -541,7 +541,8 @@ visible game and before touching files of the game folder.
 - **Always run `python -I tools/debug/hang_watch.py` beside a visible game.** A person cannot report a freeze without
   closing the game, so the dump must be automatic. It finds the game executable (`nfs4_sdl.exe`, or `nfs4_sdl_h.exe`
   in the sandbox) and, on a freeze, dumps every thread (instruction pointer and stack) and kills the game. The dump
-  goes to `build/debug` (`--out`).
+  goes to `build/debug` (`--out`). `--pid N` watches that process, when several games run. A
+  game stopped by the debugging server (section 12) is not a hang to it.
   - **Windows triggers**, whichever first: the window is "not responding" for `--hung` seconds (default 10); no CPU for
     `--idle` seconds (default 20); Ctrl+Alt+F12.
   - **Linux triggers:** the heartbeat of the window thread (a counter in `/dev/shm/nfs4_sdl.<pid>.beat`) stopped for
@@ -558,3 +559,83 @@ visible game and before touching files of the game folder.
   `hang_watch.py` with `--map build/linux-sdl/linked.map`). `--record` and `--watch` are visible runs too.
 - A script that stalls writes its own thread dump when the watchdog fires; `tools/debug/eip.py <pid>` inspects a hung
   process from outside before it is killed.
+
+## 12. The debugging server (spec A14)
+
+A live session of the game for an agent, or for a script of your own: stop it at a tick or when a condition holds, read and
+change its data by name, see the screen, press keys, go back in time, and find the first tick where two runs part. It
+works on the headless build only; the product has none of it.
+
+```bash
+HEADLESS=1 FAST=1 bash tools/build.sh               # build/headless-sdl; also with X87=1 or GCC=1
+python -I tools/debug/mcp_test.py                   # the tests: 13 cases, about 15 s (--build x87, --build gcc)
+```
+
+There are three layers:
+
+- **The channel** (`src/headless/hl_debug.c`, whose header comment has its commands): with `headless_run.py --debug` the
+  game listens on 127.0.0.1 instead of reading a script. It only stops, goes on, and reads and writes memory.
+- **The client** (`tools/debug/gamelink.py`, class `Game`), with the names and types of the data (`gamedata.py`, from
+  `symbols/` and the `linked.map` of the build).
+- **The MCP server** (`tools/debug/mcp_server.py`): the client as tools for an agent. Claude Code finds it in `.mcp.json`
+  and asks once to approve it. It needs only Python. It runs on Windows, with the builds of Windows.
+
+### The tools
+
+| Tool | What it does |
+|---|---|
+| `start` | a game with the arguments of section 9 (`--race ...`), stopped before its first tick; without arguments, in the menus |
+| `run` | goes on for n ticks, or until conditions hold: `g_cars[0].speed_xz > 40`, `g_cars[0].lap changed` |
+| `read`, `write`, `find` | the data by name; `find` searches the names, the old names, the notes and the fields |
+| `cars` | place, lap, node, speed and position of every car |
+| `command` | a command of the scripts (section 4): `click B01`, `key esc`, `holdsim up 128` |
+| `screenshot` | the last frame presented |
+| `rewind` | back to a tick of the race: plays the session again up to there |
+| `compare` | runs two sessions to the first tick where they differ, and names what differs |
+| `log`, `sessions`, `stop` | the logs (also of a game that crashed), what is open, the end |
+| `attach`, `resume`, `wait`, `pause` | for a game in its window, below |
+
+- **A game is stopped between two calls**, before a simulation tick or between two ticks of the clock. The clock is the
+  deterministic one (section 3), so a session can be stopped for as long as needed and still be the same run.
+- **Names:** `g_cars[0].pos[1]`, `g_car_ptrs_all[2]->perf` (a pointer is followed by `.` too), `DAT_007c4ce4` (an old
+  name), `g_cam_active[0][0] as int[90]` for data without a good type (the last `[0]` is
+  what the pointer points to).
+- **Only what is there between two ticks can be seen.** A value that the game sets and clears within a tick never shows:
+  `g_cars[0].impact_strength` is always 0 for a condition. Use one that stays: `g_cars[0].impact_pos[0] changed` stops at
+  every hit.
+- **An example,** "why does car 3 leave the road?": `start` with `--race --track Snowy --auto`, `run` until
+  `g_cars[3].respawn_count changed`, `rewind` to some ticks before, `run` a few ticks at a time with `cars`, `read` and
+  `screenshot`.
+- **Did a change alter the race?** Keep the old `nfs4_sdl.exe` with its `linked.map` in a folder; `start` one session with
+  `exe` and one without, `run` both to the same tick, and `compare` with scope `all`. A version from before the server
+  has no channel.
+- **Float or logic?** `compare` a `clang` and an `x87` session: they part in the last digits at once, so give a
+  `tolerance`, or only some `fields` (`["pos"]`).
+- What two equal runs have different in the data block (threads, dates of files, what is left on the stack) is left out
+  of `compare`: the list `DIFFER` of `gamedata.py`, with the reasons.
+- The sessions run in sandboxes of their own (`build/game-sandbox-mcp1`...), at most 8, and end with the server.
+
+### In the window
+
+A person plays and the agent looks. Ask before opening it (section 11). Either `start` with `window`, or start the game by
+hand and use `attach`:
+
+```bash
+python -I tools/headless_run.py --debug --window -- --race --track Snowy --car LDIA
+```
+
+It is the game as usual, with the player's options, mouse, controllers and sound, in the sandbox. `resume` lets the
+player play, with conditions if wanted; `wait` waits for them; `pause` stops it. While it is stopped its clock, sound and
+rumble stand still, so the race goes on from the same point. When the server ends the game goes on, and `attach` can
+take it again. There is no `rewind` or `compare` there: a person does not play the same race twice. The server runs
+`hang_watch.py` beside it. `python -I tools/debug/mcp_test.py window` tests it on the screen.
+
+### From Python
+
+```python
+import sys; sys.path.insert(0, 'tools/debug')
+from gamelink import Game
+with Game(['--race', '--track', 'Snowy', '--auto'], name='mine') as g:
+    g.load_race()
+    print(g.run(5000, until=['g_cars[0].speed_xz > 40']), g.read('g_cars[0].pos'))
+```

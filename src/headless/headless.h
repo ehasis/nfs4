@@ -1,6 +1,8 @@
 /* headless.h: the headless mode of the static build (src/headless/headless.c, src/headless/headless_game.c) */
 #ifndef HEADLESS_H
 #define HEADLESS_H
+#include <stddef.h>
+#include <stdint.h>
 
 enum hl_slot {
     HL_ShowWindow, HL_SetForegroundWindow, HL_SetActiveWindow, HL_SetWindowPos, HL_CreateWindowExA,
@@ -57,6 +59,30 @@ void hl_game_clock_tick(int ms);
 void hl_game_ffb_probe(void);
 void hl_ffb_note(int dev, int forced);  /* its log line (headless.c) */
 void hl_game_key(int vk, unsigned int lparam, int up, int ch);
+
+/* hl_debug.c: the debugging channel (spec A14), run by the script's thread; returns only when
+   the session in the window cannot listen */
+extern volatile int hld_held;               /* the game is stopped, waiting for the client */
+void hl_debug_run(const char *file);
+/* headless.c, for hl_debug.c */
+void hl_logf(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+extern int hld_at_sim;
+const char *hl_debug_script(char *line);
+void hl_main_stop(int sim);                 /* main thread: stops until the script's thread gives the turn back */
+void hl_aio_settle(void);                   /* main thread: waits for the file requests to end */
+int hl_window_debug(void);                  /* the session is in the window (NFS4H_MODE=debug), with the real clock */
+void hl_main_go(void);                      /* there: lets the stopped main thread go on */
+int hl_main_wait(int ms);                   /* there: waits for its next stop; 0 when it did not come */
+void hl_frame_shown(void);                  /* hl_debug.c: the main thread, after every frame presented */
+void hl_game_timer_pause(int on);           /* headless_game.c */
+int hl_on_main(int (*fn)(void));            /* script's thread: fn on the main thread, which stays stopped */
+void hl_script_turn(void);                  /* script's thread: the turn to the main thread, until its next stop */
+void hl_hold_time(int on);
+int hl_clock_ticks(void);
+unsigned int hl_process_id(void);
+int hl_mem_read(uintptr_t at, void *to, size_t n);         /* 0: there is no such memory */
+int hl_mem_write(uintptr_t at, const void *from, size_t n); /* 0: nor any that can be written */
+void hl_debug_end(int code);
 
 /* headless.c: called by main() (static_main.c) before the game starts */
 void hl_init(void);

@@ -86,15 +86,17 @@
 #include <stdarg.h>
 #include <time.h>
 #include "headless.h"
+#include "plat_cc.h"             /* MEM_PUBLISH, MEM_CONSUME */
 /* src/platform/sdl_plat.c, the record and watch modes (spec R07 T03; sdl_plat.h needs the game's headers) */
 int sdlp_hl_post(unsigned int msg, unsigned int wparam, unsigned int lparam, int translated);
 void sdlp_hl_set_msg_hook(int (*hook)(const unsigned int *m));
-#ifndef _WIN32
-/* src/platform/sdl_snd.c: the sound of the visible modes outside Windows (spec R10a T06) */
+/* src/platform/sdl_snd.c: the sound of the visible modes outside Windows (spec R10a T06), and of the debugging session in
+   the window (spec A14) */
 void *sdls_driver_load(void);
 void *sdls_driver_proc(const char *name);
 void sdls_driver_unload(void);
-#endif
+void sdls_hold(int on);
+void sdlp_ffb_hold(int on);
 #include "autodrive.h"
 #include "nfs4_types.h"           /* the stream probe reads Strm/StrmTap/StrmReq by PSLOT (spec R09b) */
 #include "ptr64.h"
@@ -116,6 +118,7 @@ static int hl_slow = 1;        /* NFS4H_SLOW (spec R11a D6): the limits in real 
 static int hl_trace_keys;       /* NFS4H_TRACEKEYS=1: the monitor also logs the frontend key state */
 static int hl_mode_record;      /* NFS4H_MODE=record */
 static int hl_mode_watch;       /* NFS4H_MODE=watch */
+static int hl_mode_debug;       /* NFS4H_MODE=debug: the debugging channel on the game in its window (spec A14) */
 int hl_det;                     /* NFS4H_DET=1: deterministic clock (below) */
 static volatile LONG hl_vticks;
 static volatile LONG hl_fallbacks;
@@ -126,6 +129,9 @@ static DWORD hl_vms(void);
 /* deterministic clock: the script runs one step per tick, while the main thread waits in the clock
    (hl_script_step / hl_script_yield) */
 static HANDLE hl_step_ev, hl_idle_ev;
+static char hl_debug_file[MAX_PATH];     /* NFS4H_DEBUG: the debugging channel (hl_debug.c, spec A14) instead of a script */
+static char hl_debug_err[256];              /* why the last command of the channel failed (hl_fail) */
+static volatile DWORD hl_last_advance;      /* real GetTickCount of the last advance */
 static volatile int hl_script_sync;
 static FILE *hl_trace_file;
 static void hl_trace_tick(void);
@@ -134,6 +140,88 @@ static void hl_trace_tick(void);
 static DWORD hl_now(void)
 {
     return hl_det ? hl_vms() : GetTickCount();
+}
+
+static int (*volatile hl_main_job)(void);   /* hl_on_main: what the stopped main thread is to do */
+static volatile int hl_main_result;
+int hl_window_debug(void)
+{
+    return hl_mode_debug;
+}
+
+/* the session in the window, stopped: the time that goes by does not exist for the game. Its timer gives no ticks, its
+   clock (GetTickCount) stands still, the sound and the rumble are silent; nfs4_debug_hold.txt tells hang_watch.py that a
+   process without CPU is not a hang */
+#define HL_HOLD_FILE "nfs4_debug_hold.txt"
+static volatile DWORD hl_hold_at, hl_hold_lost;     /* the game's ms while it is stopped (hl_holding); real ms of all the stops */
+static volatile int hl_holding;
+static DWORD __stdcall hl_window_ticks(void)
+{
+    typedef DWORD (__stdcall *ticks_fn)(void);
+
+    return hl_holding ? hl_hold_at : ((ticks_fn)hl_real[HL_GetTickCount])() - hl_hold_lost;
+}
+
+static void hl_hold(int on)
+{
+    typedef DWORD (__stdcall *ticks_fn)(void);
+    FILE *f;
+
+    if (on) {
+        if ((f = fopen(HL_HOLD_FILE, "w")) != NULL)
+            fclose(f);
+        hl_game_timer_pause(1);
+        Sleep(10);                          /* the tick that is running ends */
+        hl_hold_at = hl_window_ticks();
+        MEM_PUBLISH();
+        hl_holding = 1;
+        sdls_hold(1);
+        sdlp_ffb_hold(1);
+    } else {
+        sdlp_ffb_hold(0);
+        sdls_hold(0);
+        hl_hold_lost = ((ticks_fn)hl_real[HL_GetTickCount])() - hl_hold_at;     /* it goes on from where it stood */
+        MEM_PUBLISH();
+        hl_holding = 0;
+        hl_game_timer_pause(0);
+        remove(HL_HOLD_FILE);
+    }
+}
+
+void hl_main_go(void)
+{
+    SetEvent(hl_idle_ev);
+}
+
+int hl_main_wait(int ms)
+{
+    return WaitForSingleObject(hl_step_ev, (DWORD)ms) == 0;
+}
+
+/* main thread, deterministic clock: the turn to the script thread, until it gives it back */
+void hl_main_stop(int sim)
+{
+    hld_at_sim = sim;                           /* where: before a simulation tick, or between two of the clock */
+    if (hl_mode_debug)
+        hl_hold(1);
+    for (;;) {
+        SetEvent(hl_step_ev);
+        WaitForSingleObject(hl_idle_ev, INFINITE);
+        if (hl_main_job == NULL)
+            break;
+        hl_main_result = hl_main_job();
+        hl_main_job = NULL;
+    }
+    if (hl_mode_debug)
+        hl_hold(0);
+}
+
+int hl_on_main(int (*fn)(void))
+{
+    hl_main_job = fn;
+    SetEvent(hl_idle_ev);
+    WaitForSingleObject(hl_step_ev, INFINITE);
+    return hl_main_result;
 }
 
 /* script thread, deterministic clock: hand the turn back to the clock and wait for the next tick */
@@ -151,6 +239,66 @@ static void hl_script_release(void)
         SetEvent(hl_idle_ev);
     }
 }
+/* ---- what the debugging channel (hl_debug.c, spec A14) needs of this file ---- */
+void hl_script_turn(void)
+{
+    hl_script_yield();
+}
+
+int hl_clock_ticks(void)
+{
+    return (int)hl_vticks;
+}
+
+unsigned int hl_process_id(void)
+{
+    return (unsigned int)GetCurrentProcessId();
+}
+
+int hl_mem_read(uintptr_t at, void *to, size_t n)
+{
+#ifdef _WIN32
+    SIZE_T got = 0;
+
+    return ReadProcessMemory(GetCurrentProcess(), (const void *)at, to, n, &got) && got == n;
+#else
+    if (IsBadReadPtr((const void *)at, n))
+        return 0;
+    memcpy(to, (const void *)at, n);
+    return 1;
+#endif
+}
+
+int hl_mem_write(uintptr_t at, const void *from, size_t n)
+{
+#ifdef _WIN32
+    MEMORY_BASIC_INFORMATION mi;
+    uintptr_t p = at, end = at + n;
+
+    while (p < end) {                       /* WriteProcessMemory would open a page of code to write in it */
+        if (VirtualQuery((const void *)p, &mi, sizeof(mi)) == 0 || mi.State != MEM_COMMIT
+            || (mi.Protect & (PAGE_READWRITE | PAGE_WRITECOPY)) == 0 || (mi.Protect & PAGE_GUARD) != 0)
+            return 0;
+        p = (uintptr_t)mi.BaseAddress + mi.RegionSize;
+    }
+    memcpy((void *)at, from, n);
+    return 1;
+#else
+    struct iovec local = {(void *)(uintptr_t)from, n}, remote = {(void *)at, n};
+
+    return process_vm_writev(getpid(), &local, 1, &remote, 1, 0) == (ssize_t)n;
+#endif
+}
+
+/* the game is stopped, waiting for the client: neither the watchdog nor the fallback of the clock counts that time */
+void hl_hold_time(int on)
+{
+    if (!on)
+        hl_last_advance = GetTickCount();       /* before the flag: the fallback looks at the flag first */
+    MEM_PUBLISH();
+    hld_held = on;
+}
+
 static volatile LONG hl_cancel; /* watch mode: the player pressed Esc, the script stops */
 static int hl_swallow_esc_char; /* watch mode: drop the WM_CHAR of that Esc too */
 static void hl_rec_events(const HlMenuState *m, const HlRaceState *r);
@@ -205,6 +353,18 @@ static void hl_log(const char *fmt, ...)
     WriteFile(hl_log_file, line, (DWORD)n, &w, NULL);
     if (locked)
         LeaveCriticalSection(&hl_log_cs);
+}
+
+/* the log, for hl_debug.c */
+void hl_logf(const char *fmt, ...)
+{
+    char line[900];
+    va_list ap;
+
+    va_start(ap, fmt);
+    hl_vbprintf(line, sizeof(line), fmt, ap);
+    va_end(ap);
+    hl_log("%s", line);
 }
 
 /* the log of the AI driver (src/runtime/autodrive.c, spec A02) */
@@ -733,11 +893,25 @@ static void hl_end(UINT code, int finish_wav)
     TerminateProcess(GetCurrentProcess(), code);
 }
 
+/* the end of a session of the debugging channel: from the script thread, the main thread stopped */
+void hl_debug_end(int code)
+{
+    if (hl_mode_debug)
+        remove(HL_HOLD_FILE);
+    hl_end((UINT)code, 1);
+}
+
 /* a failed check ends the test: log, thread dump, exit code 3 */
 static void hl_fail(int lineno, const char *what, const char *arg)
 {
     if (hl_cancel)
         return;
+    if (hl_debug_file[0] != 0) {        /* the debugging channel: only this command, whose waits all give up */
+        hl_bprintf(hl_debug_err, sizeof(hl_debug_err), "%s%s%s", what, arg ? " " : "", arg ? arg : "");
+        hl_log("FAIL (debug): %s", hl_debug_err);
+        hl_cancel = 1;
+        return;
+    }
     if (hl_mode_watch) {                /* watch mode: only the script stops, the player goes on */
         hl_log("FAIL line %d: %s %s; script stopped", lineno, what, arg ? arg : "");
         hl_cancel = 1;
@@ -1010,11 +1184,205 @@ static char *hl_strtok(char *s, const char *delim, char **state)
 #endif
 }
 
+/* one line of a script, or of the debugging channel; 0 when the script ends there */
+static int hl_script_line(char *line, int lineno)
+{
+    char *cmd, *a, *b, *p, *tok = NULL;
+    int vk, scan, ext, n, i;
+
+    /* '#' starts a comment at the start of the line or before a blank; #index (focus) is an argument */
+    for (p = line; *p == ' ' || *p == '\t'; p++)
+        ;
+    if (*p == '#')
+        *p = 0;
+    for (; *p != 0; p++)
+        if (*p == '#' && (p[1] == 0 || isspace((unsigned char)p[1]))) {
+            *p = 0;
+            break;
+        }
+    cmd = hl_strtok(line, " \t\r\n", &tok);
+    if (cmd == NULL)
+        return 1;
+    a = hl_strtok(NULL, " \t\r\n", &tok);
+    b = hl_strtok(NULL, "\r\n", &tok);
+    if (b != NULL) {                    /* the rest of the line, without the blanks around it */
+        while (*b == ' ' || *b == '\t')
+            b++;
+        for (p = b + strlen(b); p > b && (p[-1] == ' ' || p[-1] == '\t'); )
+            *--p = 0;
+        if (*b == 0)
+            b = NULL;
+    }
+    if (stricmp(cmd, "wait") == 0 && a != NULL) {
+        hl_sleep(atoi(a));
+    } else if (stricmp(cmd, "waitticks") == 0 && a != NULL) {
+        hl_wait_ticks(atoi(a));
+    } else if ((stricmp(cmd, "key") == 0 || stricmp(cmd, "down") == 0 || stricmp(cmd, "up") == 0)
+               && a != NULL && hl_key_lookup(a, &vk, &scan, &ext)) {
+        /* logged before the key goes out: the game reacts within a frame, before a tap is over */
+        hl_log("line %d: %s %s", lineno, cmd, a);
+        if (stricmp(cmd, "down") == 0) {
+            hl_post_key(vk, scan, ext, 0);
+        } else if (stricmp(cmd, "up") == 0) {
+            hl_post_key(vk, scan, ext, 1);
+        } else {
+            n = b != NULL ? atoi(b) : 1;
+            for (i = 0; i < n; i++)
+                hl_tap(vk, scan, ext);
+        }
+    } else if (stricmp(cmd, "char") == 0 && a != NULL && hl_key_lookup(a, &vk, &scan, &ext)) {
+        /* WM_CHAR alone (what TranslateMessage would make of the key) */
+        hl_post_char(vk, scan);
+        hl_log("line %d: char %s", lineno, a);
+    } else if (stricmp(cmd, "hold") == 0 && a != NULL && hl_key_lookup(a, &vk, &scan, &ext)) {
+        hl_log("line %d: hold %s %s", lineno, a, b ? b : "");
+        hl_post_key(vk, scan, ext, 0);
+        hl_sleep(b ? atoi(b) : 1000);
+        hl_post_key(vk, scan, ext, 1);
+    } else if (stricmp(cmd, "holdsim") == 0 && a != NULL && b != NULL && hl_key_lookup(a, &vk, &scan, &ext)) {
+        /* hold for n simulation ticks (64 per second of race), whatever the speed of the machine */
+        HlRaceState r;
+        hl_post_key(vk, scan, ext, 0);
+        hl_game_race_state(&r);
+        hl_sim_target = r.sim_tick + atoi(b);
+        if (!hl_wait_for(hl_sim_reached, NULL, 600000))
+            hl_fail(lineno, "holdsim", a);
+        hl_post_key(vk, scan, ext, 1);
+        hl_log("line %d: holdsim %s %s", lineno, a, b);
+    } else if (stricmp(cmd, "waitui") == 0) {
+        int off = a != NULL && stricmp(a, "off") == 0;
+        if (!hl_wait_for(hl_ui_settled, off ? "off" : NULL, 30000))
+            hl_fail(lineno, "waitui", a);
+        hl_log("line %d: ui %s", lineno, off ? "off" : "ready");
+    } else if (stricmp(cmd, "waitmenu") == 0 && a != NULL) {
+        if (!hl_wait_for(hl_menu_settled, a, b ? atoi(b) : 60000))
+            hl_fail(lineno, "waitmenu", a);
+        hl_log("line %d: menu %s", lineno, a);
+    } else if (stricmp(cmd, "select") == 0 && a != NULL) {
+        /* down (or the key given) until the selected entry's codelink starts with a (at most n presses, 20) */
+        char kname[16] = "down";
+        n = 20;
+        if (b != NULL)
+            sscanf(b, "%d %15s", &n, kname);
+        if (!hl_key_lookup(kname, &vk, &scan, &ext))
+            hl_fail(lineno, "select: bad key", kname);
+        for (i = 0; !hl_link_is(a) && !hl_cancel; i++) {
+            if (i == n)
+                hl_fail(lineno, "select", a);
+            hl_sel_mark();
+            hl_tap(vk, scan, ext);
+            hl_wait_for(hl_sel_moved, NULL, 500);
+        }
+        hl_log("line %d: selected %s", lineno, a);
+    } else if (stricmp(cmd, "selectidx") == 0 && a != NULL) {
+        /* as select, for entries without a codelink: until the selected entry's index is a */
+        char kname[16] = "down";
+        int want = atoi(a);
+        n = 20;
+        if (b != NULL)
+            sscanf(b, "%d %15s", &n, kname);
+        if (!hl_key_lookup(kname, &vk, &scan, &ext))
+            hl_fail(lineno, "selectidx: bad key", kname);
+        for (i = 0; !hl_sel_is(want) && !hl_cancel; i++) {
+            if (i == n)
+                hl_fail(lineno, "selectidx", a);
+            hl_sel_mark();
+            hl_tap(vk, scan, ext);
+            hl_wait_for(hl_sel_landed, NULL, 1000);
+        }
+        hl_sleep(300);                  /* the highlight settles: an Enter right after a move can be lost */
+        hl_log("line %d: selected index %s", lineno, a);
+    } else if (stricmp(cmd, "focus") == 0 || stricmp(cmd, "click") == 0) {
+        hl_focus(lineno, cmd, a, 0, stricmp(cmd, "click") == 0);
+    } else if (stricmp(cmd, "answer") == 0) {
+        hl_focus(lineno, cmd, a, 1, 1);
+    } else if (stricmp(cmd, "dismissui") == 0) {
+        /* Enter while a frontend dialog is up, at most 5 times; with a key, that key before each Enter (left: the
+           Yes of a dialog that opens on Cancel). Nothing when no dialog is up: a script step that holds whether a
+           dialog opens or not (the knockout's forfeit, spec R09c D45) */
+        int kvk = 0, kscan = 0, kext = 0;
+        if (a != NULL && !hl_key_lookup(a, &kvk, &kscan, &kext))
+            hl_fail(lineno, "dismissui: bad key", a);
+        hl_key_lookup("enter", &vk, &scan, &ext);
+        for (i = 0; i < 5 && hl_ui_active() && !hl_cancel; i++) {
+            if (a != NULL) {
+                hl_tap(kvk, kscan, kext);
+                hl_sleep(300);
+            }
+            hl_tap(vk, scan, ext);
+            hl_sleep(500);
+        }
+        hl_log("line %d: dismissui (%d)", lineno, i);
+    } else if (stricmp(cmd, "waitrace") == 0) {
+        if (!hl_wait_for(hl_race_running, NULL, a ? atoi(a) : 120000))
+            hl_fail(lineno, "waitrace", a);
+        hl_log("line %d: race running", lineno);
+    } else if (stricmp(cmd, "waitsim") == 0 && a != NULL) {
+        HlRaceState r;
+        hl_game_race_state(&r);
+        hl_sim_target = r.sim_tick + atoi(a);
+        if (!hl_wait_for(hl_sim_reached, NULL, b ? atoi(b) : 120000))
+            hl_fail(lineno, "waitsim", a);
+        hl_log("line %d: sim tick %d", lineno, hl_sim_target);
+    } else if (stricmp(cmd, "autodrive") == 0 && a != NULL) {
+        if (stricmp(a, "toggle") == 0)
+            autodrive_toggle();     /* as Pause/Break in the SDL build */
+        else
+            autodrive_set_mode(atoi(a));
+        hl_log("line %d: autodrive %s", lineno, a);
+    } else if (stricmp(cmd, "seed") == 0 && a != NULL) {
+        hl_game_set_rand_seed((int)strtol(a, NULL, 0));
+        hl_log("line %d: seed %s", lineno, a);
+    } else if (stricmp(cmd, "atsim") == 0 && a != NULL) {
+        hl_sim_target = atoi(a);
+        if (!hl_wait_for(hl_sim_reached, NULL, b ? atoi(b) : 600000))
+            hl_fail(lineno, "atsim", a);
+        hl_log("line %d: atsim %d", lineno, hl_sim_target);
+    } else if (stricmp(cmd, "waitreplay") == 0) {
+        if (!hl_wait_for(hl_replay_playing, NULL, a ? atoi(a) : 120000))
+            hl_fail(lineno, "waitreplay", a);
+        hl_log("line %d: replay playing", lineno);
+    } else if (stricmp(cmd, "waitover") == 0) {
+        if (!hl_wait_for(hl_race_over, NULL, a ? atoi(a) : 120000))
+            hl_fail(lineno, "waitover", a);
+        hl_log("line %d: race over", lineno);
+    } else if (stricmp(cmd, "log") == 0) {
+        hl_log("line %d: %s%s%s", lineno, a ? a : "", b ? " " : "", b ? b : "");
+    } else if (stricmp(cmd, "close") == 0) {
+        hl_log("line %d: close", lineno);
+        PostMessageA((HWND)hl_game_hwnd(), WM_CLOSE, 0, 0);
+    } else if (stricmp(cmd, "kill") == 0) {
+        hl_log("line %d: kill %s", lineno, a ? a : "0");
+        hl_end(a ? (UINT)atoi(a) : 0, 1);
+    } else if (stricmp(cmd, "dump") == 0) {
+        hl_log("line %d: dump", lineno);
+        hl_dump_threads();
+        hl_dump_streams();
+    } else if (stricmp(cmd, "end") == 0) {
+        return 0;
+    } else {
+        hl_log("line %d: bad command '%s'", lineno, cmd);
+        if (hl_debug_file[0] != 0)
+            hl_fail(lineno, "bad command", cmd);
+    }
+    return 1;
+}
+
+/* the debugging channel's command script (hl_debug.c, spec A14): one line, with the turn of the script's thread; NULL,
+   or why it failed: there a failure leaves the game stopped instead of ending it (hl_fail) */
+const char *hl_debug_script(char *line)
+{
+    hl_debug_err[0] = 0;
+    hl_script_line(line, 0);
+    hl_cancel = 0;
+    return hl_debug_err[0] != 0 ? hl_debug_err : NULL;
+}
+
 static void hl_script_thread(void *arg)
 {
     FILE *f;
-    char line[512], *cmd, *a, *b, *p, *tok = NULL;
-    int lineno = 0, vk, scan, ext, n, i;
+    char line[512];
+    int lineno = 0, i;
 
     (void)arg;
     if (hl_script_sync)
@@ -1034,6 +1402,10 @@ static void hl_script_thread(void *arg)
             hl_log("affinity %08lx (system %08lx); main thread priority %d", (unsigned long)pmask,
                    (unsigned long)smask, hl_main_th != NULL ? GetThreadPriority(hl_main_th) : -99);
     }
+    if (hl_debug_file[0] != 0) {
+        hl_debug_run(hl_debug_file);                /* returns only in the window, when it cannot listen */
+        return;
+    }
     f = fopen(hl_script_path, "r");
     if (f == NULL) {
         hl_log("no script");
@@ -1042,179 +1414,8 @@ static void hl_script_thread(void *arg)
     }
     while (!hl_cancel && fgets(line, sizeof(line), f) != NULL) {
         lineno++;
-        /* '#' starts a comment at the start of the line or before a blank; #index (focus) is an argument */
-        for (p = line; *p == ' ' || *p == '\t'; p++)
-            ;
-        if (*p == '#')
-            *p = 0;
-        for (; *p != 0; p++)
-            if (*p == '#' && (p[1] == 0 || isspace((unsigned char)p[1]))) {
-                *p = 0;
-                break;
-            }
-        cmd = hl_strtok(line, " \t\r\n", &tok);
-        if (cmd == NULL)
-            continue;
-        a = hl_strtok(NULL, " \t\r\n", &tok);
-        b = hl_strtok(NULL, "\r\n", &tok);
-        if (b != NULL) {                    /* the rest of the line, without the blanks around it */
-            while (*b == ' ' || *b == '\t')
-                b++;
-            for (p = b + strlen(b); p > b && (p[-1] == ' ' || p[-1] == '\t'); )
-                *--p = 0;
-            if (*b == 0)
-                b = NULL;
-        }
-        if (stricmp(cmd, "wait") == 0 && a != NULL) {
-            hl_sleep(atoi(a));
-        } else if (stricmp(cmd, "waitticks") == 0 && a != NULL) {
-            hl_wait_ticks(atoi(a));
-        } else if ((stricmp(cmd, "key") == 0 || stricmp(cmd, "down") == 0 || stricmp(cmd, "up") == 0)
-                   && a != NULL && hl_key_lookup(a, &vk, &scan, &ext)) {
-            /* logged before the key goes out: the game reacts within a frame, before a tap is over */
-            hl_log("line %d: %s %s", lineno, cmd, a);
-            if (stricmp(cmd, "down") == 0) {
-                hl_post_key(vk, scan, ext, 0);
-            } else if (stricmp(cmd, "up") == 0) {
-                hl_post_key(vk, scan, ext, 1);
-            } else {
-                n = b != NULL ? atoi(b) : 1;
-                for (i = 0; i < n; i++)
-                    hl_tap(vk, scan, ext);
-            }
-        } else if (stricmp(cmd, "char") == 0 && a != NULL && hl_key_lookup(a, &vk, &scan, &ext)) {
-            /* WM_CHAR alone (what TranslateMessage would make of the key) */
-            hl_post_char(vk, scan);
-            hl_log("line %d: char %s", lineno, a);
-        } else if (stricmp(cmd, "hold") == 0 && a != NULL && hl_key_lookup(a, &vk, &scan, &ext)) {
-            hl_log("line %d: hold %s %s", lineno, a, b ? b : "");
-            hl_post_key(vk, scan, ext, 0);
-            hl_sleep(b ? atoi(b) : 1000);
-            hl_post_key(vk, scan, ext, 1);
-        } else if (stricmp(cmd, "holdsim") == 0 && a != NULL && b != NULL && hl_key_lookup(a, &vk, &scan, &ext)) {
-            /* hold for n simulation ticks (64 per second of race), whatever the speed of the machine */
-            HlRaceState r;
-            hl_post_key(vk, scan, ext, 0);
-            hl_game_race_state(&r);
-            hl_sim_target = r.sim_tick + atoi(b);
-            if (!hl_wait_for(hl_sim_reached, NULL, 600000))
-                hl_fail(lineno, "holdsim", a);
-            hl_post_key(vk, scan, ext, 1);
-            hl_log("line %d: holdsim %s %s", lineno, a, b);
-        } else if (stricmp(cmd, "waitui") == 0) {
-            int off = a != NULL && stricmp(a, "off") == 0;
-            if (!hl_wait_for(hl_ui_settled, off ? "off" : NULL, 30000))
-                hl_fail(lineno, "waitui", a);
-            hl_log("line %d: ui %s", lineno, off ? "off" : "ready");
-        } else if (stricmp(cmd, "waitmenu") == 0 && a != NULL) {
-            if (!hl_wait_for(hl_menu_settled, a, b ? atoi(b) : 60000))
-                hl_fail(lineno, "waitmenu", a);
-            hl_log("line %d: menu %s", lineno, a);
-        } else if (stricmp(cmd, "select") == 0 && a != NULL) {
-            /* down (or the key given) until the selected entry's codelink starts with a (at most n presses, 20) */
-            char kname[16] = "down";
-            n = 20;
-            if (b != NULL)
-                sscanf(b, "%d %15s", &n, kname);
-            if (!hl_key_lookup(kname, &vk, &scan, &ext))
-                hl_fail(lineno, "select: bad key", kname);
-            for (i = 0; !hl_link_is(a) && !hl_cancel; i++) {
-                if (i == n)
-                    hl_fail(lineno, "select", a);
-                hl_sel_mark();
-                hl_tap(vk, scan, ext);
-                hl_wait_for(hl_sel_moved, NULL, 500);
-            }
-            hl_log("line %d: selected %s", lineno, a);
-        } else if (stricmp(cmd, "selectidx") == 0 && a != NULL) {
-            /* as select, for entries without a codelink: until the selected entry's index is a */
-            char kname[16] = "down";
-            int want = atoi(a);
-            n = 20;
-            if (b != NULL)
-                sscanf(b, "%d %15s", &n, kname);
-            if (!hl_key_lookup(kname, &vk, &scan, &ext))
-                hl_fail(lineno, "selectidx: bad key", kname);
-            for (i = 0; !hl_sel_is(want) && !hl_cancel; i++) {
-                if (i == n)
-                    hl_fail(lineno, "selectidx", a);
-                hl_sel_mark();
-                hl_tap(vk, scan, ext);
-                hl_wait_for(hl_sel_landed, NULL, 1000);
-            }
-            hl_sleep(300);                  /* the highlight settles: an Enter right after a move can be lost */
-            hl_log("line %d: selected index %s", lineno, a);
-        } else if (stricmp(cmd, "focus") == 0 || stricmp(cmd, "click") == 0) {
-            hl_focus(lineno, cmd, a, 0, stricmp(cmd, "click") == 0);
-        } else if (stricmp(cmd, "answer") == 0) {
-            hl_focus(lineno, cmd, a, 1, 1);
-        } else if (stricmp(cmd, "dismissui") == 0) {
-            /* Enter while a frontend dialog is up, at most 5 times; with a key, that key before each Enter (left: the
-               Yes of a dialog that opens on Cancel). Nothing when no dialog is up: a script step that holds whether a
-               dialog opens or not (the knockout's forfeit, spec R09c D45) */
-            int kvk = 0, kscan = 0, kext = 0;
-            if (a != NULL && !hl_key_lookup(a, &kvk, &kscan, &kext))
-                hl_fail(lineno, "dismissui: bad key", a);
-            hl_key_lookup("enter", &vk, &scan, &ext);
-            for (i = 0; i < 5 && hl_ui_active() && !hl_cancel; i++) {
-                if (a != NULL) {
-                    hl_tap(kvk, kscan, kext);
-                    hl_sleep(300);
-                }
-                hl_tap(vk, scan, ext);
-                hl_sleep(500);
-            }
-            hl_log("line %d: dismissui (%d)", lineno, i);
-        } else if (stricmp(cmd, "waitrace") == 0) {
-            if (!hl_wait_for(hl_race_running, NULL, a ? atoi(a) : 120000))
-                hl_fail(lineno, "waitrace", a);
-            hl_log("line %d: race running", lineno);
-        } else if (stricmp(cmd, "waitsim") == 0 && a != NULL) {
-            HlRaceState r;
-            hl_game_race_state(&r);
-            hl_sim_target = r.sim_tick + atoi(a);
-            if (!hl_wait_for(hl_sim_reached, NULL, b ? atoi(b) : 120000))
-                hl_fail(lineno, "waitsim", a);
-            hl_log("line %d: sim tick %d", lineno, hl_sim_target);
-        } else if (stricmp(cmd, "autodrive") == 0 && a != NULL) {
-            if (stricmp(a, "toggle") == 0)
-                autodrive_toggle();     /* as Pause/Break in the SDL build */
-            else
-                autodrive_set_mode(atoi(a));
-            hl_log("line %d: autodrive %s", lineno, a);
-        } else if (stricmp(cmd, "seed") == 0 && a != NULL) {
-            hl_game_set_rand_seed((int)strtol(a, NULL, 0));
-            hl_log("line %d: seed %s", lineno, a);
-        } else if (stricmp(cmd, "atsim") == 0 && a != NULL) {
-            hl_sim_target = atoi(a);
-            if (!hl_wait_for(hl_sim_reached, NULL, b ? atoi(b) : 600000))
-                hl_fail(lineno, "atsim", a);
-            hl_log("line %d: atsim %d", lineno, hl_sim_target);
-        } else if (stricmp(cmd, "waitreplay") == 0) {
-            if (!hl_wait_for(hl_replay_playing, NULL, a ? atoi(a) : 120000))
-                hl_fail(lineno, "waitreplay", a);
-            hl_log("line %d: replay playing", lineno);
-        } else if (stricmp(cmd, "waitover") == 0) {
-            if (!hl_wait_for(hl_race_over, NULL, a ? atoi(a) : 120000))
-                hl_fail(lineno, "waitover", a);
-            hl_log("line %d: race over", lineno);
-        } else if (stricmp(cmd, "log") == 0) {
-            hl_log("line %d: %s%s%s", lineno, a ? a : "", b ? " " : "", b ? b : "");
-        } else if (stricmp(cmd, "close") == 0) {
-            hl_log("line %d: close", lineno);
-            PostMessageA((HWND)hl_game_hwnd(), WM_CLOSE, 0, 0);
-        } else if (stricmp(cmd, "kill") == 0) {
-            hl_log("line %d: kill %s", lineno, a ? a : "0");
-            hl_end(a ? (UINT)atoi(a) : 0, 1);
-        } else if (stricmp(cmd, "dump") == 0) {
-            hl_log("line %d: dump", lineno);
-            hl_dump_threads();
-            hl_dump_streams();
-        } else if (stricmp(cmd, "end") == 0) {
+        if (!hl_script_line(line, lineno))
             break;
-        } else {
-            hl_log("line %d: bad command '%s'", lineno, cmd);
-        }
     }
     fclose(f);
     hl_script_release();
@@ -1315,12 +1516,17 @@ static void hl_dump_threads(void)
    (SingleProcAffinity=1) once held a plain Sleep(120 s) back by 104 s */
 static void hl_watchdog_thread(void *arg)
 {
-    DWORD t0 = GetTickCount();
+    DWORD t0 = GetTickCount(), t = t0, now;
 
     (void)arg;
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
-    while (GetTickCount() - t0 < (DWORD)hl_timeout_s * 1000)
+    while (t - t0 < (DWORD)hl_timeout_s * 1000) {
         Sleep(100);
+        now = GetTickCount();
+        if (hld_held)
+            t0 += now - t;                          /* stopped by the debugging channel (spec A14) */
+        t = now;
+    }
     hl_log("watchdog: %d s, exit 124", hl_timeout_s);
     hl_dump_threads();
     hl_dump_streams();
@@ -1582,7 +1788,6 @@ static void hl_atexit(void)
 static DWORD hl_main_tid;
 static volatile LONG hl_vticks;
 static volatile LONG hl_fallbacks;
-static volatile DWORD hl_last_advance;      /* real GetTickCount of the last advance */
 static CRITICAL_SECTION hl_clock_cs;
 
 static DWORD hl_vbase = 1000000;    /* NFS4H_VBASE: GetTickCount at virtual tick 0 */
@@ -1843,12 +2048,14 @@ static const struct { const char *name; void *fn; } hls_exports[] = {
 /* seg217 SND_DLL_LOAD/PROC/FREE in the headless build: the null driver only with the deterministic clock (it is
    what makes it play); in the visible modes (record, watch) the game's own eacsnd.dll, as in the normal build */
 static HMODULE hls_real_dll;
-#ifndef _WIN32
 static int hls_sdl;                         /* the SDL sound driver in the visible modes (spec R10a T06) */
-#endif
 
 void *hls_driver_load(void)
 {
+    if (hl_mode_debug) {
+        hls_sdl = 1;                                /* as the normal build */
+        return sdls_driver_load();
+    }
     if (!hl_det) {
 #ifndef _WIN32
         /* no eacsnd.dll outside Windows: the SDL sound driver of the normal build (src/platform/sdl_snd.c) */
@@ -1867,10 +2074,8 @@ void *hls_driver_proc(const char *name)
 {
     size_t i;
 
-#ifndef _WIN32
     if (hls_sdl)
         return sdls_driver_proc(name);
-#endif
     if (hls_real_dll != NULL)
         return (void *)GetProcAddress(hls_real_dll, name);
     for (i = 0; i < sizeof(hls_exports) / sizeof(hls_exports[0]); i++)
@@ -1882,12 +2087,10 @@ void *hls_driver_proc(const char *name)
 
 void hls_driver_unload(void)
 {
-#ifndef _WIN32
     if (hls_sdl) {
         sdls_driver_unload();
         return;
     }
-#endif
     if (hls_real_dll != NULL) {
         FreeLibrary(hls_real_dll);
         hls_real_dll = NULL;
@@ -2390,7 +2593,7 @@ static void hl_dump_streams(void)
 /* deterministic clock, main thread, before the clock moves: every aio request made so far (file reads of the
    streams: movies, music, car models) is done, callbacks included, so what the game finds loaded at the next
    tick does not depend on the speed of the disk or of the worker threads. A real-time wait, capped. */
-static void hl_aio_settle(void)
+void hl_aio_settle(void)
 {
     DWORD t0 = GetTickCount();
 
@@ -2432,8 +2635,7 @@ static void hl_clock_advance(int n)
             if (hl_ffb_probe)
                 hl_game_ffb_probe();
             if (hl_script_sync) {                   /* the script's step for this tick */
-                SetEvent(hl_step_ev);
-                WaitForSingleObject(hl_idle_ev, INFINITE);
+                hl_main_stop(0);
             }
             hl_trace_tick();
         }
@@ -2562,6 +2764,9 @@ static void hl_clock_fallback_thread(void *arg)
            single core); back to normal for the tick, which runs the game's timer callbacks */
         SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
         Sleep(100);
+        if (hld_held)                               /* stopped by the debugging channel (spec A14) */
+            continue;
+        MEM_CONSUME();
         if (GetTickCount() - hl_last_advance < 2000u * (DWORD)hl_slow)
             continue;
         if (hl_fallbacks < 3)
@@ -2761,6 +2966,21 @@ void hl_init(void)
         _beginthread(hl_monitor_thread, 0, NULL);
         return;
     }
+    if (GetEnvironmentVariableA("NFS4H_MODE", buf, sizeof(buf)) != 0 && stricmp(buf, "debug") == 0) {
+        /* the game as usual, with its mouse and controllers too, and the debugging channel (spec A14) */
+        hl_mode_debug = 1;
+        if (GetEnvironmentVariableA("NFS4H_DEBUG", hl_debug_file, sizeof(hl_debug_file)) == 0)
+            strcpy(hl_debug_file, "nfs4_debug.txt");
+        remove(HL_HOLD_FILE);
+        hl_step_ev = CreateEventA(NULL, FALSE, FALSE, NULL);
+        hl_idle_ev = CreateEventA(NULL, FALSE, FALSE, NULL);
+        hl_replace(HL_GetTickCount, hl_window_ticks);
+        atexit(hl_atexit);
+        hl_log("debug mode: the game in its window");
+        _beginthread(hl_script_thread, 0, NULL);
+        _beginthread(hl_monitor_thread, 0, NULL);
+        return;
+    }
     if (GetEnvironmentVariableA("NULLTHRASH_LOG", buf, sizeof(buf)) == 0)
         SetEnvironmentVariableA("NULLTHRASH_LOG", "nullthrash.log");
     hl_ini_setup();
@@ -2791,6 +3011,10 @@ void hl_init(void)
         hl_replace(HL_CreateFileA, hl_CreateFileA);
     if (GetEnvironmentVariableA("NFS4H_DET", buf, sizeof(buf)) != 0 && atoi(buf) != 0)
         hl_det_setup();
+    if (GetEnvironmentVariableA("NFS4H_DEBUG", hl_debug_file, sizeof(hl_debug_file)) != 0 && !hl_det) {
+        hl_log("NFS4H_DEBUG needs the deterministic clock (NFS4H_DET=1): no debugging channel");
+        hl_debug_file[0] = 0;
+    }
     /* the AI driver (spec A02): the mode at start and the probe of T01 */
     if (GetEnvironmentVariableA("NFS4H_AUTODRIVE", buf, sizeof(buf)) != 0)
         autodrive_set_mode(atoi(buf));

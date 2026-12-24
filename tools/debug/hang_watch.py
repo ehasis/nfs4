@@ -15,6 +15,8 @@ defaults to nfs4_sdl,nfs4_sdl_h, the names of /proc/<pid>/comm; --map when the e
   - the player presses Enter in this terminal (Wayland has no global hotkey).
 The dump goes to <out>/hang-<date>-<time>.txt (default build/debug of the repository, outside git: a dump that becomes
 the evidence of a note is copied to notes/debug by hand). Ends when the game ends.
+--pid <n>: that process, when several games run. A game stopped by the debugging channel (spec A14) uses no CPU: while
+nfs4_debug_hold.txt is in the folder of its executable, that is not a hang.
 """
 import argparse, ctypes, datetime, os, subprocess, sys, time
 
@@ -42,6 +44,16 @@ def find_pid(names):
         ok = k.Process32Next(snap, ctypes.byref(pe))
     k.CloseHandle(snap)
     return pid
+
+
+def exe_dir(ph):
+    buf, n = ctypes.create_unicode_buffer(32768), W.DWORD(32768)
+    return os.path.dirname(buf.value) if k.QueryFullProcessImageNameW(ph, 0, buf, ctypes.byref(n)) else None
+
+
+def held(folder):
+    """the debugging channel of the headless build has the game stopped (src/headless/headless.c, hl_hold)"""
+    return folder is not None and os.path.exists(os.path.join(folder, 'nfs4_debug_hold.txt'))
 
 
 def windows_of(pid):
@@ -129,7 +141,7 @@ def lx_main(a):
     import signal
     names = [n.strip().lower()[:15] for n in a.name.split(',')]
     t0 = time.time()
-    pid = None
+    pid = a.pid
     while pid is None and time.time() - t0 < a.wait:
         pid = lx_find_pid(names)
         if pid is None:
@@ -138,6 +150,10 @@ def lx_main(a):
         sys.exit('hang_watch: %s did not start' % a.name)
     beat_path = '/dev/shm/nfs4_sdl.%d.beat' % pid
     print('hang_watch: pid %d; Enter here dumps and kills' % pid, flush=True)
+    try:
+        folder = os.path.dirname(os.readlink('/proc/%d/exe' % pid))
+    except OSError:
+        folder = None
     last_cpu, last_change = lx_cpu(pid), time.time()
     last_beat, beat_change = None, time.time()
     reason = None
@@ -149,7 +165,7 @@ def lx_main(a):
         c = lx_cpu(pid)
         if c is None:
             break
-        if c != last_cpu:
+        if c != last_cpu or held(folder):
             last_cpu, last_change = c, now
         elif now - last_change >= a.idle:
             reason = 'sem CPU por %.0f s' % (now - last_change)
@@ -188,6 +204,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--name', default='nfs4_sdl.exe,nfs4_sdl_h.exe' if os.name == 'nt'
                     else 'nfs4_sdl,nfs4_sdl_h', help='process names, comma separated')
+    ap.add_argument('--pid', type=int, default=None, help='the process, instead of a name')
     ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
                                                   'build', 'debug'))
     ap.add_argument('--idle', type=float, default=20)
@@ -200,7 +217,7 @@ def main():
         return lx_main(a)
 
     t0 = time.time()
-    pid = None
+    pid = a.pid
     while pid is None and time.time() - t0 < a.wait:
         pid = find_pid([n.strip().lower() for n in a.name.split(',')])
         if pid is None:
@@ -213,6 +230,7 @@ def main():
     if not u.RegisterHotKey(None, HOTKEY, 0x0001 | 0x0002 | 0x4000, 0x7b):   # alt|ctrl|norepeat, F12
         print('hang_watch: Ctrl+Alt+F12 not available (%d)' % ctypes.get_last_error(), flush=True)
 
+    folder = exe_dir(ph)
     last_cpu, last_change, hung_since = cpu_time(ph), time.time(), None
     reason = None
     msg = W.MSG()
@@ -222,7 +240,7 @@ def main():
                 reason = 'Ctrl+Alt+F12 do jogador'
         now = time.time()
         c = cpu_time(ph)
-        if c != last_cpu:
+        if c != last_cpu or held(folder):
             last_cpu, last_change = c, now
         elif now - last_change >= a.idle:
             reason = 'sem CPU por %.0f s' % (now - last_change)

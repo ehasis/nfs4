@@ -1039,6 +1039,23 @@ int sdlv_save_frame(const char *path)
     return ok;
 }
 
+#ifdef NFS4_HEADLESS
+void hl_frame_shown(void);              /* src/headless/hl_debug.c: a stop of the session in the window (spec A14) */
+
+/* the last frame presented: the game may be stopped in the middle of the next one, whose triangles stay as they are
+   (the debugging channel, spec A14) */
+int sdlv_save_front(const char *path)
+{
+    int ok;
+
+    if (!on_gl_thread() || (g_flips == 0 && g_front_presents == 0))
+        return 0;
+    ok = save_buffer(g_phys[1], path);
+    bind_target();
+    return ok;
+}
+#endif
+
 static void present(void)
 {
     int cw, ch, vw, vh;
@@ -1653,6 +1670,9 @@ EXPORT int __stdcall THRASH_pageflip(void)
     if (g_dump_dir[0] && g_flips % g_dump_every == 0)
         dump_frame("frame", g_flips);
     present();
+#ifdef NFS4_HEADLESS
+    hl_frame_shown();
+#endif
     return 1;
 }
 
@@ -1698,6 +1718,10 @@ EXPORT int __stdcall THRASH_unlockwindow(void *lk)
             dump_frame("front", g_front_presents);
     }
     lock_toggle(0);
+#ifdef NFS4_HEADLESS
+    if (w == 1)
+        hl_frame_shown();
+#endif
     return 1;
 }
 

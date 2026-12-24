@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "nfs4-debug": {
+      "command": "python",
+      "args": ["-I", "${CLAUDE_PROJECT_DIR:-.}/tools/debug/mcp_server.py"]
+    }
+  }
+}

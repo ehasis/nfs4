@@ -129,6 +129,13 @@ int sdly_save_frame(const char *path)
     return sdly_can_save_frame() && sdlv_save_frame(path);
 }
 
+#ifdef NFS4_HEADLESS
+int sdly_save_front(const char *path)
+{
+    return sdly_can_save_frame() && sdlv_save_front(path);
+}
+#endif
+
 void sdly_thrash_free(void *lib)
 {
 #ifdef NFS4_HEADLESS

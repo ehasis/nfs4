@@ -34,9 +34,10 @@ int sdlp_get_message(unsigned int *m);
 /* queue a message for the window thread (PostMessageA); any thread. Returns 1 on success. */
 int sdlp_post_message(unsigned int msg, unsigned int wparam, int lparam);
 #ifdef NFS4_HEADLESS
-/* the record and watch modes of the headless build (spec R07 T03): 1 when NFS4H_MODE is record or watch (the game
+/* the record and watch modes of the headless build (spec R07 T03): 1 when NFS4H_MODE is record, watch or debug (the game
    visible, as the normal build); m = message, wParam, lParam, translated */
 int sdlp_hl_visible(void);
+int sdlp_hl_devices(void);          /* and the mouse and controllers: only in debug (spec A14) */
 int sdlp_hl_post(unsigned int msg, unsigned int wparam, unsigned int lparam, int translated);
 void sdlp_hl_set_msg_hook(int (*hook)(const unsigned int *m));
 #endif
@@ -229,6 +230,9 @@ void sdlw_mutex_close(void *h);
 void sdlw_console(void);
 int sdly_can_save_frame(void);             /* sdl_sys.c (spec A13) */
 int sdly_save_frame(const char *path);
+#ifdef NFS4_HEADLESS
+int sdly_save_front(const char *path);     /* the last frame presented (spec A14) */
+#endif
 /* exceptions (R03 T12, D4): fn under seg042's crash guard (report = the filter, given the EXCEPTION_POINTERS, the
    result of UnhandledExceptionFilter and "is a breakpoint"; crash = the handler); NFS4SDL_TESTCRASH=1 makes a fault
    inside it */

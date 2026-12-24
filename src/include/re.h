@@ -59,6 +59,7 @@ void hl_aio_end(void);
 void hl_stream_created(void *stream);
 void hl_stream_ev(int code, void *stream, intptr_t a, intptr_t b, intptr_t c);
 void hl_stress_here(void);
+void hl_sim_tick(void);
 #define HL_IDLE()           hl_idle()
 #define HL_FRAME(n)         hl_frame(n)
 #define HL_ADVANCE_MS(ms)   hl_advance_ms(ms)
@@ -69,6 +70,8 @@ void hl_stress_here(void);
 #define HL_STREAM_EV(code, s, a, b, c) hl_stream_ev((code), (void *)(s), (intptr_t)(a), (intptr_t)(b), (intptr_t)(c))
 /* a point of the stress mode (NFS4H_STRESS) inside a known race window (spec A01); nothing without it */
 #define HL_STRESS_POINT()   hl_stress_here()
+/* before every simulation tick: a stop of the debugging channel (src/headless/hl_debug.c, spec A14) */
+#define HL_SIM_TICK()       hl_sim_tick()
 #else
 #define HL_IDLE()           ((void)0)
 #define HL_FRAME(n)         ((void)0)
@@ -78,6 +81,7 @@ void hl_stress_here(void);
 #define HL_STREAM_CREATED(s) ((void)0)
 #define HL_STREAM_EV(code, s, a, b, c) ((void)0)
 #define HL_STRESS_POINT()   ((void)0)
+#define HL_SIM_TICK()       ((void)0)
 #endif
 
 #endif

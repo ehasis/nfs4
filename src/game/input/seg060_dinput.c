@@ -3,20 +3,22 @@
    go through the game's import table (IAT). */
 #include "nfs4.h"
 #include <string.h>
-/* the headless mode (NFS4_HEADLESS) compiles the DirectInput code of the original, whose DirectInputCreateA the
-   headless runtime makes fail (src/headless/headless.c): no mouse and no controllers; the normal build reads them from SDL
-   (until spec R07 this was "#undef NFS4_SDL" in the headless build) */
-#ifndef NFS4_HEADLESS
 /* camada 2: the mouse and the controllers from SDL instead of DirectInput (docs/platform/mouse-keyboard.md,
-   docs/platform/controllers.md); g_dinput and g_joy_dev[] then only mark what is set up */
+   docs/platform/controllers.md); g_dinput and g_joy_dev[] then only mark what is set up. The headless mode runs the
+   DirectInput code of the original, whose DirectInputCreateA the headless runtime makes fail (src/headless/headless.c):
+   no mouse and no controllers, but in a debugging session in the window (spec A14), where the player plays as in the
+   normal build. SDL_DEVICES is a constant in the normal build, which has none of the DirectInput code */
 #include "sdl_plat.h"
-#define JOY_ACQUIRE(d)  0                  /* DI_OK: nothing to acquire */
-/* force feedback: the effects become the gamepad's rumble (spec R05 T04, docs/platform/rumble.md) */
-#define FF_COMMAND(dev, cmd)  sdlp_ffb_command((dev), (cmd))
+#ifdef NFS4_HEADLESS
+#define SDL_DEVICES     (sdlp_hl_devices() != 0)
 #else
-#define JOY_ACQUIRE(d)  VT(d, VT_ACQUIRE, com1_fn)(d)
-#define FF_COMMAND(dev, cmd)  VT((&g_joy_dev)[dev], VT_SENDFFCOMMAND, com2_fn)((&g_joy_dev)[dev], (void *)(cmd))
+#define SDL_DEVICES     1
 #endif
+/* with SDL, nothing to acquire (DI_OK), and the effects become the gamepad's rumble (spec R05 T04,
+   docs/platform/rumble.md) */
+#define JOY_ACQUIRE(d)  (SDL_DEVICES ? 0 : VT(d, VT_ACQUIRE, com1_fn)(d))
+#define FF_COMMAND(dev, cmd)  do { if (SDL_DEVICES) sdlp_ffb_command((dev), (cmd)); else \
+    VT((&g_joy_dev)[dev], VT_SENDFFCOMMAND, com2_fn)((&g_joy_dev)[dev], (void *)(cmd)); } while (0)
 
 /* ---- COM vtable calls: exact argument counts of the original ---- */
 typedef int (__stdcall *com1_fn)(void *);
@@ -146,16 +148,16 @@ void dinput_init(void)
     for (i = 0; i < 0x1e; i++)
         (&g_effect_obj)[i] = 0;
     g_joy_count = 0;
-#ifndef NFS4_HEADLESS
-    g_dinput = (void *)1;
-    dinput_init_mouse();
-#else
-    hr = DirectInputCreateA_thunk((*(GetModuleHandleA_fn *)&IAT_GetModuleHandleA)(NULL), 0x500, &g_dinput, NULL);
-    if (hr != 0)
-        g_dinput = 0;
-    else
+    if (SDL_DEVICES) {
+        g_dinput = (void *)1;
         dinput_init_mouse();
-#endif
+    } else {
+        hr = DirectInputCreateA_thunk((*(GetModuleHandleA_fn *)&IAT_GetModuleHandleA)(NULL), 0x500, &g_dinput, NULL);
+        if (hr != 0)
+            g_dinput = 0;
+        else
+            dinput_init_mouse();
+    }
 }
 
 /* releases every device and the DirectInput object */
@@ -165,34 +167,34 @@ void dinput_shutdown(void)
     int i;
 
     if (g_dinput != 0) {
-#ifdef NFS4_HEADLESS                                /* SDL build: no DirectInput mouse or keyboard device (R03 T10) */
-        if (g_mouse_dev != 0) {
-            if (g_mouse_event != 0)
-                (*(CloseHandle_fn *)&IAT_CloseHandle)(g_mouse_event);
-            VT(g_mouse_dev, VT_UNACQUIRE, com1_fn)(g_mouse_dev);
-            VT(g_mouse_dev, VT_RELEASE, com1_fn)(g_mouse_dev);
-            g_mouse_dev = 0;
-        }
-        if (g_kbd_dev != 0) {
-            VT(g_kbd_dev, VT_UNACQUIRE, com1_fn)(g_kbd_dev);
-            VT(g_kbd_dev, VT_RELEASE, com1_fn)(g_kbd_dev);
-            g_kbd_dev = 0;
-        }
-#endif
-#ifndef NFS4_HEADLESS
-        sdlp_joy_close_all();
-        for (i = 0; i < 0x10; i++)
-            (&g_joy_dev)[i] = 0;
-#else
-        for (i = 0; i < 0x10; i++) {
-            if ((&g_joy_dev)[i] != 0) {
-                VT((&g_joy_dev)[i], VT_UNACQUIRE, com1_fn)((&g_joy_dev)[i]);
-                VT((&g_joy_dev)[i], VT_RELEASE, com1_fn)((&g_joy_dev)[i]);
-                (&g_joy_dev)[i] = 0;
+        if (!SDL_DEVICES) {                         /* SDL build: no DirectInput mouse or keyboard device (R03 T10) */
+            if (g_mouse_dev != 0) {
+                if (g_mouse_event != 0)
+                    (*(CloseHandle_fn *)&IAT_CloseHandle)(g_mouse_event);
+                VT(g_mouse_dev, VT_UNACQUIRE, com1_fn)(g_mouse_dev);
+                VT(g_mouse_dev, VT_RELEASE, com1_fn)(g_mouse_dev);
+                g_mouse_dev = 0;
+            }
+            if (g_kbd_dev != 0) {
+                VT(g_kbd_dev, VT_UNACQUIRE, com1_fn)(g_kbd_dev);
+                VT(g_kbd_dev, VT_RELEASE, com1_fn)(g_kbd_dev);
+                g_kbd_dev = 0;
             }
         }
-        VT(g_dinput, VT_RELEASE, com1_fn)(g_dinput);
-#endif
+        if (SDL_DEVICES) {
+            sdlp_joy_close_all();
+            for (i = 0; i < 0x10; i++)
+                (&g_joy_dev)[i] = 0;
+        } else {
+            for (i = 0; i < 0x10; i++) {
+                if ((&g_joy_dev)[i] != 0) {
+                    VT((&g_joy_dev)[i], VT_UNACQUIRE, com1_fn)((&g_joy_dev)[i]);
+                    VT((&g_joy_dev)[i], VT_RELEASE, com1_fn)((&g_joy_dev)[i]);
+                    (&g_joy_dev)[i] = 0;
+                }
+            }
+            VT(g_dinput, VT_RELEASE, com1_fn)(g_dinput);
+        }
         g_dinput = 0;
     }
     g_joy_count = 0;
@@ -207,61 +209,61 @@ int dinput_init_mouse(void)
     void *event;
     int hr;
 
-#ifndef NFS4_HEADLESS
-    /* no DirectInput mouse device, no SwapMouseButton (SDL gives the buttons as the user set them), no
-       WM_SETCURSOR handler (SDL hides the system cursor over the window) */
-    DAT_00689518 = 0;
-    DAT_0068951c = 0;
-    dinput_set_mouse_bounds(0, 0, 0x280, 0x1e0);
-    return 1;
-#else
+    if (SDL_DEVICES) {
+        /* no DirectInput mouse device, no SwapMouseButton (SDL gives the buttons as the user set them), no
+           WM_SETCURSOR handler (SDL hides the system cursor over the window) */
+        DAT_00689518 = 0;
+        DAT_0068951c = 0;
+        dinput_set_mouse_bounds(0, 0, 0x280, 0x1e0);
+        return 1;
+    } else {
 
-    if (g_dinput == 0) {
-        dinput_init();
-        if (g_dinput == 0)
-            return 0;
-    }
-    if (g_mouse_dev == 0) {
-        /* remember whether the buttons are swapped (and leave them as they were) */
-        if ((*(SwapMouseButton_fn *)&IAT_SwapMouseButton)(1) != 0) {
-            g_mouse_swapped = 1;
-        } else {
-            g_mouse_swapped = 0;
-            (*(SwapMouseButton_fn *)&IAT_SwapMouseButton)(0);
+        if (g_dinput == 0) {
+            dinput_init();
+            if (g_dinput == 0)
+                return 0;
         }
-        hr = VT(g_dinput, VT_CREATEDEVICE, com4_fn)(g_dinput, &DAT_005c95b0, &g_mouse_dev, NULL);
-        if (hr != 0)
-            return 0;
-        hr = VT(g_mouse_dev, VT_SETDATAFORMAT, com2_fn)(g_mouse_dev, DIDF_MOUSE);
-        if (hr != 0)
-            return 0;
-        if (dinput_set_coop_level(DEV_MOUSE, 5) == 0)
-            return 0;
-        event = (*(CreateEventA_fn *)&IAT_CreateEventA)(NULL, 0, 0, NULL);
-        g_mouse_event = event;
-        if (event == NULL)
-            return 0;
-        hr = VT(g_mouse_dev, VT_SETEVENTNOTIFY, com2_fn)(g_mouse_dev, event);
-        if (hr != 0)
-            return 0;
-        prop[0] = 0x14;     /* DIPROPDWORD: dwSize */
-        prop[1] = 0x10;     /* dwHeaderSize */
-        prop[2] = 0;        /* dwObj */
-        prop[3] = 0;        /* dwHow */
-        prop[4] = 0x20;     /* dwData: buffer of 32 events */
-        hr = VT(g_mouse_dev, VT_SETPROPERTY, com3_fn)(g_mouse_dev, (void *)1, prop);   /* DIPROP_BUFFERSIZE */
-        if (hr != 0)
-            return 0;
-        g_cursor_hook = win_msg_handler_find_orig(0x20);
-        win_msg_handler_set_orig(0x20, (void *)(uintptr_t)DINPUT_CB(dinput_mouse_hide_cursor));      /* WM_SETCURSOR */
+        if (g_mouse_dev == 0) {
+            /* remember whether the buttons are swapped (and leave them as they were) */
+            if ((*(SwapMouseButton_fn *)&IAT_SwapMouseButton)(1) != 0) {
+                g_mouse_swapped = 1;
+            } else {
+                g_mouse_swapped = 0;
+                (*(SwapMouseButton_fn *)&IAT_SwapMouseButton)(0);
+            }
+            hr = VT(g_dinput, VT_CREATEDEVICE, com4_fn)(g_dinput, &DAT_005c95b0, &g_mouse_dev, NULL);
+            if (hr != 0)
+                return 0;
+            hr = VT(g_mouse_dev, VT_SETDATAFORMAT, com2_fn)(g_mouse_dev, DIDF_MOUSE);
+            if (hr != 0)
+                return 0;
+            if (dinput_set_coop_level(DEV_MOUSE, 5) == 0)
+                return 0;
+            event = (*(CreateEventA_fn *)&IAT_CreateEventA)(NULL, 0, 0, NULL);
+            g_mouse_event = event;
+            if (event == NULL)
+                return 0;
+            hr = VT(g_mouse_dev, VT_SETEVENTNOTIFY, com2_fn)(g_mouse_dev, event);
+            if (hr != 0)
+                return 0;
+            prop[0] = 0x14;     /* DIPROPDWORD: dwSize */
+            prop[1] = 0x10;     /* dwHeaderSize */
+            prop[2] = 0;        /* dwObj */
+            prop[3] = 0;        /* dwHow */
+            prop[4] = 0x20;     /* dwData: buffer of 32 events */
+            hr = VT(g_mouse_dev, VT_SETPROPERTY, com3_fn)(g_mouse_dev, (void *)1, prop);   /* DIPROP_BUFFERSIZE */
+            if (hr != 0)
+                return 0;
+            g_cursor_hook = win_msg_handler_find_orig(0x20);
+            win_msg_handler_set_orig(0x20, (void *)(uintptr_t)DINPUT_CB(dinput_mouse_hide_cursor));      /* WM_SETCURSOR */
+        }
+        if (g_mouse_dev != 0)
+            dinput_acquire(DEV_MOUSE);
+        DAT_00689518 = 0;
+        DAT_0068951c = 0;
+        dinput_set_mouse_bounds(0, 0, 0x280, 0x1e0);
+        return 1;
     }
-    if (g_mouse_dev != 0)
-        dinput_acquire(DEV_MOUSE);
-    DAT_00689518 = 0;
-    DAT_0068951c = 0;
-    dinput_set_mouse_bounds(0, 0, 0x280, 0x1e0);
-    return 1;
-#endif
 }
 
 /* flushes the mouse buffer and sets the position (clamped to the bounds) */
@@ -270,13 +272,11 @@ void dinput_set_mouse_pos(int x, int y)
 {
     unsigned int count = 0xffffffffu;
 
-#ifndef NFS4_HEADLESS
-    {                                           /* the SDL mouse: flush it, as GetDeviceData with INFINITE */
-        sdlp_mouse_poll(g_disp_w, g_disp_h, NULL, NULL, NULL, NULL, 32);
-#else
-    if (g_mouse_dev != 0) {
-        VT(g_mouse_dev, VT_GETDEVICEDATA, com5_fn)(g_mouse_dev, (void *)0x10, NULL, &count, NULL);
-#endif
+    if (SDL_DEVICES || g_mouse_dev != 0) {
+        if (SDL_DEVICES)                        /* the SDL mouse: flush it, as GetDeviceData with INFINITE */
+            sdlp_mouse_poll(g_disp_w, g_disp_h, NULL, NULL, NULL, NULL, 32);
+        else
+            VT(g_mouse_dev, VT_GETDEVICEDATA, com5_fn)(g_mouse_dev, (void *)0x10, NULL, &count, NULL);
         if (x < g_mouse_minx)
             DAT_00689510 = g_mouse_minx;
         else if (x > g_mouse_maxx)
@@ -289,9 +289,8 @@ void dinput_set_mouse_pos(int x, int y)
             DAT_00689514 = g_mouse_maxy;
         else
             DAT_00689514 = y;
-#ifndef NFS4_HEADLESS
-        sdlp_mouse_set_pos(DAT_00689510, DAT_00689514, g_disp_w, g_disp_h);
-#endif
+        if (SDL_DEVICES)
+            sdlp_mouse_set_pos(DAT_00689510, DAT_00689514, g_disp_w, g_disp_h);
     }
 }
 
@@ -299,9 +298,7 @@ void dinput_set_mouse_pos(int x, int y)
 /* 0x46d6e0 */
 void dinput_set_mouse_bounds(int minx, int miny, int maxx, int maxy)
 {
-#ifdef NFS4_HEADLESS                                /* the SDL mouse is always there */
-    if (g_mouse_dev != 0)
-#endif
+    if (SDL_DEVICES || g_mouse_dev != 0)        /* the SDL mouse is always there */
     {
         g_mouse_minx = minx;
         g_mouse_miny = miny;
@@ -322,83 +319,83 @@ void dinput_poll_mouse(unsigned int *buttons, int *x, int *y, int *wheel)
     int ofs, v;
     unsigned int bit;
 
-#ifndef NFS4_HEADLESS
-    {
-        unsigned char tr[32];
-        int n, b, mx, my;
+    if (SDL_DEVICES) {
+        {
+            unsigned char tr[32];
+            int n, b, mx, my;
 
-        n = sdlp_mouse_poll(g_disp_w, g_disp_h, &mx, &my, &DAT_0068951c, tr, 32);
-        DAT_00689510 = mx < g_mouse_minx ? g_mouse_minx : mx > g_mouse_maxx ? g_mouse_maxx : mx;
-        DAT_00689514 = my < g_mouse_miny ? g_mouse_miny : my > g_mouse_maxy ? g_mouse_maxy : my;
-        DAT_00689518 &= 0xf;                    /* the same button logic as the DirectInput events below */
-        for (i = 0; i < (unsigned int)n; i++) {
-            b = tr[i] & 0x7f;
-            bit = 1u << b;
-            if ((tr[i] & 0x80) != 0)
-                DAT_00689518 |= bit;
-            else
-                DAT_00689518 = (DAT_00689518 ^ bit) | (bit << 8);
-        }
-    }
-#else
-    if (g_mouse_dev == 0)
-        return;
-    DAT_0068951c = 0;
-    hr = VT(g_mouse_dev, VT_GETDEVICEDATA, com5_fn)(g_mouse_dev, (void *)0x10, events, &count, NULL);
-    if (hr != 0) {
-        DAT_00689518 = 0;
-        if (buttons != NULL)
-            *buttons = 0;
-        if (wheel != NULL)
-            *wheel = DAT_0068951c;
-        if (x != NULL)
-            *x = DAT_00689510;
-        if (y != NULL)
-            *y = DAT_00689514;
-        /* DIERR_NOTACQUIRED / DIERR_INPUTLOST: acquire again */
-        if (hr == 0x8007000c || hr == 0x8007001e)
-            dinput_acquire(DEV_MOUSE);
-        return;
-    }
-    DAT_00689518 &= 0xf;
-    for (i = 0; i < count; i++) {
-        ofs = events[i * 4];
-        v = events[i * 4 + 1];
-        if (ofs == 0) {                 /* X delta */
-            DAT_00689510 += v;
-            if (DAT_00689510 < g_mouse_minx)
-                DAT_00689510 = g_mouse_minx;
-            else if (DAT_00689510 > g_mouse_maxx)
-                DAT_00689510 = g_mouse_maxx;
-        } else if (ofs == 4) {          /* Y delta */
-            DAT_00689514 += v;
-            if (DAT_00689514 < g_mouse_miny)
-                DAT_00689514 = g_mouse_miny;
-            else if (DAT_00689514 > g_mouse_maxy)
-                DAT_00689514 = g_mouse_maxy;
-        } else if (ofs == 8) {          /* wheel */
-            DAT_0068951c = v;
-        } else {
-            if (g_mouse_swapped != 0) {
-                if (ofs == 0xc)
-                    ofs = 0xd;
-                else if (ofs == 0xd)
-                    ofs = 0xc;
-                else if (ofs == 0xe)
-                    ofs = 0xf;
-                else if (ofs == 0xf)
-                    ofs = 0xe;
-            }
-            if (ofs >= 0xc && ofs <= 0xf) {
-                bit = 1u << (ofs - 0xc);
-                if ((v & 0x80) != 0)
-                    DAT_00689518 |= bit;                         /* pressed */
+            n = sdlp_mouse_poll(g_disp_w, g_disp_h, &mx, &my, &DAT_0068951c, tr, 32);
+            DAT_00689510 = mx < g_mouse_minx ? g_mouse_minx : mx > g_mouse_maxx ? g_mouse_maxx : mx;
+            DAT_00689514 = my < g_mouse_miny ? g_mouse_miny : my > g_mouse_maxy ? g_mouse_maxy : my;
+            DAT_00689518 &= 0xf;                    /* the same button logic as the DirectInput events below */
+            for (i = 0; i < (unsigned int)n; i++) {
+                b = tr[i] & 0x7f;
+                bit = 1u << b;
+                if ((tr[i] & 0x80) != 0)
+                    DAT_00689518 |= bit;
                 else
-                    DAT_00689518 = (DAT_00689518 ^ bit) | (bit << 8);   /* released */
+                    DAT_00689518 = (DAT_00689518 ^ bit) | (bit << 8);
+            }
+        }
+    } else {
+        if (g_mouse_dev == 0)
+            return;
+        DAT_0068951c = 0;
+        hr = VT(g_mouse_dev, VT_GETDEVICEDATA, com5_fn)(g_mouse_dev, (void *)0x10, events, &count, NULL);
+        if (hr != 0) {
+            DAT_00689518 = 0;
+            if (buttons != NULL)
+                *buttons = 0;
+            if (wheel != NULL)
+                *wheel = DAT_0068951c;
+            if (x != NULL)
+                *x = DAT_00689510;
+            if (y != NULL)
+                *y = DAT_00689514;
+            /* DIERR_NOTACQUIRED / DIERR_INPUTLOST: acquire again */
+            if (hr == 0x8007000c || hr == 0x8007001e)
+                dinput_acquire(DEV_MOUSE);
+            return;
+        }
+        DAT_00689518 &= 0xf;
+        for (i = 0; i < count; i++) {
+            ofs = events[i * 4];
+            v = events[i * 4 + 1];
+            if (ofs == 0) {                 /* X delta */
+                DAT_00689510 += v;
+                if (DAT_00689510 < g_mouse_minx)
+                    DAT_00689510 = g_mouse_minx;
+                else if (DAT_00689510 > g_mouse_maxx)
+                    DAT_00689510 = g_mouse_maxx;
+            } else if (ofs == 4) {          /* Y delta */
+                DAT_00689514 += v;
+                if (DAT_00689514 < g_mouse_miny)
+                    DAT_00689514 = g_mouse_miny;
+                else if (DAT_00689514 > g_mouse_maxy)
+                    DAT_00689514 = g_mouse_maxy;
+            } else if (ofs == 8) {          /* wheel */
+                DAT_0068951c = v;
+            } else {
+                if (g_mouse_swapped != 0) {
+                    if (ofs == 0xc)
+                        ofs = 0xd;
+                    else if (ofs == 0xd)
+                        ofs = 0xc;
+                    else if (ofs == 0xe)
+                        ofs = 0xf;
+                    else if (ofs == 0xf)
+                        ofs = 0xe;
+                }
+                if (ofs >= 0xc && ofs <= 0xf) {
+                    bit = 1u << (ofs - 0xc);
+                    if ((v & 0x80) != 0)
+                        DAT_00689518 |= bit;                         /* pressed */
+                    else
+                        DAT_00689518 = (DAT_00689518 ^ bit) | (bit << 8);   /* released */
+                }
             }
         }
     }
-#endif
     if (buttons != NULL)
         *buttons = DAT_00689518;
     if (wheel != NULL)
@@ -426,23 +423,23 @@ int dinput_enum_joysticks(void)
     g_joy_enumerated = 1;
     if (g_joy_count == 0) {
         /* DIEnumDevices(DIDEVTYPE_JOYSTICK = 4, callback, g_dinput, DIEDFL_ATTACHEDONLY = 1) */
-#ifndef NFS4_HEADLESS
-        {                                       /* what dinput_enum_devices_cb does for each device */
-            int n = sdlp_joy_open_all(), kind;
+        if (SDL_DEVICES) {
+            {                                       /* what dinput_enum_devices_cb does for each device */
+                int n = sdlp_joy_open_all(), kind;
 
-            for (; g_joy_count < n; g_joy_count++) {
-                strncpy(DEV_NAME(g_joy_count), sdlp_joy_name(g_joy_count), 0x32);
-                DEV(g_joy_count)[0x35] = 0;
-                kind = sdlp_joy_kind(g_joy_count);
-                DEV_FLAGS(g_joy_count) = kind == 4 ? 4 : kind == 6 ? 2 : 1;
-                if (sdlp_ffb_capable(g_joy_count))     /* rumble as force feedback (spec R05 T04) */
-                    DEV_FLAGS(g_joy_count) |= 8;
-                (&g_joy_dev)[g_joy_count] = (void *)(uintptr_t)(g_joy_count + 1);
+                for (; g_joy_count < n; g_joy_count++) {
+                    strncpy(DEV_NAME(g_joy_count), sdlp_joy_name(g_joy_count), 0x32);
+                    DEV(g_joy_count)[0x35] = 0;
+                    kind = sdlp_joy_kind(g_joy_count);
+                    DEV_FLAGS(g_joy_count) = kind == 4 ? 4 : kind == 6 ? 2 : 1;
+                    if (sdlp_ffb_capable(g_joy_count))     /* rumble as force feedback (spec R05 T04) */
+                        DEV_FLAGS(g_joy_count) |= 8;
+                    (&g_joy_dev)[g_joy_count] = (void *)(uintptr_t)(g_joy_count + 1);
+                }
             }
+        } else {
+            VT(g_dinput, VT_ENUMDEVICES, com5_fn)(g_dinput, (void *)4, (void *)(uintptr_t)DINPUT_CB(dinput_enum_devices_cb), g_dinput, (void *)1);
         }
-#else
-        VT(g_dinput, VT_ENUMDEVICES, com5_fn)(g_dinput, (void *)4, (void *)(uintptr_t)DINPUT_CB(dinput_enum_devices_cb), g_dinput, (void *)1);
-#endif
         dinput_query_joystick_caps(0x10);
     }
     if (g_joy_count != 0) {
@@ -481,53 +478,53 @@ char *dinput_query_joystick_caps(int dev)
         return NULL;
     dinput_acquire(dev);
     if (DEV_BTN_MASK(dev) == 0 && DEV_AXIS_MASK(dev) == 0) {
-#ifndef NFS4_HEADLESS
-        sdlp_joy_caps(dev, &DEV_BTN_MASK(dev), &DEV_POV_MASK(dev), &DEV_AXIS_MASK(dev));
-        for (i = 0; i < 8; i++) {
-            if ((DEV_AXIS_MASK(dev) & (1u << i)) != 0) {
-                dinput_read_axis_prop(dev, i, 0);
-                dinput_read_axis_prop(dev, i, 1);
+        if (SDL_DEVICES) {
+            sdlp_joy_caps(dev, &DEV_BTN_MASK(dev), &DEV_POV_MASK(dev), &DEV_AXIS_MASK(dev));
+            for (i = 0; i < 8; i++) {
+                if ((DEV_AXIS_MASK(dev) & (1u << i)) != 0) {
+                    dinput_read_axis_prop(dev, i, 0);
+                    dinput_read_axis_prop(dev, i, 1);
+                }
             }
-        }
-#else
-        caps[0] = 0x2c;
-        d = (&g_joy_dev)[dev];
-        hr = VT(d, VT_GETCAPS, com2_fn)(d, caps);
-        if (hr != 0)
-            return NULL;
-        if ((caps[1] & 0x100) != 0)             /* DIDC_FORCEFEEDBACK */
-            DEV_FLAGS(dev) |= 8;
-        objinst[0] = 0x13c;
-        found = 0;
-        for (i = 0; found < caps[4] && i < 0x20; i++) {         /* buttons */
+        } else {
+            caps[0] = 0x2c;
             d = (&g_joy_dev)[dev];
-            hr = VT(d, VT_GETOBJECTINFO, com4_fn)(d, objinst, (void *)(uintptr_t)(i + 0x30), (void *)1);
-            if (hr == 0) {
-                DEV_BTN_MASK(dev) |= 1u << (i & 0x1f);
-                found++;
+            hr = VT(d, VT_GETCAPS, com2_fn)(d, caps);
+            if (hr != 0)
+                return NULL;
+            if ((caps[1] & 0x100) != 0)             /* DIDC_FORCEFEEDBACK */
+                DEV_FLAGS(dev) |= 8;
+            objinst[0] = 0x13c;
+            found = 0;
+            for (i = 0; found < caps[4] && i < 0x20; i++) {         /* buttons */
+                d = (&g_joy_dev)[dev];
+                hr = VT(d, VT_GETOBJECTINFO, com4_fn)(d, objinst, (void *)(uintptr_t)(i + 0x30), (void *)1);
+                if (hr == 0) {
+                    DEV_BTN_MASK(dev) |= 1u << (i & 0x1f);
+                    found++;
+                }
+            }
+            found = 0;
+            for (i = 0; found < caps[5] && i < 4; i++) {            /* POV hats */
+                d = (&g_joy_dev)[dev];
+                hr = VT(d, VT_GETOBJECTINFO, com4_fn)(d, objinst, (void *)(uintptr_t)(i * 4 + 0x20), (void *)1);
+                if (hr == 0) {
+                    DEV_POV_MASK(dev) |= 1u << (i & 0x1f);
+                    found++;
+                }
+            }
+            found = 0;
+            for (i = 0; found < caps[3] && i < 8; i++) {            /* axes */
+                d = (&g_joy_dev)[dev];
+                hr = VT(d, VT_GETOBJECTINFO, com4_fn)(d, objinst, (void *)(uintptr_t)axis_ofs[i], (void *)1);
+                if (hr == 0) {
+                    DEV_AXIS_MASK(dev) |= 1u << (i & 0x1f);
+                    found++;
+                    dinput_read_axis_prop(dev, i, 0);
+                    dinput_read_axis_prop(dev, i, 1);
+                }
             }
         }
-        found = 0;
-        for (i = 0; found < caps[5] && i < 4; i++) {            /* POV hats */
-            d = (&g_joy_dev)[dev];
-            hr = VT(d, VT_GETOBJECTINFO, com4_fn)(d, objinst, (void *)(uintptr_t)(i * 4 + 0x20), (void *)1);
-            if (hr == 0) {
-                DEV_POV_MASK(dev) |= 1u << (i & 0x1f);
-                found++;
-            }
-        }
-        found = 0;
-        for (i = 0; found < caps[3] && i < 8; i++) {            /* axes */
-            d = (&g_joy_dev)[dev];
-            hr = VT(d, VT_GETOBJECTINFO, com4_fn)(d, objinst, (void *)(uintptr_t)axis_ofs[i], (void *)1);
-            if (hr == 0) {
-                DEV_AXIS_MASK(dev) |= 1u << (i & 0x1f);
-                found++;
-                dinput_read_axis_prop(dev, i, 0);
-                dinput_read_axis_prop(dev, i, 1);
-            }
-        }
-#endif
     }
     return DEV(dev);
 }
@@ -550,26 +547,26 @@ unsigned int *dinput_poll_joystick(int dev, unsigned int *state)
     if (state == NULL)
         return NULL;
     d = (&g_joy_dev)[dev];
-#ifndef NFS4_HEADLESS
-    if (sdlp_joy_state(dev, state) == 0)        /* gone: no state, as a failed DirectInput read */
-        return NULL;
-#else
-    hr = VT(d, VT_POLL, com1_fn)(d);
-    if (hr != 0) {
-        if ((unsigned int)hr == 0x8007001e)
-            dinput_acquire(dev);
-        else if ((unsigned int)hr == 0x8007000c)
-            dinput_acquire(dev);
-        return NULL;
+    if (SDL_DEVICES) {
+        if (sdlp_joy_state(dev, state) == 0)        /* gone: no state, as a failed DirectInput read */
+            return NULL;
+    } else {
+        hr = VT(d, VT_POLL, com1_fn)(d);
+        if (hr != 0) {
+            if ((unsigned int)hr == 0x8007001e)
+                dinput_acquire(dev);
+            else if ((unsigned int)hr == 0x8007000c)
+                dinput_acquire(dev);
+            return NULL;
+        }
+        d = (&g_joy_dev)[dev];
+        hr = VT(d, VT_GETDEVICESTATE, com3_fn)(d, (void *)0x50, state);
+        if (hr != 0) {
+            if ((unsigned int)hr == 0x8007001e)
+                dinput_acquire(dev);
+            return NULL;
+        }
     }
-    d = (&g_joy_dev)[dev];
-    hr = VT(d, VT_GETDEVICESTATE, com3_fn)(d, (void *)0x50, state);
-    if (hr != 0) {
-        if ((unsigned int)hr == 0x8007001e)
-            dinput_acquire(dev);
-        return NULL;
-    }
-#endif
     state[0x14] = state[0];
     state[0x15] = state[1];
     state[0x16] = state[2];
@@ -674,9 +671,9 @@ void dinput_set_autocenter(int dev, int on)
         prop[2] = 0;
         prop[3] = 0;
         prop[4] = (on != 0) ? 1 : 0;
-#ifdef NFS4_HEADLESS                                /* SDL build: a gamepad has no centering spring */
-        VT((&g_joy_dev)[dev], VT_SETPROPERTY, com3_fn)((&g_joy_dev)[dev], (void *)9, prop);
-#endif
+        if (!SDL_DEVICES) {                         /* SDL build: a gamepad has no centering spring */
+            VT((&g_joy_dev)[dev], VT_SETPROPERTY, com3_fn)((&g_joy_dev)[dev], (void *)9, prop);
+        }
     }
 }
 
@@ -768,11 +765,11 @@ void dinput_ff_set_gain(int dev, int gain)
         prop[4] = gain * 100;
     for (i = 0; i < g_effect_count; i++)
         dinput_effect_unload((short)i);
-#ifndef NFS4_HEADLESS
-    sdlp_ffb_gain(dev, prop[4]);
-#else
-    VT((&g_joy_dev)[dev], VT_SETPROPERTY, com3_fn)((&g_joy_dev)[dev], (void *)7, prop);
-#endif
+    if (SDL_DEVICES) {
+        sdlp_ffb_gain(dev, prop[4]);
+    } else {
+        VT((&g_joy_dev)[dev], VT_SETPROPERTY, com3_fn)((&g_joy_dev)[dev], (void *)7, prop);
+    }
     for (i = 0; i < g_effect_count; i++)
         dinput_effect_download((short)i);
 }
@@ -839,13 +836,13 @@ int dinput_ff_create_effect(int dev, int *params)
     default: return -1;
     }
     EFF_I(n, E_CBPARAMS) = cb;
-#ifndef NFS4_HEADLESS
-    sdlp_ffb_create(dev, n, params[0], EFF(n));    /* no DirectInput effect object: the slot is the effect */
-    hr = 0;
-#else
-    hr = VT((&g_joy_dev)[dev], VT_CREATEEFFECT, com5_fn)((&g_joy_dev)[dev], (&g_effect_guids)[params[0]],
-                                                      EFF(n), &(&g_effect_obj)[n], NULL);
-#endif
+    if (SDL_DEVICES) {
+        sdlp_ffb_create(dev, n, params[0], EFF(n));    /* no DirectInput effect object: the slot is the effect */
+        hr = 0;
+    } else {
+        hr = VT((&g_joy_dev)[dev], VT_CREATEEFFECT, com5_fn)((&g_joy_dev)[dev], (&g_effect_guids)[params[0]],
+                                                          EFF(n), &(&g_effect_obj)[n], NULL);
+    }
     if (hr != 0)
         return -1;
     dinput_effect_unload((short)g_effect_count);
@@ -862,13 +859,13 @@ void dinput_effect_start(short eff)
     void *e;
 
     if (eff >= 0) {
-#ifndef NFS4_HEADLESS
-        sdlp_ffb_start(eff);
-        hr = 0;
-#else
-        e = (&g_effect_obj)[eff];
-        hr = VT(e, 0x1c, com3_fn)(e, (void *)1, NULL);
-#endif
+        if (SDL_DEVICES) {
+            sdlp_ffb_start(eff);
+            hr = 0;
+        } else {
+            e = (&g_effect_obj)[eff];
+            hr = VT(e, 0x1c, com3_fn)(e, (void *)1, NULL);
+        }
         if (hr == 0)
             EFF_I(eff, E_RUNNING) = 1;
         else
@@ -883,12 +880,12 @@ void dinput_effect_stop(short eff)
     void *e;
 
     if (eff >= 0) {
-#ifndef NFS4_HEADLESS
-        sdlp_ffb_stop(eff);
-#else
-        e = (&g_effect_obj)[eff];
-        VT(e, 0x20, com1_fn)(e);
-#endif
+        if (SDL_DEVICES) {
+            sdlp_ffb_stop(eff);
+        } else {
+            e = (&g_effect_obj)[eff];
+            VT(e, 0x20, com1_fn)(e);
+        }
         EFF_I(eff, E_RUNNING) = 0;
     }
 }
@@ -926,10 +923,10 @@ void dinput_effect_download(short eff)
     void *e;
 
     if (eff >= 0) {
-#ifdef NFS4_HEADLESS                                /* SDL build: nothing to download */
-        e = (&g_effect_obj)[eff];
-        VT(e, 0x28, com1_fn)(e);
-#endif
+        if (!SDL_DEVICES) {                         /* SDL build: nothing to download */
+            e = (&g_effect_obj)[eff];
+            VT(e, 0x28, com1_fn)(e);
+        }
     }
 }
 
@@ -940,10 +937,10 @@ void dinput_effect_unload(short eff)
     void *e;
 
     if (eff >= 0) {
-#ifdef NFS4_HEADLESS                                /* SDL build: nothing to unload */
-        e = (&g_effect_obj)[eff];
-        VT(e, 0x2c, com1_fn)(e);
-#endif
+        if (!SDL_DEVICES) {                         /* SDL build: nothing to unload */
+            e = (&g_effect_obj)[eff];
+            VT(e, 0x2c, com1_fn)(e);
+        }
     }
 }
 
@@ -1026,12 +1023,12 @@ int dinput_ff_update_effect(short eff, int mode, int *direction, unsigned int *d
             dinput_effect_download(eff);
         return 0;
     }
-#ifndef NFS4_HEADLESS
-    sdlp_ffb_params(eff, EFF(eff));
-#else
-    e = (&g_effect_obj)[eff];
-    VT(e, VT_SETPROPERTY, com3_fn)(e, EFF(eff), (void *)(uintptr_t)flags);       /* SetParameters (same slot, 0x18) */
-#endif
+    if (SDL_DEVICES) {
+        sdlp_ffb_params(eff, EFF(eff));
+    } else {
+        e = (&g_effect_obj)[eff];
+        VT(e, VT_SETPROPERTY, com3_fn)(e, EFF(eff), (void *)(uintptr_t)flags);       /* SetParameters (same slot, 0x18) */
+    }
     if (mode == 3) {
         dinput_effect_download(eff);
     } else if (mode == 1 || mode == 2) {
@@ -1146,12 +1143,12 @@ int dinput_effect_is_running(short eff)
 /* 0x46f240 */
 int dinput_mouse_hide_cursor(int a1, int a2, int a3, int a4, int a5, int a6)
 {
-#ifdef NFS4_HEADLESS                                /* SDL build: never installed (dinput_init_mouse; R03 T10) */
-    if (g_cursor_hook != NULL)
-        ((int (__stdcall *)(int, int, int, int, int, int))g_cursor_hook)(a1, a2, a3, a4, a5, a6);
-    (*(SetCursor_fn *)&IAT_SetCursor)(NULL);
-    (*(ShowCursor_fn *)&IAT_ShowCursor)(0);
-#endif
+    if (!SDL_DEVICES) {                         /* SDL build: never installed (dinput_init_mouse; R03 T10) */
+        if (g_cursor_hook != NULL)
+            ((int (__stdcall *)(int, int, int, int, int, int))g_cursor_hook)(a1, a2, a3, a4, a5, a6);
+        (*(SetCursor_fn *)&IAT_SetCursor)(NULL);
+        (*(ShowCursor_fn *)&IAT_ShowCursor)(0);
+    }
     return 1;
 }
 
@@ -1220,17 +1217,17 @@ int dinput_axis_prop_deadzone(int dev, int axis, int get, int saturation, int va
             else if (value > 100)
                 value = 100;
             prop[4] = value * 100;
-#ifndef NFS4_HEADLESS
-            hr = sdlp_joy_prop(dev, axis, saturation, &prop[4], 1);
-#else
-            hr = VT(d, VT_SETPROPERTY, com3_fn)(d, (void *)(uintptr_t)(saturation == 0 ? 5 : 6), prop);
-#endif
+            if (SDL_DEVICES) {
+                hr = sdlp_joy_prop(dev, axis, saturation, &prop[4], 1);
+            } else {
+                hr = VT(d, VT_SETPROPERTY, com3_fn)(d, (void *)(uintptr_t)(saturation == 0 ? 5 : 6), prop);
+            }
         } else {
-#ifndef NFS4_HEADLESS
-            hr = sdlp_joy_prop(dev, axis, saturation, &prop[4], 0);
-#else
-            hr = VT(d, VT_GETPROPERTY, com3_fn)(d, (void *)(uintptr_t)(saturation == 0 ? 5 : 6), prop);
-#endif
+            if (SDL_DEVICES) {
+                hr = sdlp_joy_prop(dev, axis, saturation, &prop[4], 0);
+            } else {
+                hr = VT(d, VT_GETPROPERTY, com3_fn)(d, (void *)(uintptr_t)(saturation == 0 ? 5 : 6), prop);
+            }
         }
         if (hr >= 0)
             return prop[4] / 100;

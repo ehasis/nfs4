@@ -219,8 +219,8 @@ static const KeyMap *key_find(SDL_Scancode sc)
 }
 
 #ifdef NFS4_HEADLESS
-/* the visible modes of the headless build (NFS4H_MODE=record or watch, spec R07 T03): the window shown with the
-   settings of the normal build and the real keyboard; the controllers stay off. Read from the environment, so it
+/* the visible modes of the headless build (NFS4H_MODE=record or watch, spec R07 T03; debug, spec A14): the window shown
+   with the settings of the normal build and the real keyboard; the controllers stay off but in debug. Read from the environment, so it
    holds before src/headless/headless.c starts. */
 int sdlp_hl_visible(void)
 {
@@ -229,7 +229,22 @@ int sdlp_hl_visible(void)
     if (v < 0) {
         const char *mode = SDL_getenv("NFS4H_MODE");
 
-        v = mode != NULL && (SDL_strcasecmp(mode, "record") == 0 || SDL_strcasecmp(mode, "watch") == 0);
+        v = mode != NULL && (SDL_strcasecmp(mode, "record") == 0 || SDL_strcasecmp(mode, "watch") == 0
+                             || SDL_strcasecmp(mode, "debug") == 0);
+    }
+    return v;
+}
+
+/* the mouse and the controllers too, as in the normal build: only the debugging session in the window. The scripts
+   that record writes and watch plays are for the hidden mode, which has neither */
+int sdlp_hl_devices(void)
+{
+    static int v = -1;
+
+    if (v < 0) {
+        const char *mode = SDL_getenv("NFS4H_MODE");
+
+        v = mode != NULL && SDL_strcasecmp(mode, "debug") == 0;
     }
     return v;
 }
@@ -892,18 +907,17 @@ typedef struct {
 static Joy g_joy[16];
 static int g_njoy;
 
-#ifdef NFS4_HEADLESS
-int sdlp_joy_open_all(void)
-{
-    lg("headless: no controllers");
-    return 0;                           /* a controller plugged in must not reach the tests */
-}
-#else
 int sdlp_joy_open_all(void)
 {
     SDL_JoystickID *ids;
     int i, n = 0;
 
+#ifdef NFS4_HEADLESS
+    if (!sdlp_hl_devices()) {
+        lg("headless: no controllers");
+        return 0;                       /* a controller plugged in must not reach the tests */
+    }
+#endif
     if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) {
         lg("SDL_Init(GAMEPAD): %s", SDL_GetError());
         return 0;
@@ -929,7 +943,6 @@ int sdlp_joy_open_all(void)
     SDL_free(ids);
     return g_njoy;
 }
-#endif
 
 void sdlp_joy_close_all(void)
 {
@@ -1331,6 +1344,14 @@ static void ffb_focus(int on)
                 g_ffb_lo[i] = g_ffb_hi[i] = 0;
             }
 }
+
+#ifdef NFS4_HEADLESS
+/* the debugging session in the window (spec A14) stops and goes on: no rumble while it is stopped */
+void sdlp_ffb_hold(int on)
+{
+    ffb_focus(!on && g_win != NULL && (SDL_GetWindowFlags(g_win) & SDL_WINDOW_INPUT_FOCUS) != 0);
+}
+#endif
 
 /* ---- clock (docs/platform/timer.md; spec R03 T05) ----
    The game's 128 Hz tick (seg216) comes from an SDL timer on an absolute schedule, GetTickCount from SDL_GetTicks

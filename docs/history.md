@@ -929,3 +929,23 @@ Decisions:
 - **D12**: `--seed` and `--auto` (the autopilot) repeat and finish a race with nobody at the wheel.
 - **D13**: The network and the sweep run several scripts at the same time, each in its own sandbox.
 - **D14**: The default seed is fixed.
+
+## A14: A debugging server
+
+Goal: a live session of the game for an agent: stop at a point, read and change the state, see the screen, press keys, and
+find the first tick where two runs part.
+
+Decisions:
+- **D1**: The channel is only in the headless build; the product stays byte for byte the same.
+- **D2**: It works hidden, and in the window while the user plays, with mouse and controllers.
+- **D3**: It stops only between ticks, at a tick or by a condition, never inside a function.
+- **D4**: The Windows builds (Clang, GCC, x87) and a kept executable of another version.
+- **D5**: Going back to a tick plays the race again, only hidden.
+- **D6**: The game only stops, goes on, reads and writes memory, runs a script command and saves the screen; names, types and
+  comparison are in Python.
+- **D7**: TCP on 127.0.0.1, a free port and a random token; nothing listens without `NFS4H_DEBUG`.
+- **D8**: The server is Python with the standard library only.
+- **D9**: The conditions are checked inside the game.
+- **D10**: It writes only while the game is stopped, and the session keeps what was written.
+- **D11**: Every session has a sandbox; the player's SaveData is never touched.
+- **D12**: The window is opened only after asking the user.

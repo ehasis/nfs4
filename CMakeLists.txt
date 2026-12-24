@@ -153,7 +153,7 @@ target_include_directories(nfs4_game PRIVATE src/headless)     # headless.h
 # the runtime and the data (no -fshort-enums)
 set(NFS4_CORE_SRC src/runtime/static_main.c src/runtime/nfs4_libc.c src/data/nfs4_data.c)
 if(NFS4_HEADLESS)
-    list(APPEND NFS4_CORE_SRC src/headless/headless.c)
+    list(APPEND NFS4_CORE_SRC src/headless/headless.c src/headless/hl_debug.c)
 endif()
 # the pointers of the data block (spec R09b D21/D31, tools/data_ptr64.py)
 list(APPEND NFS4_CORE_SRC src/data/nfs4_data_ptr.c)

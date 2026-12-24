@@ -400,6 +400,15 @@ void hl_game_clock_tick(int ms)
             ((hl_vfn *)&g_tickreg)[i]();
 }
 
+/* the debugging session in the window (spec A14), stopped: the timer thread of seg216 gets no ticks */
+void hl_game_timer_pause(int on)
+{
+    if (on)
+        g_timer_pause_count++;
+    else
+        timer_dec_pause();
+}
+
 /* the force feedback probe (spec R05 T03, NFS4H_FFB_PROBE, headless.c): with no control bound to the fake pad,
    ffb_find_player_car_for_device leaves g_ffb_car at 0 and no effect plays; point it at the player's car once the
    race has its cars (the clock thread, between two ticks of the game) */

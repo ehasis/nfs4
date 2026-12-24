@@ -212,6 +212,7 @@ void sim_free_game_resources(void)
 /* 0x51bbe0 */
 void sim_run_tick(void)
 {
+    HL_SIM_TICK();
     quickrace_tick();                           /* spec A13 */
     if (g_net == 0 && g_frame_start <= g_frame_tick)
         g_be8 = g_frame_tick;

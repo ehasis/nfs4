@@ -302,6 +302,21 @@ static const struct {
     {"_iSNDdirectstopbuf@4", (void *)snd_stopbuf},
 };
 
+#ifdef NFS4_HEADLESS
+/* the debugging session in the window (spec A14) stops and goes on: the device plays nothing, and asks for nothing */
+void sdls_hold(int on)
+{
+    SDL_AudioStream *s = g_stream;
+
+    if (s == NULL)
+        return;
+    if (on)
+        SDL_PauseAudioStreamDevice(s);
+    else
+        SDL_ResumeAudioStreamDevice(s);
+}
+#endif
+
 void *sdls_driver_load(void)
 {
     sdlp_log("snd: SDL sound driver in place of eacsnd.dll");

@@ -25,6 +25,13 @@ Usage: python -I tools/headless_run.py <script> [--timeout S] [--ini Key=Value;.
    window are written as a headless script to <out.txt> (keyboard only; close the game from its menu).
        python -I tools/headless_run.py [<script>] [options] -- <arguments of the game>
    what comes after -- goes to the game (spec A13: --race and its options, src/runtime/quickrace.c); no script needed
+       python -I tools/headless_run.py --debug [options] [-- <arguments of the game>]
+   --debug: the debugging channel instead of a script (spec A14, src/headless/hl_debug.c): the game waits for a client
+   (tools/debug/gamelink.py, tools/debug/mcp_server.py), which finds it by nfs4_debug.txt in the folder of the run
+       python -I tools/headless_run.py --debug --window [-- <arguments of the game>]
+   --window: the same with the game in its window, played by hand with its mouse and controllers; it does not wait for
+   the client, which may come at any time (the tool attach of mcp_server.py), and starts with the player's options, as
+   --sdl. Run tools/debug/hang_watch.py beside it
        python -I tools/headless_run.py <script> --watch
    --watch: the watch mode (visible game, its own driver and sound, real input) with the script on top; the
    player's first Esc cancels the script (and does not reach the game), then the player goes on alone.
@@ -34,6 +41,7 @@ import bisect
 import hashlib
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -64,7 +72,10 @@ SAVE_LAYER = None      # --savedata NAME (or '#! savedata NAME' in the script): 
 # the SDL builds keep their options in a file of their own (spec A04): the sandbox never takes the player's, and
 # channel F shows it as the config.dat it replaces (the references were made when the Win32 build wrote config.dat)
 SDL_CONFIG = 'config_sdl.dat'
-SKIP = {'savedata', 'nfs4_headless.log', 'nullthrash.log', 'sdl3thrash.log', 'nfs4_fault.log', 'nfs4_record.txt', 'nfs4_trace.txt'}
+DEBUG_FILE = 'nfs4_debug.txt'          # --debug: where the game says how to reach it
+DEBUG_EXE = 'nfs4_debug_exe.txt'       # and which executable it is, and whether in its window; its linked.map goes there too
+DEBUG_HOLD = 'nfs4_debug_hold.txt'     # the game is stopped (headless.c); left behind by one that was killed like that
+SKIP = {'savedata', DEBUG_FILE, DEBUG_EXE, DEBUG_HOLD, 'nfs4_headless.log', 'nullthrash.log', 'sdl3thrash.log', 'nfs4_fault.log', 'nfs4_record.txt', 'nfs4_trace.txt'}
 
 
 def copy_retry(src, dst, seconds=10):
@@ -181,6 +192,9 @@ def main():
                     help='with --det: sound off (the null sound driver is not started; no channel A)')
     ap.add_argument('--watch', action='store_true',
                     help='watch mode: the script on the visible game; Esc hands it over to the player')
+    ap.add_argument('--debug', action='store_true',
+                    help='the debugging channel instead of a script, always with the deterministic clock (spec A14)')
+    ap.add_argument('--window', action='store_true', help='with --debug: the game in its window, with the real clock')
     ap.add_argument('--timeout', type=int, default=300, help='watchdog of the game, in seconds')
     ap.add_argument('--ini', default='', help='[NFS4] overrides, "Key=Value;Key=Value"')
     ap.add_argument('--driver', default='null', choices=['null', 'builtin'],
@@ -239,8 +253,16 @@ def main():
             ap.error('--sdl is played by hand: no script, --record, --watch or --det')
         if a.driver == 'null':
             a.driver = 'builtin'
+    elif a.debug:
+        if a.script or a.record or a.watch:
+            ap.error('--debug takes no script, --record or --watch')
+        a.det = not a.window
+        if a.window and a.build == 'x87':
+            ap.error('the x87 build has no video driver')
     elif not a.script and not a.record and not game_args:
         ap.error('a script, --record or arguments of the game')
+    if a.window and not a.debug:
+        ap.error('--window goes with --debug')
     if a.exe is None:
         bdir = 'sdl' if a.sdl else 'headless-sdl'
         if a.build != 'clang':
@@ -270,7 +292,7 @@ def main():
         run_dir = SANDBOX
         make_sandbox(a.game, run_dir, not a.keep_save)
         own = os.path.join(a.game, 'SaveData', SDL_CONFIG)
-        if a.sdl and not a.keep_save and os.path.exists(own):
+        if (a.sdl or a.window) and not a.keep_save and os.path.exists(own):
             # played by hand: with the player's own options (controls, video, volumes), not those of the snapshot
             copy_retry(own, os.path.join(run_dir, 'SaveData', SDL_CONFIG))
     # the null driver is built into the headless exe since spec R10a (D17): nothing to install (until then
@@ -281,7 +303,7 @@ def main():
         copy_retry(os.path.join(os.path.dirname(a.exe), 'SDL3.dll'), os.path.join(run_dir, 'SDL3.dll'))
     logs = ['nfs4_headless.log', 'nullthrash.log', 'sdl3thrash.log', 'nfs4_sdl.log', 'nfs4_fault.log',
             'nfs4_record.txt']
-    for f in logs + ['nfs4_trace.txt']:
+    for f in logs + ['nfs4_trace.txt', DEBUG_FILE, DEBUG_EXE, DEBUG_HOLD]:
         try:
             os.remove(os.path.join(run_dir, f))
         except FileNotFoundError:
@@ -309,6 +331,15 @@ def main():
             env['NFS4H_MODE'] = 'watch'
             a.timeout = 24 * 3600               # no watchdog: the player may go on alone after Esc
     env['NFS4H_TIMEOUT'] = str(a.timeout)
+    if a.debug:
+        env['NFS4H_DEBUG'] = os.path.join(run_dir, DEBUG_FILE)
+        with open(os.path.join(run_dir, DEBUG_EXE), 'w', encoding='utf-8') as f:
+            f.write('%s\n%s\n' % (os.path.abspath(a.exe), 'window' if a.window else 'hidden'))
+        shutil.copy2(os.path.join(os.path.dirname(a.exe), 'linked.map'), run_dir)    # of this very build
+        if a.window:
+            env['NFS4H_MODE'] = 'debug'
+            a.driver = 'builtin'
+        env.setdefault('NFS4H_DEBUG_TOKEN', secrets.token_hex(16))
     if a.det:
         env['NFS4H_DET'] = '1'
         if a.channels:
@@ -320,7 +351,7 @@ def main():
         if a.no_sound:
             env['NFS4H_SOUND'] = '0'
     ini = a.ini
-    visible = bool(a.record or a.watch or a.sdl)
+    visible = bool(a.record or a.watch or a.sdl or a.window)
     if IS_LINUX and not visible:
         # no screen and no sound device (H5 of spec R10a): the headless build still creates its hidden window
         env.setdefault('SDL_VIDEO_DRIVER', 'offscreen')
@@ -362,7 +393,8 @@ def main():
     # the standard handles by name: a windowed exe of Windows does not inherit them by itself (--list, spec A13)
     p = subprocess.Popen(cmd + game_args, cwd=a.game, env=env, stdout=sys.stdout, stderr=sys.stdout)
     try:
-        rc = p.wait(timeout=a.timeout * slow + 30)
+        # a session of --debug may stay stopped as long as its client wants: the game's own watchdog leaves that out
+        rc = p.wait(timeout=None if a.debug else a.timeout * slow + 30)
     except subprocess.TimeoutExpired:
         # the game's own watchdog did not end it either: where every thread is, before the kill
         print('---- thread dump before the kill (pid %d)' % p.pid)

@@ -119,8 +119,8 @@ The other source folders:
 - `src/platform/`: the SDL3 layer (section 7): `sdl_plat.c` (window, input, rumble, settings), `sdl_video.c` (the
   video driver), `sdl_snd.c`, `sdl_net.c`, `sdl_file.c`, `sdl_ini.c`, `sdl_sys.c`, `sdl_thread.c`, plus
   `sdl_win32.c` and `sdl_posix.c`.
-- `src/headless/`: `headless.c`, `headless_game.c`, `hl_posix.h` (the runtime of the headless mode) and
-  `nullthrash.c` (the null video driver).
+- `src/headless/`: `headless.c`, `headless_game.c`, `hl_posix.h` (the runtime of the headless mode), `hl_debug.c` (its
+  debugging channel, spec A14) and `nullthrash.c` (the null video driver).
 - `src/res/`: `nfs4.rc` and the icon. The icon is original artwork, not the one in `nfs4.exe`.
 
 ### Finding the file of a segment

@@ -20,8 +20,9 @@ Read first: [README.md](README.md), [BUILDING.md](BUILDING.md), [docs/architectu
 - **Ask before opening the game visibly** and before touching any file in the game folder (`game_dir` of
   `local.cfg`). Headless runs (`tools/headless_run.py`, `tools/headless_check.py`) run in a sandbox and need no
   confirmation.
-- **Observe, do not guess:** when run-time behaviour is unclear, record the game, add a log or a probe instead of
-  reasoning in circles.
+- **Observe, do not guess:** when run-time behaviour is unclear, look at the running game with the `nfs4-debug` MCP
+  server (docs/testing.md, section 12: stop at a tick or a condition, read the data by name, see the screen, compare two
+  runs), record it, or add a log or a probe, instead of reasoning in circles.
 - In a visible run, always start `python -I tools/debug/hang_watch.py` beside the game: a hang cannot be reported
   without closing the game, so the dump must be automatic (on Linux: `nfs4_sdl.sh --watch`, or `hang_watch.py` with
   `--map build/linux-sdl/linked.map`).

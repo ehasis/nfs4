@@ -725,7 +725,10 @@ def funcs_decls(data_c, values):
     return '\n'.join(out)
 
 
-def build():
+def layout():
+    """What the data block is made of: (the types, the text of the struct, its fields, the names of data_ptr.tsv, the
+    fields that belong to an object, the pointer offsets, the names classified (names()), the objects: name ->
+    (struct, count or None, i686 size of one, i686 size)). Also for tools/debug/gamedata.py (spec A14)."""
     types = P.load_types()
     st = rd(STRUCT_H)
     fields = parse_struct(st, types)
@@ -751,9 +754,14 @@ def build():
                 absorbed[fields[k].name] = (f, fields[k].addr - f.addr)
                 k += 1
         objs[f.name] = (t, cnt, es, (cnt or 1) * es)
+    nm, ptrs = names(fields, extra, types, objs, absorbed)
+    return types, st, fields, extra, absorbed, ptrs, nm, objs
+
+
+def build():
+    types, st, fields, extra, absorbed, ptrs, nm, objs = layout()
     data_c = rd(DATA_C)
     new_c, values = data_text(data_c, fields)
-    nm, ptrs = names(fields, extra, types, objs, absorbed)
     missing = [n for n in extra if n not in nm]
     if missing:
         raise SystemExit('data_ptr64: names of data_ptr.tsv that nfs4_data_fields.h does not have: %s'

@@ -770,14 +770,14 @@ seg059_render.c	render_set_modulate_color	*	0x40		false positive	HeapArena	n/a	1
 seg059_render.c	render_shade_span_16bpp	span	0x0	char *	false positive		n/a	1	texel table and current/last destination; produced by the driver (setstate 0x2bd); macro SPAN_P (R09a) | struct of the original THRASH driver span (outside ABI); none of our drivers calls the callback of state 0x2bd (R09b T06)
 seg059_render.c	render_shade_span_16bpp	span	0x10	char*	false positive		n/a	1	struct of the original THRASH driver span (outside ABI); none of our drivers calls the callback of state 0x2bd (R09b T06)
 seg059_render.c	render_shade_span_16bpp	span	0xc	char*	false positive		n/a	5	struct of the original THRASH driver span (outside ABI); none of our drivers calls the callback of state 0x2bd (R09b T06)
-seg060_dinput.c		&g_mouse_cb	0x0	void * (function)	block		done	2	old WM_SETCURSOR handler, comes from win_msg_handler_find (int, seg271) via R09_PTR (R09a)
-seg060_dinput.c		*	0x50		false positive	TrackPos	n/a	1	size of DIJOYSTATE, not TrackPos (R09b T06)
-seg060_dinput.c		EFF(n)	E_AXES	void * (function)	untyped		done	3	old WM_SETCURSOR handler, comes from win_msg_handler_find (int, seg271) via R09_PTR (R09a)
-seg060_dinput.c		EFF(n)	E_DIRS	void * (function)	untyped		done	1	old WM_SETCURSOR handler, comes from win_msg_handler_find (int, seg271) via R09_PTR (R09a)
-seg060_dinput.c		EFF(n)	E_ENVELOPE	char*	untyped		done	1	
-seg060_dinput.c		EFF(n)	E_PARAMS	void * (function)	untyped		done	2	old WM_SETCURSOR handler, comes from win_msg_handler_find (int, seg271) via R09_PTR (R09a)
 seg060_dinput.c		VT(obj,off,type)	0x0	void * (function)	false positive		n/a	1	old WM_SETCURSOR handler, comes from win_msg_handler_find (int, seg271) via R09_PTR (R09a) | VT: COM vtable, natural pointers (R09b T06)
 seg060_dinput.c	dinput (joystick enumeration, SDL build)	g_joy_dev	i*4	void *	block		done	0	R09a with no raw access: name of the block | in the SDL build it holds joystick index+1 (numeric handle) in a pointer: (void *)(uintptr_t)(n + 1) (R09a)
+seg060_dinput.c	dinput_ff_create_effect	EFF(n)	E_AXES	int*	untyped		done	3	
+seg060_dinput.c	dinput_ff_create_effect	EFF(n)	E_DIRS	char*	untyped		done	1	
+seg060_dinput.c	dinput_ff_create_effect	EFF(n)	E_ENVELOPE	char*	untyped		done	1	
+seg060_dinput.c	dinput_ff_create_effect	EFF(n)	E_PARAMS	char*	untyped		done	2	
+seg060_dinput.c	dinput_poll_joystick	*	0x50		false positive	TrackPos	n/a	1	size of DIJOYSTATE, not TrackPos (R09b T06)
+seg060_dinput.c	dinput_poll_mouse	&g_mouse_cb	0x0	mouse_cb_fn	block		done	2	
 seg062_uianim.c	uianim_draw	g_cached_qfs	0	void *	block		done	0	R09a with no raw access: name of the block | cached .qfs file; previously read/written as *(int *)&; passed to menu_load_cached_file (int, seg081) through R09_PTR (R09a)
 seg063_audioopt.c		TW(v)	0x0	MenuEntry *	untyped		done	1	widget of the first entry; int in datasyms.tsv, read as *(MenuEntry **)& (TW) (R09a)
 seg063_audioopt.c	audioopt_audio_set_item_table_a	tela (MenuScreen)	0x2c	void * (uibind_table)	review		done	0	R09a with no raw access found by the scan | receives &g_item_table_a (R09a) | checked: converted by the macros (R09b T06)

@@ -7,7 +7,7 @@
 #   ./nfs4_sdl.sh --softgl   software OpenGL (Mesa's llvmpipe), for a graphics card without OpenGL 3.3 core
 #   ./nfs4_sdl.sh --watch    opens with the hang watcher beside it (debug/hang_watch.py): Enter in this terminal
 #                            dumps the threads and closes the game; the dumps go to nfs4_sdl.dumps/
-# The options combine. Logs: nfs4_sdl.log (SDL, video, sound), nfs4_static.log (the faults), in this folder.
+# The options combine. Logs: nfs4_sdl.log (SDL, video, sound), nfs4_fault.log (the faults), in this folder.
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
 cd "$here" || exit 1
 exe=./nfs4_sdl

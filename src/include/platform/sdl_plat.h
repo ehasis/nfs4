@@ -232,7 +232,7 @@ void sdlw_mutex_close(void *h);
 void sdlw_call_guarded(void (*fn)(void), int (*report)(void *, int, int), void (*crash)(void));
 int sdlw_error_mode_probe(void);                /* SetErrorMode + debugger probe: 1 when a debugger is attached */
 void sdlw_no_error_box(void);                   /* SetErrorMode(SEM_NOGPFAULTERRORBOX) */
-void sdlw_fault_log_install(void);              /* the fault log of static_main (nfs4_static.log) */
+void sdlw_fault_log_install(void);              /* the fault log of static_main (nfs4_fault.log) */
 #ifndef _WIN32
 /* RaiseException(code, 0, 0, NULL) through the guards (spec R10a T03; src/platform/sdl_posix.c) */
 void sdlw_raise_exception(unsigned int code);

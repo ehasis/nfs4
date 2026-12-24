@@ -1,4 +1,4 @@
-"""The Linux package (spec R10b T04, D2): the product of Linux (build/linux-sdl/nfs4_static, the Clang build, D11)
+"""The Linux package (spec R10b T04, D2): the product of Linux (build/linux-sdl/nfs4_sdl, the Clang build, D11)
 with what a Linux machine needs to install and open it, in build/linux-pack/nfs4-linux-<SHA-1 of the exe, 8>.tar.gz.
 It builds nothing (LINUX=1 bash tools/build.sh first).
 
@@ -22,7 +22,7 @@ from wsl import IS_LINUX, forward  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 T = os.path.join(ROOT, 'tools')
 # path in the package -> source, executable
-FILES = [('nfs4_sdl', os.path.join(ROOT, 'build', 'linux-sdl', 'nfs4_static'), True),
+FILES = [('nfs4_sdl', os.path.join(ROOT, 'build', 'linux-sdl', 'nfs4_sdl'), True),
          ('nfs4_sdl.map', os.path.join(ROOT, 'build', 'linux-sdl', 'linked.map'), False),
          ('nfs4_sdl.sh', os.path.join(T, 'linux', 'nfs4_sdl.sh'), True),
          ('README.txt', os.path.join(T, 'linux', 'README.txt'), False),

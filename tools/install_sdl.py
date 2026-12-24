@@ -1,4 +1,4 @@
-"""Installs the SDL build in the game folder, next to the original (spec R05, D5/D6): build/sdl/nfs4_static.exe
+"""Installs the SDL build in the game folder, next to the original (spec R05, D5/D6): build/sdl/nfs4_sdl.exe
 as <game>/nfs4_sdl.exe, and its SDL3.dll. It builds nothing (bash tools/build.sh first). nfs4.exe and the
 other files of the folder are not touched. The build is the Clang one since spec R08c (until then Open Watcom's,
 and the Clang one by --build clang from build/clang-sdl); --build gcc installs the GCC build, build/gcc-sdl
@@ -37,7 +37,7 @@ BUILDS = {'clang': (os.path.join(ROOT, 'build', 'sdl'), 'bash tools/build.sh'),
           'gcc': (os.path.join(ROOT, 'build', 'gcc-sdl'), 'GCC=1 bash tools/build.sh')}     # spec R08c, D38
 BACKUPS = os.path.join(ROOT, 'backups', 'savedata')
 MANIFEST = 'nfs4_sdl.install'
-FILES = [('nfs4_static.exe', 'nfs4_sdl.exe'), ('SDL3.dll', 'SDL3.dll')]     # build file -> name in the game folder
+FILES = [('nfs4_sdl.exe', 'nfs4_sdl.exe'), ('SDL3.dll', 'SDL3.dll')]     # build file -> name in the game folder
 
 
 def sha1(path):

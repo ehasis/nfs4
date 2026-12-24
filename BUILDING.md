@@ -31,7 +31,7 @@ own data (`Data/`, `Cars/`, `SaveData/`, `nfs4.ini`...) from the folder it runs 
 From Git Bash, at the root of the checkout:
 
 ```bash
-bash tools/build.sh                    # the product: build/sdl/nfs4_static.exe + SDL3.dll (Clang, SSE, game code -O2)
+bash tools/build.sh                    # the product: build/sdl/nfs4_sdl.exe + SDL3.dll (Clang, SSE, game code -O2)
 FAST=1 bash tools/build.sh             # the same, recompiling only what changed
 HEADLESS=1 bash tools/build.sh         # the headless mode used by the tests: build/headless-sdl
 X87=1 HEADLESS=1 bash tools/build.sh   # the x87 verification build (-mno-sse, -O0): build/x87-headless-sdl
@@ -69,7 +69,7 @@ sudo apt-get install -y clang lld gcc g++ cmake ninja-build pkg-config libsdl3-d
 On Linux the same script builds with the system toolchain:
 
 ```bash
-bash tools/build.sh                    # build/linux-sdl/nfs4_static
+bash tools/build.sh                    # build/linux-sdl/nfs4_sdl
 HEADLESS=1 bash tools/build.sh         # build/linux-headless-sdl
 GCC=1 bash tools/build.sh              # build/linux-gcc-sdl
 ```

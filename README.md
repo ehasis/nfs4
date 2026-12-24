@@ -30,7 +30,7 @@ tracks, sounds and videos from an installed game folder.
 ## Quick start (Windows)
 
 1. Install the toolchain under `ext/` as described in [BUILDING.md](BUILDING.md).
-2. `bash tools/build.sh` (from Git Bash) builds `build/sdl/nfs4_static.exe` and `SDL3.dll`.
+2. `bash tools/build.sh` (from Git Bash) builds `build/sdl/nfs4_sdl.exe` and `SDL3.dll`.
 3. Copy `local.cfg.example` to `local.cfg` and set `game_dir` to your game folder.
 4. `python -I tools/install_sdl.py` backs up your `SaveData` and copies the build into the game folder as
    `nfs4_sdl.exe`; run it from there.

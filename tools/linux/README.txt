@@ -56,7 +56,7 @@ Pause/Break turns the autopilot on and off in a race.
 Logs (in the game folder)
 -------------------------
   nfs4_sdl.log      SDL, the video (the line "GL:" gives the card and the OpenGL version), the sound and the controls
-  nfs4_static.log   the faults (it exists only if the game crashes)
+  nfs4_fault.log    the faults (it exists only if the game crashes)
   nfs4_sdl.dumps/   the dumps of --watch
 
 Virtual machine (VirtualBox)

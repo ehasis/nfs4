@@ -129,9 +129,9 @@ python -I tools/headless_run.py tests/headless/race.txt
 python -I tools/headless_run.py tests/headless/race.txt --det --trace race.trace
 ```
 
-`tools/headless_run.py` copies the executable into the sandbox as `nfs4_static_h.exe` (`nfs4_static_h` on Linux), runs
+`tools/headless_run.py` copies the executable into the sandbox as `nfs4_sdl_h.exe` (`nfs4_sdl_h` on Linux), runs
 it there with `NFS4H_SCRIPT=<script>`, waits, and prints the exit code and the logs (`nfs4_headless.log`,
-`nullthrash.log`, `nfs4_static.log` of faults). Without `--det` the run uses the real clock and is not deterministic.
+`nullthrash.log`, `nfs4_fault.log` of faults). Without `--det` the run uses the real clock and is not deterministic.
 Main options:
 
 - `--det`: the deterministic clock. `--trace <file>` copies the per-tick trace to a file.
@@ -322,7 +322,7 @@ two checks at once corrupt each other's builds.
 
 The criteria that a change must meet:
 
-- The product, `build/sdl/nfs4_static.exe`, comes out **byte-for-byte identical** to the one before the change
+- The product, `build/sdl/nfs4_sdl.exe`, comes out **byte-for-byte identical** to the one before the change
   (compare the SHA-1), unless the change is on purpose.
 - `headless_check.py` passes (all channels).
 - **When game code changes**, also `--build x87`: the x87 says whether a difference of the SSE build is logic or only
@@ -389,7 +389,7 @@ Windows they run in the WSL.
   the last run; script names limit the run.
 - `NFS4_COVERAGE` makes the headless write its profile before the process ends, so a probe script that ends in `kill`
   or a failure also leaves coverage. Profiles are `build/coverage/prof/<script>.profdata`; per-line counts come from
-  `llvm-cov show` on `build/cov-headless-sdl/nfs4_static.exe` with `-instr-profile=<that file>`.
+  `llvm-cov show` on `build/cov-headless-sdl/nfs4_sdl.exe` with `-instr-profile=<that file>`.
 - The reading threads (`stream`, `aio`, `elist`) run outside the deterministic clock, so region counts vary by about ±2
   between runs; function and line counts do not.
 
@@ -480,8 +480,8 @@ Visible runs are for a person to play and to record scripts; they are not part o
 visible game and before touching files of the game folder.
 
 - **Always run `python -I tools/debug/hang_watch.py` beside a visible game.** A person cannot report a freeze without
-  closing the game, so the dump must be automatic. It finds the game executable (`nfs4_sdl.exe`, `nfs4_static_h.exe`,
-  `nfs4_static.exe`) and, on a freeze, dumps every thread (instruction pointer and stack) and kills the game. The dump
+  closing the game, so the dump must be automatic. It finds the game executable (`nfs4_sdl.exe`, or `nfs4_sdl_h.exe`
+  in the sandbox) and, on a freeze, dumps every thread (instruction pointer and stack) and kills the game. The dump
   goes to `build/debug` (`--out`).
   - **Windows triggers**, whichever first: the window is "not responding" for `--hung` seconds (default 10); no CPU for
     `--idle` seconds (default 20); Ctrl+Alt+F12.

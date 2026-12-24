@@ -14,7 +14,7 @@ build closer.
 ## What a change must pass
 
 1. **The product is byte-identical unless the change means to alter it.** Build `bash tools/build.sh` before and after
-   and compare the SHA-1 of `build/sdl/nfs4_static.exe`. Builds are reproducible. When the change is meant to alter the
+   and compare the SHA-1 of `build/sdl/nfs4_sdl.exe`. Builds are reproducible. When the change is meant to alter the
    executable, say why in the pull request.
 2. **The headless network** (`python -I tools/headless_check.py`) passes on every channel. When game code changes, run
    the x87 build too (`X87=1 HEADLESS=1 bash tools/build.sh`, then `--build x87`): it tells a logic difference from a

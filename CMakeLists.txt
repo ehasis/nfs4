@@ -1,5 +1,5 @@
 # The build of the game (spec R08b; the only one since spec R08c; x86-64 only since spec R09c, D42): build/sdl/
-# nfs4_static.exe + SDL3.dll + linked.map, with Clang x86-64 of llvm-mingw (cmake/llvm-mingw-x86_64.cmake), or with
+# nfs4_sdl.exe + SDL3.dll + linked.map, with Clang x86-64 of llvm-mingw (cmake/llvm-mingw-x86_64.cmake), or with
 # GCC x86-64 as the cross-check (cmake/gcc-x86_64.cmake, build/gcc-sdl; spec R09c D43). Run through
 # `bash tools/build.sh` (`GCC=1` for GCC, `X87=1 HEADLESS=1` for the x87 build), which first makes the generated
 # headers (gen_re.py protos/globals). The i686 build went with spec R09c (the tag i686-final).
@@ -180,27 +180,29 @@ if(NFS4_HEADLESS)
     target_sources(nfs4_plat PRIVATE src/headless/nullthrash.c)
 endif()
 
+# The name of the executable is not in its content: a rename keeps the SHA-1. Never write the name of the file in the
+# source (the fault log is nfs4_fault.log for that reason; nfs4_sdl.log is the name of a log, whatever the exe is called).
 if(WIN32)
     # the resources of nfs4.exe (D27); nfs4.rc names nfs4.ico by its own folder
     set(CMAKE_RC_FLAGS "${CMAKE_RC_FLAGS} -I${CMAKE_SOURCE_DIR}/src/res")
-    add_executable(nfs4_static WIN32
+    add_executable(nfs4_sdl WIN32
         $<TARGET_OBJECTS:nfs4_core> $<TARGET_OBJECTS:nfs4_plat> $<TARGET_OBJECTS:nfs4_game> ${NFS4_SHIM_OBJ}
         src/res/nfs4.rc)
     # D22 (NFS4_IMAGEBASE and the comment above, at the unit tests)
-    target_link_options(nfs4_static PRIVATE -s
+    target_link_options(nfs4_sdl PRIVATE -s
         ${NFS4_IMAGEBASE} LINKER:--disable-dynamicbase LINKER:--disable-reloc-section
         LINKER:--disable-nxcompat LINKER:--no-insert-timestamp
         "SHELL:-Xlinker --stack -Xlinker 0x100000,0x10000" "SHELL:-Xlinker --heap -Xlinker 0x100000,0x10000"
         "LINKER:-Map=${CMAKE_BINARY_DIR}/linked.map")
-    target_link_libraries(nfs4_static PRIVATE "${NFS4_SDL3}/lib/libSDL3.dll.a" wsock32)
-    add_custom_command(TARGET nfs4_static POST_BUILD
+    target_link_libraries(nfs4_sdl PRIVATE "${NFS4_SDL3}/lib/libSDL3.dll.a" wsock32)
+    add_custom_command(TARGET nfs4_sdl POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${NFS4_SDL3}/bin/SDL3.dll" "${CMAKE_BINARY_DIR}/SDL3.dll")
 else()
-    # Linux (spec R10a D18): build/linux-sdl/nfs4_static (a PIE), stripped, with lld's map in linked.map; the SDL3
+    # Linux (spec R10a D18): build/linux-sdl/nfs4_sdl (a PIE), stripped, with lld's map in linked.map; the SDL3
     # and the math library of the system
-    add_executable(nfs4_static
+    add_executable(nfs4_sdl
         $<TARGET_OBJECTS:nfs4_core> $<TARGET_OBJECTS:nfs4_plat> $<TARGET_OBJECTS:nfs4_game> ${NFS4_SHIM_OBJ})
-    target_link_options(nfs4_static PRIVATE -s ${NFS4_IMAGEBASE} "LINKER:-Map=${CMAKE_BINARY_DIR}/linked.map")
-    target_link_libraries(nfs4_static PRIVATE nfs4_sdl3 m)
+    target_link_options(nfs4_sdl PRIVATE -s ${NFS4_IMAGEBASE} "LINKER:-Map=${CMAKE_BINARY_DIR}/linked.map")
+    target_link_libraries(nfs4_sdl PRIVATE nfs4_sdl3 m)
 endif()
-set_target_properties(nfs4_static PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+set_target_properties(nfs4_sdl PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")

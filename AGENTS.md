@@ -32,7 +32,7 @@ Read first: [README.md](README.md), [BUILDING.md](BUILDING.md), [docs/architectu
 ## Build and verification
 
 ```bash
-bash tools/build.sh                    # the product: build/sdl/nfs4_static.exe + SDL3.dll (Clang x86-64, SSE, -O2)
+bash tools/build.sh                    # the product: build/sdl/nfs4_sdl.exe + SDL3.dll (Clang x86-64, SSE, -O2)
 HEADLESS=1 FAST=1 bash tools/build.sh  # the headless mode: build/headless-sdl
 python -I tools/headless_check.py      # the product's network: the scripts against tests/headless/ref-sse
 X87=1 HEADLESS=1 bash tools/build.sh   # the x87 verification build (-mno-sse, -O0): build/x87-headless-sdl
@@ -48,7 +48,8 @@ python -I tools/coverage.py --build    # coverage of src/game by the network: bu
 
 Criteria of a change:
 
-- `build/sdl/nfs4_static.exe` comes out **byte-identical** (compare the SHA-1) unless the change is meant to alter it.
+- `build/sdl/nfs4_sdl.exe` comes out **byte-identical** (compare the SHA-1) unless the change is meant to alter it.
+  Renaming the executable does not alter it: never put the file's own name in the source.
 - `headless_check.py` passes on every channel and, **when game code changes**, `--build x87` too. An `--update` of a
   reference needs a justification; in `tests/headless/ref/` only with the x87 build showing the cause. Run one
   `headless_check.py` at a time (each regenerates `nfs4_funcs.h`, the Linux one included).

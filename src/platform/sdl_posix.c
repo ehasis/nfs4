@@ -7,7 +7,7 @@
      the named mutex of Win32, creating it succeeds also when another holder exists (existed = 1), and the test of
      its existence sees a holder in this process too (flock locks are per open file).
    - Exceptions (seg042, static_main): the faults are signals (SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP), taken by one
-     handler on an alternate stack. It writes the fault log (nfs4_static.log, as the vectored handler of Windows),
+     handler on an alternate stack. It writes the fault log (nfs4_fault.log, as the vectored handler of Windows),
      then gives the fault to the guards of the thread (sdlw_call_guarded), the innermost first, with the
      EXCEPTION_RECORD and CONTEXT of Win64 (src/include/platform/plat_win32.h) built from the signal: the contract of the
      guard of Windows (seh_guarded: > 0 runs the block, by siglongjmp; < 0 continues the execution; 0 goes on to the
@@ -274,7 +274,7 @@ static void fault_log(const EXCEPTION_RECORD *rec, const CONTEXT *ctx)
     if (__sync_add_and_fetch(&g_fault_count, 1) > FAULT_MAX)
         return;
     if (g_fault_fd < 0)
-        g_fault_fd = open("nfs4_static.log", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+        g_fault_fd = open("nfs4_fault.log", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
     if (g_fault_fd < 0)
         return;
     p = hex8(p, rec->ExceptionCode);
@@ -454,7 +454,7 @@ void sdlw_no_error_box(void)
 {
 }
 
-/* the fault log of static_main (nfs4_static.log): the first 64 faults, before the guards see them */
+/* the fault log of static_main (nfs4_fault.log): the first 64 faults, before the guards see them */
 void sdlw_fault_log_install(void)
 {
     g_fault_log = 1;

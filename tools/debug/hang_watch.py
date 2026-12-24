@@ -1,13 +1,13 @@
 """Hang watch for the visible game: dumps the threads and kills the game when it freezes.
 
-    python -I tools/debug/hang_watch.py [--name nfs4_sdl.exe,nfs4_static_h.exe,nfs4_static.exe] [--out build/debug] [--idle 20] [--hung 10]
+    python -I tools/debug/hang_watch.py [--name nfs4_sdl.exe,nfs4_sdl_h.exe] [--out build/debug] [--idle 20] [--hung 10]
 
 Windows (the dump by tools/debug/thread_dump.py); triggers, whichever comes first:
   - the game's window is "not responding" (IsHungAppWindow) for --hung seconds;
   - the process uses no CPU for --idle seconds (deadlock);
   - the player presses Ctrl+Alt+F12 (global hotkey; works with the game in full screen).
 Linux (spec R10b T01, D8; the dump by tools/debug/thread_dump_gdb.py, with the linked.map next to the exe; --name
-defaults to nfs4_sdl,nfs4_static_h,nfs4_static, the names of /proc/<pid>/comm; --map when the exe is a copy without its map):
+defaults to nfs4_sdl,nfs4_sdl_h, the names of /proc/<pid>/comm; --map when the exe is a copy without its map):
   - the heartbeat of the window thread (/dev/shm/nfs4_sdl.<pid>.beat, src/platform/sdl_posix.c) stops for --hung + 5
     seconds (the 5 s IsHungAppWindow waits on Windows before a window counts as hung; spec R10b T05: in the Arch VM
     the event wait of SDL over Wayland stalled 7 and 11 s without a hang);
@@ -186,8 +186,8 @@ def lx_main(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--name', default='nfs4_sdl.exe,nfs4_static_h.exe,nfs4_static.exe' if os.name == 'nt'
-                    else 'nfs4_sdl,nfs4_static_h,nfs4_static', help='process names, comma separated')
+    ap.add_argument('--name', default='nfs4_sdl.exe,nfs4_sdl_h.exe' if os.name == 'nt'
+                    else 'nfs4_sdl,nfs4_sdl_h', help='process names, comma separated')
     ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
                                                   'build', 'debug'))
     ap.add_argument('--idle', type=float, default=20)

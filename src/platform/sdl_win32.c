@@ -5,7 +5,7 @@
    - Named mutex of the single instance (R03 T09; seg129, seg319): sdlw_mutex_create/exists/close.
    - Exceptions (R03 T12, D4): seg042's crash guard and debugger probe (a __try/__except in Clang, the top-level
      filter in GCC: seh_guarded), seg129's SetErrorMode, and static_main's fault log (vectored handler,
-     nfs4_static.log).
+     nfs4_fault.log).
    Until spec R09c also the import probe and the traps in the game's import slots, of the i686 build only (the tag
    i686-final). */
 #ifdef _WIN32
@@ -225,7 +225,7 @@ void sdlw_no_error_box(void)
 }
 
 /* the fault log of static_main (a vectored handler: access violations, illegal and privileged instructions and
-   breakpoints, the first 64, to nfs4_static.log, then the search goes on), for the SDL build */
+   breakpoints, the first 64, to nfs4_fault.log, then the search goes on), for the SDL build */
 #define FAULT_MAX 64
 static HANDLE g_fault_file = INVALID_HANDLE_VALUE;
 static LONG g_fault_count;
@@ -262,7 +262,7 @@ static LONG __stdcall fault_log(EXCEPTION_POINTERS *ep)
     if (InterlockedIncrement(&g_fault_count) > FAULT_MAX)
         return EXCEPTION_CONTINUE_SEARCH;
     if (g_fault_file == INVALID_HANDLE_VALUE)
-        g_fault_file = CreateFileA("nfs4_static.log", GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS,
+        g_fault_file = CreateFileA("nfs4_fault.log", GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS,
                                    FILE_ATTRIBUTE_NORMAL, NULL);
     if (g_fault_file == INVALID_HANDLE_VALUE)
         return EXCEPTION_CONTINUE_SEARCH;

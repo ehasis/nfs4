@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The build of the game: build/sdl/nfs4_static.exe + SDL3.dll + linked.map, entirely from source, by Clang x86-64
+# The build of the game: build/sdl/nfs4_sdl.exe + SDL3.dll + linked.map, entirely from source, by Clang x86-64
 # (llvm-mingw) through CMake and Ninja (CMakeLists.txt, cmake/llvm-mingw-x86_64.cmake): the recompiled code (src/game
 # and src/lib by area since spec A12, all C since spec R06), the data of nfs4.exe (src/data/nfs4_data.c: .idata, .data,
 # .bss), the resources (src/res/nfs4.rc), the platform layer on SDL3 (src/platform/: window, events, input, sound,
@@ -88,11 +88,11 @@ $NFS4_PY -I tools/lp64_check.py
 # the game calls its own C library functions, not the system's (spec A06 D10)
 $NFS4_PY -I tools/libc_check.py
 EXE="$($NFS4_PY -I tools/localcfg.py game_dir 2>/dev/null)/nfs4.exe"     # game_dir of local.cfg; skipped without it
-if [ "$(uname -s)" != Linux ] && [ -f "$EXE" ]; then $NFS4_PY -I tools/gen_rsrc.py check $OUT/nfs4_static.exe; fi
+if [ "$(uname -s)" != Linux ] && [ -f "$EXE" ]; then $NFS4_PY -I tools/gen_rsrc.py check $OUT/nfs4_sdl.exe; fi
 # the x87 build (spec R09b D18): no call with a float by value that leaves it but through the SSE shim
 if [ -n "$X87" ]; then $NFS4_PY -I tools/x87_scan.py $OUT
 # the others (spec A07 D11): no x87 instruction at all, but in the start-up of the system (ARM64 has none)
 elif [ -z "$ARM64" ]; then
-  if [ "$(uname -s)" = Linux ]; then BIN=$OUT/nfs4_static; else BIN=$OUT/nfs4_static.exe; fi
+  if [ "$(uname -s)" = Linux ]; then BIN=$OUT/nfs4_sdl; else BIN=$OUT/nfs4_sdl.exe; fi
   $NFS4_PY -I tools/nox87_check.py $BIN $OUT/linked.map
 fi

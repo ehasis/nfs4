@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import headless_check as hc  # noqa: E402
 
 OUT = os.path.join(ROOT, 'build', 'cov-headless-sdl')
-EXE = os.path.join(OUT, 'nfs4_static.exe')
+EXE = os.path.join(OUT, 'nfs4_sdl.exe')
 COV = os.path.join(ROOT, 'build', 'coverage')
 PROF = os.path.join(COV, 'prof')
 LLVM = os.path.join(ROOT, 'ext', 'llvm-mingw', 'bin')

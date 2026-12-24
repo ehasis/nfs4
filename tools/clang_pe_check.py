@@ -1,7 +1,7 @@
 """Checks the header of the exe against spec R08b (D22, D26) and spec R09b (D22, x86-64): what the link must give, read
 from the exe and from lld's map (linked.map in the same folder). x86-64 only since spec R09c.
 
-    python -I tools/clang_pe_check.py [build/sdl/nfs4_static.exe]
+    python -I tools/clang_pe_check.py [build/sdl/nfs4_sdl.exe]
 
 Checks: x86-64 (PE32+), base 0x140000000 without high-entropy VA, no relocations (no .reloc nor base relocation directory, RELOCS_STRIPPED), no
 DYNAMIC_BASE nor NX_COMPAT, GUI subsystem, stack and heap 1 MB / 64 KB, time stamp 0, no debug directory, no symbol
@@ -52,7 +52,7 @@ def imports(pe):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('exe', nargs='?', default=os.path.join(ROOT, 'build', 'sdl', 'nfs4_static.exe'))
+    ap.add_argument('exe', nargs='?', default=os.path.join(ROOT, 'build', 'sdl', 'nfs4_sdl.exe'))
     args = ap.parse_args()
     data = open(args.exe, 'rb').read()
     pe = PE(bytearray(data))

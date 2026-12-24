@@ -43,7 +43,7 @@ int game_main(int argc, char **argv);
 #define call_game_init()            netmenu_set_flag_ptr()
 #define call_game_main(argc, argv)  game_main(argc, argv)
 
-/* Fault log (stage 3c): access violations, illegal instructions and breakpoints go to nfs4_static.log (EIP,
+/* Fault log (stage 3c): access violations, illegal instructions and breakpoints go to nfs4_fault.log (EIP,
    fault address, top of the stack), first chance, then the search goes on as usual. With the original code
    gone (mkstatic.py --nocode: 0x401000-0x58f000 reserved without access), anything that still runs or reads
    it shows up here. At most LOG_MAX entries. */

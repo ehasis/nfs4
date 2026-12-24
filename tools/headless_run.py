@@ -1,4 +1,4 @@
-"""Runs a headless build with a script: the SDL one by default (build/headless-sdl/nfs4_static.exe, HEADLESS=1 bash
+"""Runs a headless build with a script: the SDL one by default (build/headless-sdl/nfs4_sdl.exe, HEADLESS=1 bash
 tools/build.sh; spec R05), also for --record and --watch (spec R07 T03: the window shown, the real keyboard and the
 built-in video driver). The Win32 headless build (--build normal) went with spec R07. --build clang (spec R08b D29):
 the Clang build (build/headless-sdl, build/sdl with --sdl), with the null driver built in (spec R10a D17);
@@ -9,12 +9,12 @@ started on Windows, the whole command goes to the WSL (tools/wsl.py).
 
 Runs in build/game-sandbox (make_sandbox: the game folder through junctions, with its own SaveData restored from the
 snapshot tests/headless/savedata before every run), or in the game folder itself with --real. Copies the exe there as
-nfs4_static_h.exe, runs it there (its working
+nfs4_sdl_h.exe, runs it there (its working
 directory) with NFS4H_SCRIPT=<script>, waits, and prints the exit code and the logs (nfs4_headless.log,
-nullthrash.log, nfs4_static.log of faults).
+nullthrash.log, nfs4_fault.log of faults).
 
 On Linux the game is the copy ~/nfs4hs (tools/linux_game.py, spec R10a D5) and the sandbox ~/nfs4hs-sandbox, both on
-the ext4 of the WSL: its folders are symbolic links to those of the copy, the exe runs as nfs4_static_h, SDL comes
+the ext4 of the WSL: its folders are symbolic links to those of the copy, the exe runs as nfs4_sdl_h, SDL comes
 from the system (libSDL3.so.0), and SDL has no screen (SDL_VIDEO_DRIVER=offscreen, SDL_AUDIO_DRIVER=dummy) unless the
 mode is visible. A thread dump before a kill goes through gdb (tools/debug/thread_dump_gdb.py), and the exe being a
 PIE, the eip of the logs gets its name from the map plus the base the run logs ('image base').
@@ -46,11 +46,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if IS_LINUX:                    # spec R10a D5/D19: the copy of the game and the sandbox on the ext4 of the WSL
     GAME = os.path.expanduser('~/nfs4hs')
     SANDBOX = os.path.expanduser('~/nfs4hs-sandbox')
-    EXE, RUN_EXE = 'nfs4_static', 'nfs4_static_h'
+    EXE, RUN_EXE = 'nfs4_sdl', 'nfs4_sdl_h'
 else:
     GAME = localcfg.game_dir(required=False)      # game_dir of local.cfg
     SANDBOX = os.path.join(ROOT, 'build', 'game-sandbox')
-    EXE, RUN_EXE = 'nfs4_static.exe', 'nfs4_static_h.exe'
+    EXE, RUN_EXE = 'nfs4_sdl.exe', 'nfs4_sdl_h.exe'
 BUILDS = ['clang', 'gcc', 'x87', 'linux', 'linux-gcc', 'linux-arm64']
 # linux-arm64 (spec R11a T06): the ARM64 build runs by QEMU in the WSL (tools/linux/arm64_env.sh), and the limits in
 # real time of the headless (the watchdog, the fallback of the clock) grow by this factor (NFS4H_SLOW overrides it)
@@ -62,7 +62,7 @@ SAVE_LAYER = None      # --savedata NAME (or '#! savedata NAME' in the script): 
 # the SDL builds keep their options in a file of their own (spec A04): the sandbox never takes the player's, and
 # channel F shows it as the config.dat it replaces (the references were made when the Win32 build wrote config.dat)
 SDL_CONFIG = 'config_sdl.dat'
-SKIP = {'savedata', 'nfs4_headless.log', 'nullthrash.log', 'sdl3thrash.log', 'nfs4_static.log', 'nfs4_record.txt', 'nfs4_trace.txt'}
+SKIP = {'savedata', 'nfs4_headless.log', 'nullthrash.log', 'sdl3thrash.log', 'nfs4_fault.log', 'nfs4_record.txt', 'nfs4_trace.txt'}
 
 
 def copy_retry(src, dst, seconds=10):
@@ -251,7 +251,7 @@ def main():
     copy_retry(a.exe, exe)
     if not IS_LINUX:                            # on Linux the system's libSDL3.so.0 (spec R10a D3)
         copy_retry(os.path.join(os.path.dirname(a.exe), 'SDL3.dll'), os.path.join(run_dir, 'SDL3.dll'))
-    logs = ['nfs4_headless.log', 'nullthrash.log', 'sdl3thrash.log', 'nfs4_sdl.log', 'nfs4_static.log',
+    logs = ['nfs4_headless.log', 'nullthrash.log', 'sdl3thrash.log', 'nfs4_sdl.log', 'nfs4_fault.log',
             'nfs4_record.txt']
     for f in logs + ['nfs4_trace.txt']:
         try:

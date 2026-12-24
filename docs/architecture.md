@@ -63,7 +63,8 @@ src/
   include/                    the headers shared by the game
     platform/                 plat_*.h, sdl_plat.h, sdl_video.h
     data/                     headers about the data block, mostly generated
-  runtime/                    program start, the game's own libc functions, the SSE shim, the autopilot
+  runtime/                    program start, the game's own libc functions, the SSE shim, the autopilot,
+                              the races of the command line
   platform/                   the SDL3 platform layer
   headless/                   the headless mode
   res/                        resources of the executable (nfs4.rc, the icon)
@@ -113,7 +114,8 @@ The other source folders:
 - `src/include/data/`: `nfs4_data.h`, `nfs4_data_struct.h`, `nfs4_data_fields.h`, `nfs4_data_ptr.h`, `nfs4_funcs.h`,
   `nfs4_globals.h`, `nfs4_types.h`.
 - `src/runtime/`: `static_main.c` (the start of the program), `nfs4_libc.c` (the libc functions that belong to the
-  game), `x87_shim.c` (the SSE shim of the x87 verification build), `autodrive.c` (the AI autopilot).
+  game), `x87_shim.c` (the SSE shim of the x87 verification build), `autodrive.c` (the AI autopilot), `quickrace.c` (the
+  command line: a race without the menus, docs/testing.md section 9).
 - `src/platform/`: the SDL3 layer (section 7): `sdl_plat.c` (window, input, rumble, settings), `sdl_video.c` (the
   video driver), `sdl_snd.c`, `sdl_net.c`, `sdl_file.c`, `sdl_ini.c`, `sdl_sys.c`, `sdl_thread.c`, plus
   `sdl_win32.c` and `sdl_posix.c`.

@@ -315,8 +315,17 @@ Notes on the options: `--update` writes whole references, so it cannot be combin
 `--stress`; `--tol "C=0.001 M=0.01"` adds tolerances (the network uses none); `--stress N`, `--stress-pct` and
 `--stress-seed` are section 9.
 
-**Run one check at a time.** Each run regenerates `nfs4_funcs.h`, and the Linux one does so in the same source tree, so
-two checks at once corrupt each other's builds.
+A check builds once and then runs up to 8 scripts at the same time, a third of the processors at most, each in a sandbox
+of its own (`build/game-sandbox-j1`...; `--jobs N` changes it, `--jobs 1` is one by one; the stress mode always is).
+
+**Do not run more games than the machine has processors.** Overloaded, a script that goes through the menus (`car_screens`,
+`race_options`) comes out one tick off now and then, on channels `M`, `R` and `A` from some line on: a race between
+threads of the headless mode that also happens in the builds before spec A13, seen in 8 of 108 runs with 24 games on 24
+processors and in none of 96 with 8 or 16. Run the script alone before blaming a change.
+
+**Start one check that builds at a time.** Its build regenerates `nfs4_funcs.h` when a signature changed, and the Linux
+one does so in the same source tree. With everything built, checks of different builds can run at the same time with
+`--no-build`, their sandboxes having different names, as long as the processors are enough for all.
 
 ### Which build to run for which change
 
@@ -397,7 +406,7 @@ Windows they run in the WSL.
 scripts do not execute, and the coverage report is how that is measured. The 25 scripts reach about 60% of the
 functions and 69% of the lines of `src/game`.
 
-## 9. Stress mode and the autopilot
+## 9. Stress mode, the autopilot and races from the command line
 
 ### Stress mode (spec A01)
 
@@ -437,6 +446,56 @@ in a network game).
   `NFS4H_AUTODRIVE_TUNE` (headless) or `[SDL] AutoDriveTune`.
 - It is not a driving test (it does not brake before curves for the player's physics, nor shift manually): it exists to
   get the game through a whole race the same way every time.
+
+### A race from the command line (spec A13)
+
+The game, visible or headless, starts straight in a race with `--race` (`src/runtime/quickrace.c`). It is the short way
+to a track, a car or a place where something is wrong:
+
+```bash
+nfs4_sdl.exe --list                       # the tracks and the cars
+nfs4_sdl.exe --race --track Snowy --car LDIA --night --weather
+nfs4_sdl.exe --race --track Hills --opponents 0 --node 420 --camera chase
+nfs4_sdl.exe --race --pursuit classic --track Hometown --car PDIA
+```
+
+`--help` lists every option. Run the game from its folder. For the headless build, the arguments go after `--`, and no
+script is needed:
+
+```bash
+python -I tools/headless_run.py --det -- --race --track Uk --auto --laps 1 --summary build/r.json --exit
+python -I tools/headless_run.py --det --driver builtin -- --race --track Uk --node 300 --camera near --auto \
+    --ticks 800 --shot 700:build/a.png --shot 790:build/b.png --exit
+python -I tools/headless_run.py my_script.txt --det -- --race --track Uk      # a script for the race itself
+```
+
+- **What is not given has a fixed default** (Hills, car 14, 2 laps, 7 opponents of class AA, seed 1, automatic gears, the
+  tuning the car comes with), not the last choice in the menus: the same command makes the same race for everybody.
+  Controls, cameras, video and sound are the player's.
+- **It leaves nothing behind.** Until the menus open, the race writes neither the options nor the records and unlocks, and
+  then the player's choices are back. `replay.rp4` and `ghost.gst` are written as after any race. With `--exit` the game
+  ends with the race; without it, the replay, the results and the menus follow.
+- **Places on the track** are nodes: `--node N` puts the player there, the grid around it. The headless log and the
+  summary give the node of a car.
+- **Ticks** are those of the simulation, 64 a second; the start lights take the first 512 (320 in the
+  getaway). `--ticks N` ends the race there, `--shot TICK:FILE` saves the first frame drawn from that tick on (only the
+  built-in video driver draws: `--driver builtin` in the headless build).
+- **`--summary FILE`** is JSON: how the race ended (`finished`, `quit`, `ticks`), the tick, the options and every car with
+  its place, state (0 racing, 1 out, 2 eliminated, 3 finished, 4 wrecked, 7 caught), lap, node, position, speed and lap
+  times in ticks (without the start lights). The file is empty while the race runs: still empty at the
+  end means a crash.
+- **Exit codes:** 2 for a wrong argument (with a message, never a window), 3 for a file that could not be written, 4 when
+  the game stopped with its abort message (a crash or a fatal error; without `--race` it is 0, as in the original).
+- With the deterministic clock and the same build, two runs give the same summary and the same images.
+
+`tools/race_sweep.py` runs many of them, 8 at a time, and reports crashes, hangs, faults and cars that end up nowhere
+(38 races, the 19 tracks in both directions, in about 10 s):
+
+```bash
+python -I tools/race_sweep.py
+python -I tools/race_sweep.py --tracks Hills --cars all
+python -I tools/race_sweep.py --options "--pursuit classic" "--split --night"
+```
 
 ## 10. Unit tests
 
@@ -492,6 +551,8 @@ visible game and before touching files of the game folder.
     `NFS4SDL_TESTHANG=<s>` (outside Windows) freezes the window thread on purpose, to test the watcher.
 - **On Linux**, `nfs4_sdl.sh --watch` of the Linux package (`tools/linux/`) opens the game with the watcher beside it
   (it needs `gdb`).
+- **The options of a run by hand:** `headless_run.py --sdl` starts with those of the game folder
+  (`SaveData/config_sdl.dat`: controls, video, volumes), which it only reads; `--keep-save` keeps those of the last run.
 - **The product in the sandbox:** `python -I tools/headless_run.py --sdl --keep-save` runs the normal build
   (`build/sdl`) visibly in the sandbox with its built-in video driver (on Linux add `--build linux`, and run
   `hang_watch.py` with `--map build/linux-sdl/linked.map`). `--record` and `--watch` are visible runs too.

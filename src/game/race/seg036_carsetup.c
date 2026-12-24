@@ -1,6 +1,7 @@
 /* seg036: race car setup (carsetup_*): load all cars, per-car reset/register/place, car lists, callbacks. */
 #include "nfs4.h"
 #include "autodrive.h"
+#include "quickrace.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -187,6 +188,7 @@ void carsetup_build_grid_slots(void)
         } else {
             seg = -seg;
         }
+        seg = quickrace_grid_segment(i, seg);           /* spec A13: --node */
         (((GridSlot *)&g_grid_slots))[i].segment = seg;
         if ((i & 1) == 0)
             lat = -0.5 - (double)g_track_nodes[seg].left_lane_width * 0.5;
@@ -258,6 +260,7 @@ void carsetup_place_car_at_start(Car *car, int index)
     car->is_simulated = 1;
     if ((car->flags & 4) && (car->flags & 0x20)) {
         aicop_get_slot_segment_and_offset(car, &seg, pos);
+        seg = quickrace_player_segment(seg);            /* spec A13: --node */
     } else if (car->flags & 0x10) {
         seg = 100;
         pos[0] = 0.0f;
@@ -269,7 +272,7 @@ void carsetup_place_car_at_start(Car *car, int index)
         pos[1] = 0.0f;
         pos[2] = 0.0f;
     } else if (g_trackmode == 3 && g_conntype == 0 && g_lap_mode == 1) {
-        seg = aitrack_get_start_segment();
+        seg = quickrace_player_segment(aitrack_get_start_segment());
         pos[0] = 0.0f;
         pos[1] = 0.0f;
         pos[2] = 0.0f;
@@ -281,7 +284,7 @@ void carsetup_place_car_at_start(Car *car, int index)
     }
     rbody_place_on_track_node(car, seg, pos, g_reverse_dir);
     car->lap = 0;
-    car->start_lap = 1;
+    car->start_lap = quickrace_start_lap(car->track_pos.node);  /* 1; spec A13: --node */
     car->start_node = car->track_pos.node;
     carupd_calc_race_progress(car);
     car->unk_204 = 1.0f;

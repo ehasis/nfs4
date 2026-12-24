@@ -23,6 +23,8 @@ Usage: python -I tools/headless_run.py <script> [--timeout S] [--ini Key=Value;.
        python -I tools/headless_run.py --record <out.txt>
    --record: the record mode (visible game, its own driver and sound, real input): the keys that reach the game
    window are written as a headless script to <out.txt> (keyboard only; close the game from its menu).
+       python -I tools/headless_run.py [<script>] [options] -- <arguments of the game>
+   what comes after -- goes to the game (spec A13: --race and its options, src/runtime/quickrace.c); no script needed
        python -I tools/headless_run.py <script> --watch
    --watch: the watch mode (visible game, its own driver and sound, real input) with the script on top; the
    player's first Esc cancels the script (and does not reach the game), then the player goes on alone.
@@ -188,7 +190,8 @@ def main():
     ap.add_argument('--dump-every', type=int, default=30, help='with --dump: one frame every N flips')
     ap.add_argument('--sdl', action='store_true',
                     help='the normal build (bash tools/build.sh, build/sdl), not the headless one: played by hand, '
-                         'visible, with its built-in video driver; SDL3.dll goes next to the exe')
+                         'visible, with its built-in video driver; SDL3.dll goes next to the exe. It starts with the '
+                         'options of the game folder (SaveData/config_sdl.dat), read and never written')
     ap.add_argument('--exe', default=None)
     ap.add_argument('--build', default=None, choices=BUILDS,
                     help='the build: clang (tools/build.sh), gcc (GCC=1 tools/build.sh, spec R08c) or x87 (X87=1 '
@@ -203,7 +206,28 @@ def main():
                          'T05; default: a line "#! savedata NAME" of the script, else the snapshot alone)')
     ap.add_argument('--keep-save', action='store_true',
                     help='sandbox: keep its SaveData from the previous run instead of restoring the snapshot')
-    a = ap.parse_args()
+    ap.add_argument('--sandbox', metavar='NAME',
+                    help='run in a sandbox of its own (build/game-sandbox-NAME), so that runs with different names can '
+                         'go at the same time (spec A13; headless_check.py --jobs)')
+    argv, game_args = sys.argv[1:], []
+    if '--' in argv:                            # the arguments of the game (spec A13)
+        argv, game_args = argv[:argv.index('--')], argv[argv.index('--') + 1:]
+    for i, arg in enumerate(game_args):         # the files of the game's arguments: from here, not from its folder
+        m = re.fullmatch(r'(--summary=|--shot=\d+:)(.+)', arg)
+        prev = game_args[i - 1] if i else ''
+        if m:
+            game_args[i] = m.group(1) + os.path.abspath(m.group(2))
+        elif prev == '--summary':
+            game_args[i] = os.path.abspath(arg)
+        elif prev == '--shot' and ':' in arg:
+            tick, path = arg.split(':', 1)
+            game_args[i] = tick + ':' + os.path.abspath(path)
+    a = ap.parse_args(argv)
+    if a.sandbox:
+        if a.real or not re.fullmatch(r'[A-Za-z0-9_]+', a.sandbox):
+            ap.error('--sandbox takes a name of letters and digits, and not with --real')
+        global SANDBOX
+        SANDBOX += '-' + a.sandbox
     if a.build is None:
         a.build = 'linux' if IS_LINUX else 'clang'
     if a.build.startswith('linux') != IS_LINUX:
@@ -215,8 +239,8 @@ def main():
             ap.error('--sdl is played by hand: no script, --record, --watch or --det')
         if a.driver == 'null':
             a.driver = 'builtin'
-    elif not a.script and not a.record:
-        ap.error('a script or --record')
+    elif not a.script and not a.record and not game_args:
+        ap.error('a script, --record or arguments of the game')
     if a.exe is None:
         bdir = 'sdl' if a.sdl else 'headless-sdl'
         if a.build != 'clang':
@@ -245,6 +269,10 @@ def main():
         SDL_CONFIG = os.environ.get('NFS4SDL_CONFIGFILE') or SDL_CONFIG
         run_dir = SANDBOX
         make_sandbox(a.game, run_dir, not a.keep_save)
+        own = os.path.join(a.game, 'SaveData', SDL_CONFIG)
+        if a.sdl and not a.keep_save and os.path.exists(own):
+            # played by hand: with the player's own options (controls, video, volumes), not those of the snapshot
+            copy_retry(own, os.path.join(run_dir, 'SaveData', SDL_CONFIG))
     # the null driver is built into the headless exe since spec R10a (D17): nothing to install (until then
     # drivers/null/nullthra.dll and its thrash.ini, copied into the run folder)
     exe = os.path.join(run_dir, RUN_EXE)
@@ -262,6 +290,8 @@ def main():
     a.game = run_dir                            # from here on: where the game runs
 
     env = dict(os.environ)
+    if a.sandbox:
+        env['NFS4H_INSTANCE'] = a.sandbox       # its own single-instance mutex (src/platform/sdl_win32.c, sdl_posix.c)
     if not a.real:
         # the sandbox's nfs4.ini is a copy of the player's: its [SDL] ConfigFile must not decide the file (spec A04)
         env['NFS4SDL_CONFIGFILE'] = SDL_CONFIG
@@ -274,7 +304,7 @@ def main():
         env['NFS4H_MODE'] = 'record'
         a.timeout = 24 * 3600                   # no watchdog in the record mode: the player closes the game
     else:
-        env['NFS4H_SCRIPT'] = os.path.abspath(a.script)
+        env['NFS4H_SCRIPT'] = os.path.abspath(a.script) if a.script else os.devnull
         if a.watch:
             env['NFS4H_MODE'] = 'watch'
             a.timeout = 24 * 3600               # no watchdog: the player may go on alone after Esc
@@ -328,7 +358,9 @@ def main():
         cmd = [QEMU, exe]
         if not visible:
             slow = int(env.setdefault('NFS4H_SLOW', QEMU_SLOW))
-    p = subprocess.Popen(cmd, cwd=a.game, env=env)
+    sys.stdout.flush()
+    # the standard handles by name: a windowed exe of Windows does not inherit them by itself (--list, spec A13)
+    p = subprocess.Popen(cmd + game_args, cwd=a.game, env=env, stdout=sys.stdout, stderr=sys.stdout)
     try:
         rc = p.wait(timeout=a.timeout * slow + 30)
     except subprocess.TimeoutExpired:

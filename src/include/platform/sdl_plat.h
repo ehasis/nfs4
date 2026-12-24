@@ -226,6 +226,9 @@ void sdlf_set_exe_path(const char *argv0);
 void *sdlw_mutex_create(const char *name, int owned, int *existed);
 int sdlw_mutex_exists(const char *name);
 void sdlw_mutex_close(void *h);
+void sdlw_console(void);
+int sdly_can_save_frame(void);             /* sdl_sys.c (spec A13) */
+int sdly_save_frame(const char *path);
 /* exceptions (R03 T12, D4): fn under seg042's crash guard (report = the filter, given the EXCEPTION_POINTERS, the
    result of UnhandledExceptionFilter and "is a breakpoint"; crash = the handler); NFS4SDL_TESTCRASH=1 makes a fault
    inside it */

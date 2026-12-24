@@ -81,6 +81,22 @@ static int lock_path(const char *name, char *path, size_t size)
     return 1;
 }
 
+#ifdef NFS4_HEADLESS
+/* headless runs at the same time (tools/headless_run.py --sandbox, spec A13): the name with NFS4H_INSTANCE after it */
+static const char *instance_name(const char *name, char *buf, size_t size)
+{
+    const char *v = getenv("NFS4H_INSTANCE");
+
+    if (v == NULL || *v == 0)
+        return name;
+    snprintf(buf, size, "%s_%s", name, v);
+    return buf;
+}
+#define INSTANCE_NAME(name) instance_name(name, (char[128]){0}, 128)
+#else
+#define INSTANCE_NAME(name) (name)
+#endif
+
 void *sdlw_mutex_create(const char *name, int owned, int *existed)
 {
     char path[512];
@@ -89,7 +105,7 @@ void *sdlw_mutex_create(const char *name, int owned, int *existed)
     (void)owned;                                /* the holder is the process, as the game uses it */
     if (existed != NULL)
         *existed = 0;
-    if (!lock_path(name, path, sizeof(path)))
+    if (!lock_path(INSTANCE_NAME(name), path, sizeof(path)))
         return NULL;
     fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0600);  /* not a planted link (review 1) */
     if (fd < 0)
@@ -105,7 +121,7 @@ int sdlw_mutex_exists(const char *name)
     char path[512];
     int fd, r;
 
-    if (!lock_path(name, path, sizeof(path)))
+    if (!lock_path(INSTANCE_NAME(name), path, sizeof(path)))
         return 0;
     fd = open(path, O_RDWR | O_CLOEXEC | O_NOFOLLOW);
     if (fd < 0)
@@ -114,6 +130,8 @@ int sdlw_mutex_exists(const char *name)
     close(fd);                                  /* and the lock taken here, if any, with it */
     return r;
 }
+
+void sdlw_console(void) {}                      /* the terminal is there already (sdl_win32.c, spec A13) */
 
 void sdlw_mutex_close(void *h)
 {

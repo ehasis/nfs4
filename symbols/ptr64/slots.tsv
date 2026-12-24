@@ -71,6 +71,7 @@ headless_game.c	hl_slot_addr	&sdlp_hook_timer_start	0x0	void*	false positive		n/
 headless_game.c	hl_slot_addr	&sdlp_hook_timer_stop	0x0	void*	false positive		n/a	1	
 headless_game.c	hl_slot_addr	&sdlt_hook_cs_leave	0x0	void*	false positive		n/a	1	
 headless_game.c	hl_slot_addr	&sdly_hook_msgbox	0x0	void*	false positive		n/a	1	
+quickrace.c	quickrace_start	&g_mouse_cb	0x0	void*	block		done	1	
 seg001_fatal_error.c	fatal_error	&g_abort_cb1	0x0	function pointer / void *	block		done	2	abort callbacks and the mutex; were already read by typed pointer, no code change (R09a)
 seg001_fatal_error.c	fatal_error	&g_abort_cb2	0x0	function pointer / void *	block		done	2	abort callbacks and the mutex; were already read by typed pointer, no code change (R09a)
 seg001_fatal_error.c	fatal_error	&g_abort_cb3	0x0	function pointer / void *	block		done	2	abort callbacks and the mutex; were already read by typed pointer, no code change (R09a)

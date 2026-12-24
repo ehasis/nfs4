@@ -1,5 +1,6 @@
 /* seg001: fatal error reporter (fatal_error). */
 #include "nfs4.h"
+#include "quickrace.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -61,7 +62,7 @@ void fatal_error(char *fmt, ...)
         CS_LEAVE((LPCRITICAL_SECTION)cs);
     if (thread_is_current(0) == 0) {
         sdlw_mutex_close((*(void **)&g_main_thread_h));     /* the single-instance mutex (seg129) */
-        sdly_exit_process(0);
+        sdly_exit_process(quickrace_fatal_code());      /* 0; spec A13 */
     }
-    exit(0);
+    exit(quickrace_fatal_code());                           /* 0; spec A13 */
 }

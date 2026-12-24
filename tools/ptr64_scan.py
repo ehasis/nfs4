@@ -51,7 +51,7 @@ DATA_FIELDS = os.path.join(ROOT, 'src', 'include', 'data', 'nfs4_data_fields.h')
 DATA_C = os.path.join(ROOT, 'src', 'data', 'nfs4_data.c')
 GLOBALS_H = os.path.join(ROOT, 'src', 'include', 'data', 'nfs4_globals.h')
 FUNCS_H = os.path.join(ROOT, 'src', 'include', 'data', 'nfs4_funcs.h')
-HEADERS = ['src/include/re.h', 'src/include/nfs4.h', 'src/include/autodrive.h', 'src/include/platform/plat_sys.h',
+HEADERS = ['src/include/re.h', 'src/include/nfs4.h', 'src/include/autodrive.h', 'src/include/quickrace.h', 'src/include/platform/plat_sys.h',
            'src/include/platform/plat_net.h', 'src/include/platform/sdl_plat.h']
 COLS = ['file', 'function', 'base', 'offset', 'type', 'class', 'struct', 'state', 'accesses', 'note']
 WIN_PTR = {'HANDLE', 'HWND', 'HDC', 'HINSTANCE', 'HMODULE', 'HKEY', 'HMENU', 'HICON', 'HCURSOR', 'HBRUSH',
@@ -66,7 +66,7 @@ DATA_BASE = 0x58f000
 def sources():
     out = game_sources()          # A12: the segment sources in any folder of src/game and src/lib, at least 471
     out += [os.path.join(ROOT, 'src', *f.split('/'))
-            for f in ('runtime/autodrive.c', 'headless/headless_game.c', 'headless/headless.c', 'runtime/static_main.c')]
+            for f in ('runtime/autodrive.c', 'runtime/quickrace.c', 'headless/headless_game.c', 'headless/headless.c', 'runtime/static_main.c')]
     return out
 
 

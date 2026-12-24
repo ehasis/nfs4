@@ -1,5 +1,6 @@
 /* seg153: race simulation driver (sim_*): race init/reset, per-tick update, pause/exit handling, main loop. */
 #include "nfs4.h"
+#include "quickrace.h"
 #include <stdio.h>
 #include <string.h>
 #include "plat_win32.h"
@@ -211,6 +212,7 @@ void sim_free_game_resources(void)
 /* 0x51bbe0 */
 void sim_run_tick(void)
 {
+    quickrace_tick();                           /* spec A13 */
     if (g_net == 0 && g_frame_start <= g_frame_tick)
         g_be8 = g_frame_tick;
     if (g_trackmode == 3 && g_net_byte == 0) {
@@ -501,6 +503,10 @@ void sim_start_replay_after_race(void)
         }
         if (g_net != 0)
             return;
+        if (quickrace_exits()) {                /* spec A13: no replay; main_run_game_session takes the results */
+            g_sim_quit = 0;
+            return;
+        }
         fe_process_race_results();
         ghost_save_default_file();
         g_ovlpanel = 1;
@@ -698,6 +704,7 @@ void sim_main_loop(void)
                 rframe_draw_frame(g_nav_enable_a);
             }
         }
+        quickrace_frame(g_sim_skip_draw == 0);  /* spec A13 */
         if (g_conntype == 4 && g_net <= 1 && g_local_slot == 0)
             net_resend_pending_players();
         if (g_conntype > 1 && g_net == 0 && (*(unsigned short *)&g_net_abort) != 0) {

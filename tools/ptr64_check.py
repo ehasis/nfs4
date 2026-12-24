@@ -40,7 +40,7 @@ def sdl_inc():
 
 def group_flags(path):
     p = '/' + path.replace('\\', '/')
-    if '/src/game/' in p or '/src/lib/' in p or p.endswith('autodrive.c') or p.endswith('headless_game.c'):
+    if '/src/game/' in p or '/src/lib/' in p or p.endswith(('autodrive.c', 'quickrace.c')) or p.endswith('headless_game.c'):
         return GAME + ['-Isrc/headless']
     if '/src/platform/' in p:
         return sdl_inc()

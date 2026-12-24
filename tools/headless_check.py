@@ -16,6 +16,7 @@ so the area of a regression shows at once. Any change of behavior in the recompi
 
     python -I tools/headless_check.py              # builds the headless exe (HEADLESS=1 FAST=1) and checks
     python -I tools/headless_check.py --no-build   # checks the exe already built
+    python -I tools/headless_check.py --jobs 1     # one script at a time (default up to 8, each in a sandbox of its own)
     python -I tools/headless_check.py --update     # the change is intended: writes the new references
     python -I tools/headless_check.py --channels M race.txt   # only channel M, only that script
     python -I tools/headless_check.py --skip C     # all channels but C
@@ -56,11 +57,13 @@ import argparse
 import hashlib
 import os
 import re
+import queue
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -191,6 +194,44 @@ def show_diff(want, got, first, tol, limit=4):
             break
 
 
+def run_jobs(a):
+    """The scripts at the same time (spec A13): the exe is built once, before; every script is a check of its own
+    (--no-build), in the sandbox of the worker that takes it. With more games than processors, a script of the menus can
+    come out a tick off now and then (docs/testing.md, section 6), hence at most one job per three processors."""
+    free = queue.Queue()
+    for i in range(min(a.jobs, len(a.scripts))):
+        free.put('%sj%d' % ('' if a.build == 'clang' else a.build.replace('-', '_'), i + 1))
+
+    def one(sname):
+        box = free.get()
+        try:
+            cmd = [sys.executable, '-I', 'tools/headless_check.py', '--no-build', '--jobs', '1', '--sandbox', box,
+                   '--build', a.build, '--channels', a.channels, '--skip', a.skip, '--tol', a.tol]
+            r = run(cmd + (['--update'] if a.update else []) + [sname])
+            return r.returncode, (r.stdout + r.stderr).splitlines()
+        finally:
+            free.put(box)
+
+    failed = 0
+    with ThreadPoolExecutor(free.qsize()) as pool:
+        # the longest first (by the size of the reference), printed in the order asked for
+        ref = REF if a.build == 'x87' else REF_SSE
+
+        def size(sname):
+            path = os.path.join(ref, os.path.splitext(sname)[0] + '.trace')
+            return os.path.getsize(path) if os.path.exists(path) else 0
+
+        runs = {s: pool.submit(one, s) for s in sorted(a.scripts, key=size, reverse=True)}
+        for code, lines in (runs[s].result() for s in a.scripts):
+            failed += code != 0
+            if lines and re.match(r'(OK|FAILED): \d+ of \d+ runs', lines[-1]):
+                lines.pop()                     # the summary of one script
+            print('\n'.join(lines), flush=True)
+    n = len(a.scripts)
+    print('%s: %d of %d runs (%d scripts)' % ('FAILED' if failed else 'OK', n - failed, n, n))
+    return 1 if failed else 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--no-build', action='store_true', help='check the headless exe already built')
@@ -209,6 +250,10 @@ def main():
                          'scripts: %s)' % STRESS_SCRIPTS)
     ap.add_argument('--stress-pct', type=int, default=10, help='stress mode: percent of the points perturbed')
     ap.add_argument('--stress-seed', type=int, default=1, help='stress mode: seed of the first round')
+    ap.add_argument('--jobs', type=int, default=max(1, min(8, (os.cpu_count() or 1) // 3)), metavar='N',
+                    help='scripts run at the same time, each worker in its own sandbox (spec A13; default: a '
+                         'third of the processors, at most 8; the stress mode always runs one)')
+    ap.add_argument('--sandbox', help=argparse.SUPPRESS)        # of a worker (run_jobs)
     ap.add_argument('scripts', nargs='*', help='scripts of tests/headless (default: %s)' % SCRIPTS)
     a = ap.parse_args()
     if a.build is None:
@@ -257,6 +302,8 @@ def main():
             if r.returncode != 0:
                 print('build failed: %s\n%s' % (' '.join(cmd), (r.stdout + r.stderr)[-3000:]))
                 return 2
+    if a.jobs > 1 and len(a.scripts) > 1 and not a.stress:
+        return run_jobs(a)
     global REF
     if a.build != 'x87':
         REF = REF_SSE
@@ -288,6 +335,8 @@ def main():
                '--trace', trace, '--channels', chans or '-', '--build', a.build]
         if d['ini']:
             cmd += ['--ini', d['ini']]
+        if a.sandbox:
+            cmd += ['--sandbox', a.sandbox]
         r = run(cmd, dict(os.environ, **dict(d['env'], **env_stress)))
         out = r.stdout + r.stderr
         m = re.search(r'exit code: (\S+)', out)

@@ -114,6 +114,21 @@ void *sdly_thrash_proc(void *lib, const char *name)
     return sdly_lib_proc(lib, name);
 }
 
+/* spec A13, --shot: whether the driver can save a frame (only the built-in one), and the frame just drawn as a PNG */
+int sdly_can_save_frame(void)
+{
+#ifdef NFS4_HEADLESS
+    if (g_thrash_null)
+        return 0;
+#endif
+    return g_thrash_builtin;
+}
+
+int sdly_save_frame(const char *path)
+{
+    return sdly_can_save_frame() && sdlv_save_frame(path);
+}
+
 void sdly_thrash_free(void *lib)
 {
 #ifdef NFS4_HEADLESS

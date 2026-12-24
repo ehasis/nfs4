@@ -35,6 +35,9 @@ tracks, sounds and videos from an installed game folder.
 4. `python -I tools/install_sdl.py` backs up your `SaveData` and copies the build into the game folder as
    `nfs4_sdl.exe`; run it from there.
 
+To skip the menus, `nfs4_sdl.exe --race --track Snowy --car LDIA` starts straight in a race; `--help` lists the options
+and `--list` the tracks and cars ([docs/testing.md](docs/testing.md), section 9).
+
 Linux and ARM64: see [BUILDING.md](BUILDING.md).
 
 ## Repository layout

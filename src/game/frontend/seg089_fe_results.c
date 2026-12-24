@@ -1,5 +1,6 @@
 /* seg089: frontend race results / standings / racer sorting (fe_*). */
 #include "nfs4.h"
+#include "quickrace.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -645,6 +646,15 @@ void fe_process_race_results(void)
             fe_update_points_mode2();
         else if ((*(unsigned int *)&g_trackmode) == 4)
             fe_update_race_results_mode4();
+        if (quickrace_active()) {               /* spec A13: a race of the command line unlocks and records nothing */
+            g_msg_id = 0;
+            if (raceres_peek_flag_0x10() == 0) {
+                results_queue_speech_for_player(0);
+                if (g_conntype == 1)
+                    results_queue_speech_for_player(1);
+            }
+            return;
+        }
         g_msg_id = fe_check_race_unlocks();
         results_clear_new_record_flags();
         if (raceres_peek_flag_0x10() == 0) {

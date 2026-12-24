@@ -142,7 +142,7 @@ endif()
 # stays the one of the segment numbers whatever the folder (A12, D14).
 file(GLOB_RECURSE NFS4_GAME_SRC CONFIGURE_DEPENDS src/game/*.c src/lib/*.c)
 list(SORT NFS4_GAME_SRC COMPARE FILE_BASENAME)
-list(APPEND NFS4_GAME_SRC src/runtime/autodrive.c)
+list(APPEND NFS4_GAME_SRC src/runtime/autodrive.c src/runtime/quickrace.c)
 if(NFS4_HEADLESS)
     list(APPEND NFS4_GAME_SRC src/headless/headless_game.c)
 endif()

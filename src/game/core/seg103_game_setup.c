@@ -1,5 +1,6 @@
 /* seg103: game setup (game_*): config file, locale/options, racer slots and starting grids. */
 #include "nfs4.h"
+#include "quickrace.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -239,6 +240,8 @@ void game_save_config_file(void)
     char path[260];
     char *buf;
 
+    if (quickrace_active())                     /* spec A13: the options of a race of the command line */
+        return;
     if (g_quit_type == 0 && g_net == 0) {
         if (fe_check_disk_free_space(0x18a4) != 0 && g_load_abort == 0) {
             buf = mem_alloc((&DAT_00598c6d), 0x18a4, 0);
@@ -582,6 +585,7 @@ int game_run_frontend(int from_race)
     char **names = NULL;
     int result = 0;
     unsigned int game_type;
+    int from_cmdline = quickrace_front_end();   /* spec A13 */
 
     memcpy(tab_loadsave, &DAT_005b9ca4, sizeof(tab_loadsave));
     memcpy(tab_career, &DAT_005b9cb0, sizeof(tab_career));
@@ -614,7 +618,9 @@ int game_run_frontend(int from_race)
     g_be8 = 0;
     fe_clear_race_tables();
     ghost_clear_loaded_flag();
-    if (from_race != 0) {
+    if (from_cmdline) {
+        names = NULL;                           /* the first screen, as when the game starts */
+    } else if (from_race != 0) {
         names = tab_loadsave;
     } else if (DAT_005b9a54 == 0) {
         game_type = (*(unsigned int *)&g_conntype);

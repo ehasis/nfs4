@@ -168,7 +168,7 @@ def protos(out_dir=None):
     out_dir = out_dir or INC
     os.makedirs(out_dir, exist_ok=True)
     out = os.path.join(out_dir, 'nfs4_funcs.h')
-    test = out + '.tmp'
+    test = '%s.%d.tmp' % (out, os.getpid())     # builds of different folders may run at the same time (spec A13)
     bad_total = []
     for _ in range(10):
         txt = head + body + ['', '#endif', '']

@@ -907,3 +907,25 @@ Decisions:
   pause in `frontend`).
 - **D19**: In review the recording-mode header string in `headless.c` loses its path, so the headless exes change on
   purpose only in that string (exception to D17).
+
+## A13: A race from the command line
+
+Goal: reach any track, car and place of a race with one command and get a result that is easy to read, for debugging and
+quick tests. The base of a later debugging server (A14).
+
+Decisions:
+- **D1**: It exists in the product and in the headless build; without arguments the game behaves as before.
+- **D2**: Options: surroundings, opponents, Hot Pursuit and split screen, besides track, car, laps and direction.
+- **D3**: Debugging: start at a node, a frame saved at a tick, an automatic end with a summary, a sweep over many races.
+- **D4**: After the race, the results and the menus; `--exit` ends the game.
+- **D5**: The player's saved options do not change.
+- **D6**: The debugging server is another spec.
+- **D7**: The original's `-PatchRestart` (nothing read it) and `-D3D<n>` (the monitor, which `ThrashDriver=name@n` also
+  sets) go, with the message box of the usage.
+- **D8**: The code is in `src/runtime/quickrace.c`, with small hooks in the game's segments.
+- **D9**: A wrong argument ends the game with exit code 2 and a message, never a window.
+- **D10**: What is not given has a fixed default, not the player's; controls, video and sound stay the player's.
+- **D11**: Such a race records and unlocks nothing.
+- **D12**: `--seed` and `--auto` (the autopilot) repeat and finish a race with nobody at the wheel.
+- **D13**: The network and the sweep run several scripts at the same time, each in its own sandbox.
+- **D14**: The default seed is fixed.

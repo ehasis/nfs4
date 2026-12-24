@@ -12,6 +12,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <stdint.h>
 #include <string.h>
 #include <setjmp.h>
@@ -25,9 +26,25 @@
 /* ---- the single instance (R03 T09): a named mutex, which SDL does not have ----
    seg129 makes "NFS4_RUNNING_MUTEX" and tests whether it exists; seg319 makes one named after the exe, owned, and
    learns whether it already existed. The handle lives until the process ends (seg001 closes it on a fatal error). */
+#ifdef NFS4_HEADLESS
+/* headless runs at the same time (tools/headless_run.py --sandbox, spec A13): the name with NFS4H_INSTANCE after it */
+static const char *instance_name(const char *name, char *buf, size_t size)
+{
+    const char *v = getenv("NFS4H_INSTANCE");
+
+    if (v == NULL || *v == 0)
+        return name;
+    snprintf(buf, size, "%s_%s", name, v);
+    return buf;
+}
+#define INSTANCE_NAME(name) instance_name(name, (char[128]){0}, 128)
+#else
+#define INSTANCE_NAME(name) (name)
+#endif
+
 void *sdlw_mutex_create(const char *name, int owned, int *existed)
 {
-    void *h = CreateMutexA(NULL, owned, name);
+    void *h = CreateMutexA(NULL, owned, INSTANCE_NAME(name));
 
     if (existed != NULL)
         *existed = h != NULL && GetLastError() == ERROR_ALREADY_EXISTS;
@@ -36,12 +53,32 @@ void *sdlw_mutex_create(const char *name, int owned, int *existed)
 
 int sdlw_mutex_exists(const char *name)
 {
-    HANDLE h = OpenMutexA(MUTEX_ALL_ACCESS, FALSE, name);
+    HANDLE h = OpenMutexA(MUTEX_ALL_ACCESS, FALSE, INSTANCE_NAME(name));
 
     if (h == NULL)
         return 0;
     CloseHandle(h);
     return 1;
+}
+
+/* the terminal the game was started from (spec A13): the exe is of the windowed subsystem, so its stdout and stderr go
+   there only when they were redirected; otherwise they are opened on the console of the parent, if it has one */
+void sdlw_console(void)
+{
+    static int done;
+    int out, err;
+
+    if (done)
+        return;
+    done = 1;
+    out = GetFileType(GetStdHandle(STD_OUTPUT_HANDLE)) == FILE_TYPE_UNKNOWN;
+    err = GetFileType(GetStdHandle(STD_ERROR_HANDLE)) == FILE_TYPE_UNKNOWN;
+    if ((out || err) && AttachConsole(ATTACH_PARENT_PROCESS)) {
+        if (out)
+            freopen("CONOUT$", "w", stdout);
+        if (err)
+            freopen("CONOUT$", "w", stderr);
+    }
 }
 
 void sdlw_mutex_close(void *h)

@@ -43,6 +43,9 @@ LINUX=1 bash tools/build.sh            # Linux, in the WSL: build/linux-sdl (HEA
 python -I tools/headless_check.py --build linux        # --build linux-gcc for GCC on Linux
 ARM64=1 LINUX=1 bash tools/build.sh    # Linux ARM64 through QEMU: build/linux-arm64-sdl
 python -I tools/headless_check.py --build linux-arm64  # slow (about 11 minutes)
+python -I tools/race_sweep.py          # a short race on every track, both directions (10 s): crashes, hangs, lost cars
+python -I tools/headless_run.py --det -- --race --track Uk --auto --ticks 900 --summary r.json --exit   # one race
+                                       #   without the menus; --help after --, docs/testing.md section 9
 python -I tools/coverage.py --build    # coverage of src/game by the network: build/coverage/report.md
 ```
 
@@ -51,8 +54,10 @@ Criteria of a change:
 - `build/sdl/nfs4_sdl.exe` comes out **byte-identical** (compare the SHA-1) unless the change is meant to alter it.
   Renaming the executable does not alter it: never put the file's own name in the source.
 - `headless_check.py` passes on every channel and, **when game code changes**, `--build x87` too. An `--update` of a
-  reference needs a justification; in `tests/headless/ref/` only with the x87 build showing the cause. Run one
-  `headless_check.py` at a time (each regenerates `nfs4_funcs.h`, the Linux one included).
+  reference needs a justification; in `tests/headless/ref/` only with the x87 build showing the cause. It runs up
+  to 8 scripts at the same time, each in its own sandbox (`--jobs`; more games than processors give false
+  differences of one tick); still start one `headless_check.py` at a time (each
+  regenerates `nfs4_funcs.h`, the Linux one included).
 - GCC when the change touches floats, x87 or compiler behaviour; Linux when it touches the platform, the game's libc,
   types or headers; ARM64 when it touches threads, float-to-int conversion, signals or `cc.h`.
 - `python -I tools/ptr64_scan.py check` with nothing pending when the change touches pointers, game objects or the

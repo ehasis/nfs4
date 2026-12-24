@@ -3,6 +3,7 @@
    game_main (the game's main) and main_run_app_loop drop the original's C++ exception frames, which have no
    reachable catch. main_init_error_mode calls the Modern Patch ini reader through plat_ini.h. */
 #include "nfs4.h"
+#include "quickrace.h"
 #include "sdl_plat.h"
 #include <string.h>
 #include "plat_ini.h"
@@ -161,7 +162,7 @@ int main_load_game_resources(void)
         return 1;
 
     loadscr_draw_progress_bar(PW(0) + PW(1) + PW(2) + PW(3) + PW(4) + PW(5));
-    if (carsetup_load_all() != 0)
+    if (carsetup_load_all() != 0 || quickrace_failed())     /* spec A13: --node */
         return 1;
 
     loadscr_draw_progress_bar(PW(0) + PW(1) + PW(2) + PW(3) + PW(4) + PW(5) + PW(6));
@@ -411,20 +412,24 @@ void main_select_device_text_ids(void)
 /* 0x4f7de0 */
 int game_main(int argc, char **argv)
 {
+    if (main_parse_command_line(argc, argv) == 0)               /* first since spec A13: no window, no message box */
+        return quickrace_exit_code();
     if (main_is_already_running() != 0) {
+        if (quickrace_wanted()) {                               /* spec A13: nobody may be there to close a box */
+            quickrace_error("the game is already running");
+            return 2;
+        }
         main_show_error_and_exit(&DAT_0059a5bc);
     } else {
         main_create_running_mutex();
         plat_register_exit_handler((void *)(uintptr_t)main_atexit_open_url);     /* main_atexit_open_url (EDX = 0x1f unused) */
         platform_init_ini_path(0);                                  /* keeps EAX; its argument is not read */
         platform_read_ini_affinity_and_nomovies();
-        if (main_parse_command_line(argc, argv) != 0) {
-            main_init_error_mode();
-            exc_call_guarded((void *)(uintptr_t)main_run_app_loop);             /* main_run_app_loop under the crash handler */
-            fflush((FILE *)NFS4_STDOUT);
-        }
+        main_init_error_mode();
+        exc_call_guarded((void *)(uintptr_t)main_run_app_loop);             /* main_run_app_loop under the crash handler */
+        fflush((FILE *)NFS4_STDOUT);
     }
-    return 0;
+    return quickrace_exit_code();
 }
 
 /* MessageBoxA(NULL, msg, "Need For Speed 4", MB_OK|MB_ICONSTOP|MB_TOPMOST...) then plat_exit */
@@ -460,6 +465,11 @@ void main_run_app_loop(void)
     main_reset_options_and_load_text();
     main_nop_b();
     main_select_device_text_ids();
+    if (quickrace_wanted()) {                   /* spec A13: --race starts in the race, not in the front end */
+        cc_fpu_restore(((short *)&g_cw_saved));
+        next = quickrace_start();
+        cc_fpu_game_cw(((short *)&g_cw_cur));
+    }
     while (next != 10) {
         fe_key_flush_set(13);
         switch (next) {
@@ -486,6 +496,8 @@ void main_run_app_loop(void)
             next = main_run_game_session(race, 0);
             from_race = 0;
             race = 2;
+            if (quickrace_exits())              /* spec A13 */
+                next = 10;
             break;
         default:
             next = 11;

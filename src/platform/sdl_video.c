@@ -991,30 +991,52 @@ static void point(const TVert *a)
 
 /* ---- present and frame dumps ---- */
 
-/* the front buffer as PNG: <dump dir>/<prefix>_<n>.png */
-static void dump_frame(const char *prefix, unsigned int n)
+/* a buffer as PNG, at the resolution of the drawing; 0 when it could not be written */
+static int save_buffer(int phys, const char *path)
 {
-    char path[DIR_MAX + 32];
     unsigned char *px;
     SDL_Surface *s;
-    int i;
+    int i, ok = 0;
 
     px = malloc((size_t)g_RW * g_RH * 4);
     if (px == NULL)
-        return;
-    resolve(g_phys[1]);
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, tex_fbo(g_phys[1]));
+        return 0;
+    resolve(phys);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, tex_fbo(phys));
     glReadPixels(0, 0, g_RW, g_RH, GL_BGRA, GL_UNSIGNED_BYTE, px);
     for (i = 0; i < g_RW * g_RH; i++)
         px[i * 4 + 3] = 0xff;
     s = SDL_CreateSurfaceFrom(g_RW, g_RH, SDL_PIXELFORMAT_ARGB8888, px, g_RW * 4);
     if (s != NULL) {
-        snprintf(path, sizeof(path), "%s/%s_%06lu.png", g_dump_dir, prefix, (unsigned long)n);
-        if (!SDL_SavePNG(s, path))
+        ok = SDL_SavePNG(s, path);
+        if (!ok)
             fail("SavePNG %s: %s", path, SDL_GetError());
         SDL_DestroySurface(s);
     }
     free(px);
+    return ok;
+}
+
+/* the front buffer as PNG: <dump dir>/<prefix>_<n>.png */
+static void dump_frame(const char *prefix, unsigned int n)
+{
+    char path[DIR_MAX + 32];
+
+    snprintf(path, sizeof(path), "%s/%s_%06lu.png", g_dump_dir, prefix, (unsigned long)n);
+    save_buffer(g_phys[1], path);
+}
+
+/* the frame just drawn, still in the back buffer (sdl_video.h, spec A13) */
+int sdlv_save_frame(const char *path)
+{
+    int ok;
+
+    if (!on_gl_thread())
+        return 0;
+    flush();
+    ok = save_buffer(g_phys[2], path);
+    bind_target();
+    return ok;
 }
 
 static void present(void)

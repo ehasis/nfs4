@@ -9,4 +9,8 @@
    sets the driver up as the DLL's DllMain did */
 void *sdlv_thrash_proc(const char *name);
 
+/* the frame the game has just drawn, before its flip, as a PNG (spec A13, --shot); 0 when it could not be written.
+   Only on the main thread, with the driver running */
+int sdlv_save_frame(const char *path);
+
 #endif

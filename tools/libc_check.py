@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from segnames import game_sources  # noqa: E402  (A12: the segment sources in any folder, at least 471)
 
-OTHER = ['src/runtime/autodrive.c', 'src/headless/headless_game.c']
+OTHER = ['src/runtime/autodrive.c', 'src/runtime/quickrace.c', 'src/headless/headless_game.c']
 HEADER = 'src/include/nfs4_libc.h'
 # other names of the same functions in the system's libraries, and what stands for them
 ALIASES = {'_stricmp': 'nfs4_stricmp', 'strcasecmp': 'nfs4_stricmp', '_strupr': 'nfs4_strupr', '_itoa': 'nfs4_itoa',

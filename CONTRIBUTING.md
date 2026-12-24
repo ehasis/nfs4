@@ -30,7 +30,8 @@ build closer.
 5. `python -I tools/ptr64_scan.py check` has nothing pending when the change touches pointers, game objects or the
    data block.
 
-Run one `headless_check.py` at a time: each run regenerates `src/include/data/nfs4_funcs.h`.
+Start one `headless_check.py` that builds at a time: its build regenerates `src/include/data/nfs4_funcs.h`. When many
+tracks or cars may be affected, `python -I tools/race_sweep.py` runs a short race on each.
 
 ## Sources of truth
 

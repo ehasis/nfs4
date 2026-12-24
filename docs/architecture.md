@@ -396,6 +396,8 @@ INI functions), and `src/platform/` implements them on SDL3. The headers are in 
   screens rely on that). A page flip swaps them and presents the front, scaled to the client area (4:3,
   letterboxed) with the gamma of THRASH state 0x2e. Vertices are `D3DTLVERTEX`, and the shader rebuilds clip space
   from `1/rhw` (perspective-correct texture coordinates and fog). Textures are converted to 32-bit BGRA on update.
+  The driver builds the mip levels of every texture itself (the game sends none), with the color weighted by alpha so
+  that transparent texels do not bleed into the edges, and samples them with anisotropic filtering.
   The internal resolution can be scaled, with MSAA or FXAA.
 - **Sound (`sdl_snd.c`), network (`sdl_net.c`), files (`sdl_file.c`), INI (`sdl_ini.c`), system (`sdl_sys.c`),
   threads (`sdl_thread.c`).** The network layer implements the Winsock calls the game uses; the contract is the frozen
@@ -437,8 +439,9 @@ INI functions), and `src/platform/` implements them on SDL3. The headers are in 
   - `Precision24=0`: the simulation without the 24-bit mode (section 5), only to compare.
   - `KeyLog=1`: every SDL key event in the log (outside Windows).
   - Video, read by `sdl_video.c` from `[SDL]` or from `SDL3THRASH_<KEY>` in the environment: `Scale` (internal
-    resolution), `Render`, `MSAA` (samples; 0 or 1 is off, FXAA is the default), `FXAA`, `VSync` (swap interval,
-    default 1), `Dump` (a folder: write the presented frame as PNG) and `DumpEvery` (every N flips, default 30).
+    resolution), `Render`, `MSAA` (samples; 0 or 1 is off, FXAA is the default), `FXAA`, `Anisotropy` (default
+    16; 1 is mipmaps only, 0 is no mipmaps, as the original), `VSync` (swap interval, default 1),
+    `Dump` (a folder: write the presented frame as PNG) and `DumpEvery` (every N flips, default 30).
   - `ThrashDll=<name>`: load the DLL of `drivers/<name>/` instead of the built-in driver (Windows).
   - `ConfigFile=<file>`: see the next item.
   - `[NFS4] ThrashDriver` is ignored by the SDL build (the file is shared with the original executable); in the

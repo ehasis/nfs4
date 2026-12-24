@@ -200,6 +200,13 @@ static int g_bn;
 static GLuint g_prog, g_prog_present, g_vao, g_vbo, g_sampler;
 static GLint u_scale, u_half, u_textured, u_shade, u_aref, u_fog, u_fogdens, u_fogcol, u_tex;
 static GLint up_tex, up_gamma, up_fxaa, up_rcp;
+#define GL_MAX_ANISO_TEX   0x84FE       /* GL_EXT_texture_filter_anisotropic */
+#define GL_MAX_ANISO_LIMIT 0x84FF
+#ifndef GL_LINEAR_MIPMAP_LINEAR
+#define GL_LINEAR_MIPMAP_LINEAR 0x2703
+#endif
+static int g_aniso = 16;                /* [SDL] Anisotropy: 0 = no mipmaps (as the original), 1 = mipmaps only */
+static int g_aniso_ok;                  /* the extension is there */
 static int g_fxaa = 1;                  /* FXAA: post-process anti-aliasing when presenting */
 static GLuint g_prog_blit;
 static GLint ub_rect, ub_uv, ub_tex;
@@ -734,6 +741,7 @@ static void apply_state(void)
     TTex *t = tex_get(st.tex);
     GLint wrap = st.clamp == 1 ? GL_REPEAT : st.clamp == 2 ? GL_MIRRORED_REPEAT : GL_CLAMP_TO_EDGE;
     GLint filt = st.filter ? GL_LINEAR : GL_NEAREST;
+    int mip = st.filter && g_aniso > 0;
 
     bind_target();
     glUseProgram(g_prog);
@@ -752,7 +760,9 @@ static void apply_state(void)
     glBindSampler(0, g_sampler);
     glSamplerParameteri(g_sampler, GL_TEXTURE_WRAP_S, wrap);
     glSamplerParameteri(g_sampler, GL_TEXTURE_WRAP_T, wrap);
-    glSamplerParameteri(g_sampler, GL_TEXTURE_MIN_FILTER, filt);
+    glSamplerParameteri(g_sampler, GL_TEXTURE_MIN_FILTER, mip ? GL_LINEAR_MIPMAP_LINEAR : filt);
+    if (g_aniso_ok)
+        glSamplerParameteri(g_sampler, GL_MAX_ANISO_TEX, mip ? g_aniso : 1);
     glSamplerParameteri(g_sampler, GL_TEXTURE_MAG_FILTER, filt);
     if (st.transp != 0) {
         static const GLenum src[4] = { GL_SRC_ALPHA, GL_SRC_ALPHA, GL_ZERO, GL_DST_COLOR };
@@ -1057,6 +1067,8 @@ EXPORT int __stdcall THRASH_init(void)
         g_msaa = atoi(buf);
     if (cfg("FXAA", buf, sizeof(buf)) != NULL)
         g_fxaa = atoi(buf) != 0;
+    if (cfg("ANISOTROPY", buf, sizeof(buf)) != NULL && atoi(buf) >= 0)
+        g_aniso = atoi(buf);
     if (cfg("RENDER", buf, sizeof(buf)) != NULL && sscanf(buf, "%dx%d", &g_render_cfg_w, &g_render_cfg_h) != 2)
         g_render_cfg_w = g_render_cfg_h = 0;
     /* built into the SDL build (spec R04): SDL is up and the window is the platform's, created with
@@ -1097,6 +1109,14 @@ EXPORT int __stdcall THRASH_init(void)
         if (g_msaa > ms)
             g_msaa = ms;
     }
+    if (g_aniso > 0 && SDL_GL_ExtensionSupported("GL_EXT_texture_filter_anisotropic")) {
+        GLint lim = 1;
+        glGetIntegerv(GL_MAX_ANISO_LIMIT, &lim);
+        if (g_aniso > lim)
+            g_aniso = lim;
+        g_aniso_ok = 1;
+    }
+    lg("mipmaps %d, anisotropy %d", g_aniso > 0, g_aniso_ok ? g_aniso : 1);
     g_ready = 1;
     if (!fb_create(640, 480))
         return 0;
@@ -1147,8 +1167,48 @@ EXPORT int __stdcall THRASH_talloc(int w, int h, int fmt, int palfmt, int nmips)
     glGenTextures(1, &t->id);
     glBindTexture(GL_TEXTURE_2D, t->id);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, NULL);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+    {
+        int lv = 0;
+        while (g_aniso > 0 && (w > 1 || h > 1)) {
+            w = w > 1 ? w / 2 : 1;
+            h = h > 1 ? h / 2 : 1;
+            glTexImage2D(GL_TEXTURE_2D, ++lv, GL_RGBA8, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, NULL);
+        }
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, lv);
+    }
     return g_ntex;
+}
+
+/* the next mip level, in place (each pixel written is never ahead of the ones still to read): 2x2 average with the
+   color weighted by alpha, so the color key of transparent texels does not bleed into the edges */
+static void mip_half(unsigned char *px, int w, int h)
+{
+    int nw = w > 1 ? w / 2 : 1, nh = h > 1 ? h / 2 : 1;
+    int x, y, i, c;
+    unsigned char *d = px;
+
+    for (y = 0; y < nh; y++) {
+        for (x = 0; x < nw; x++) {
+            int x0 = x * 2, y0 = y * 2;
+            int x1 = x0 + 1 < w ? x0 + 1 : w - 1, y1 = y0 + 1 < h ? y0 + 1 : h - 1;
+            unsigned char s[4][4];
+            int a;
+
+            memcpy(s[0], px + ((size_t)y0 * w + x0) * 4, 4);
+            memcpy(s[1], px + ((size_t)y0 * w + x1) * 4, 4);
+            memcpy(s[2], px + ((size_t)y1 * w + x0) * 4, 4);
+            memcpy(s[3], px + ((size_t)y1 * w + x1) * 4, 4);
+            a = s[0][3] + s[1][3] + s[2][3] + s[3][3];
+            for (c = 0; c < 3; c++) {
+                int sum = 0;
+                for (i = 0; i < 4; i++)
+                    sum += s[i][c] * (a != 0 ? s[i][3] : 1);
+                d[c] = (unsigned char)(a != 0 ? (sum + a / 2) / a : (sum + 2) / 4);
+            }
+            d[3] = (unsigned char)((a + 2) / 4);
+            d += 4;
+        }
+    }
 }
 
 EXPORT int __stdcall THRASH_tupdate(int h, void *pixels, unsigned *pal)
@@ -1173,6 +1233,15 @@ EXPORT int __stdcall THRASH_tupdate(int h, void *pixels, unsigned *pal)
     flush();
     glBindTexture(GL_TEXTURE_2D, t->id);
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, t->w, t->h, GL_BGRA, GL_UNSIGNED_BYTE, g_conv);
+    if (g_aniso > 0) {
+        int w = t->w, hh = t->h, lv = 0;
+        while (w > 1 || hh > 1) {
+            mip_half((unsigned char *)g_conv, w, hh);
+            w = w > 1 ? w / 2 : 1;
+            hh = hh > 1 ? hh / 2 : 1;
+            glTexSubImage2D(GL_TEXTURE_2D, ++lv, 0, 0, w, hh, GL_BGRA, GL_UNSIGNED_BYTE, g_conv);
+        }
+    }
     return h;
 }
 

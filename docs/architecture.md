@@ -398,7 +398,10 @@ INI functions), and `src/platform/` implements them on SDL3. The headers are in 
   from `1/rhw` (perspective-correct texture coordinates and fog). Textures are converted to 32-bit BGRA on update.
   The driver builds the mip levels of every texture itself (the game sends none), with the color weighted by alpha so
   that transparent texels do not bleed into the edges, and samples them with anisotropic filtering.
-  The internal resolution can be scaled, with MSAA or FXAA.
+  The internal resolution can be scaled, with MSAA or FXAA. The game keeps blending on for everything; with MSAA, the
+  cut-out textures of the scene (alpha 0 or 255: trees, fences, lamp posts) are drawn by alpha-to-coverage instead, so
+  their soft edges do not write depth over what is drawn behind them later. They use a second copy of the texture, with
+  the color extended into the transparent texels; the menus, the HUD, smoke and glass keep the blending.
 - **Sound (`sdl_snd.c`), network (`sdl_net.c`), files (`sdl_file.c`), INI (`sdl_ini.c`), system (`sdl_sys.c`),
   threads (`sdl_thread.c`).** The network layer implements the Winsock calls the game uses; the contract is the frozen
   trace `tests/unit/ref/sdl_net.txt`, the same on both systems. The game's import table is not present in the SDL
@@ -440,7 +443,8 @@ INI functions), and `src/platform/` implements them on SDL3. The headers are in 
   - `KeyLog=1`: every SDL key event in the log (outside Windows).
   - Video, read by `sdl_video.c` from `[SDL]` or from `SDL3THRASH_<KEY>` in the environment: `Scale` (internal
     resolution), `Render`, `MSAA` (samples; 0 or 1 is off, FXAA is the default), `FXAA`, `Anisotropy` (default
-    16; 1 is mipmaps only, 0 is no mipmaps, as the original), `VSync` (swap interval, default 1),
+    16; 1 is mipmaps only, 0 is no mipmaps, as the original), `AlphaToCoverage` (default 1; needs `MSAA`, best at 4 or
+    more), `VSync` (swap interval, default 1),
     `Dump` (a folder: write the presented frame as PNG) and `DumpEvery` (every N flips, default 30).
   - `ThrashDll=<name>`: load the DLL of `drivers/<name>/` instead of the built-in driver (Windows).
   - `ConfigFile=<file>`: see the next item.

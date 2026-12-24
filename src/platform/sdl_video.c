@@ -187,7 +187,12 @@ static unsigned short *g_lockbuf[3];
 static TLock g_lock[3];
 static int g_locked;                    /* logical window locked, 0 = none */
 
-typedef struct TTex { GLuint id; int w, h, fmt; } TTex;
+typedef struct TTex {
+    GLuint id;
+    int w, h, fmt;
+    GLuint cut_id;  /* cutout with alpha-to-coverage: the copy with the edges bled, for the scene only */
+    int cutout;     /* the alpha is a cut-out: 0 or 255 in nearly every texel, with some of each */
+} TTex;
 static TTex *g_tex;
 static int g_ntex, g_captex;
 static unsigned int *g_conv;
@@ -207,6 +212,11 @@ static GLint up_tex, up_gamma, up_fxaa, up_rcp;
 #endif
 static int g_aniso = 16;                /* [SDL] Anisotropy: 0 = no mipmaps (as the original), 1 = mipmaps only */
 static int g_aniso_ok;                  /* the extension is there */
+#ifndef GL_SAMPLE_ALPHA_TO_COVERAGE
+#define GL_SAMPLE_ALPHA_TO_COVERAGE 0x809E
+#endif
+static int g_a2c = 1;                   /* [SDL] AlphaToCoverage: cut-out textures (trees, fences) by MSAA coverage */
+static GLint u_a2c;
 static int g_fxaa = 1;                  /* FXAA: post-process anti-aliasing when presenting */
 static GLuint g_prog_blit;
 static GLint ub_rect, ub_uv, ub_tex;
@@ -346,6 +356,7 @@ static const char *k_fs =
     "uniform int u_textured;\n"
     "uniform int u_shade;\n"
     "uniform float u_aref;\n"
+    "uniform int u_a2c;\n"
     "uniform int u_fog;\n"
     "uniform float u_fogdens;\n"
     "uniform vec3 u_fogcol;\n"
@@ -353,6 +364,13 @@ static const char *k_fs =
     "void main() {\n"
     "    vec4 c = (u_shade != 0) ? v_col : vec4(1.0);\n"
     "    if (u_textured != 0) c *= texture(u_tex, v_uv);\n"
+    /* the alpha becomes coverage: magnified, an edge one pixel wide; minified (mipmaps), the average as it is, so
+       that distant leaves do not vanish */
+    "    vec2 tc = v_uv * vec2(textureSize(u_tex, 0));\n"
+    "    vec2 dx = dFdx(tc), dy = dFdy(tc);\n"
+    "    float lod = 0.5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-8));\n"
+    "    float sharp = clamp((c.a - 0.5) / max(fwidth(c.a), 1e-4) + 0.5, 0.0, 1.0);\n"
+    "    if (u_a2c != 0) c.a = mix(sharp, c.a, clamp(lod, 0.0, 1.0));\n"
     "    if (u_aref >= 0.0 && floor(c.a * 255.0 + 0.5) <= u_aref) discard;\n"
     "    if (u_fog != 0) {\n"
     "        float d = u_fogdens * v_w;\n"
@@ -495,6 +513,7 @@ static int gl_setup(void)
     u_textured = glGetUniformLocation(g_prog, "u_textured");
     u_shade = glGetUniformLocation(g_prog, "u_shade");
     u_aref = glGetUniformLocation(g_prog, "u_aref");
+    u_a2c = glGetUniformLocation(g_prog, "u_a2c");
     u_fog = glGetUniformLocation(g_prog, "u_fog");
     u_fogdens = glGetUniformLocation(g_prog, "u_fogdens");
     u_fogcol = glGetUniformLocation(g_prog, "u_fogcol");
@@ -736,12 +755,27 @@ static TTex *tex_get(int h)
     return (h >= 1 && h <= g_ntex && g_tex[h - 1].id != 0) ? &g_tex[h - 1] : NULL;
 }
 
+/* the batch is a cut-out of the scene: opaque vertices, normal blend, depth written (not the HUD, smoke or glass) */
+static int batch_cutout(const TTex *t)
+{
+    int i;
+
+    if (g_a2c == 0 || g_msaa <= 1 || t == NULL || t->cut_id == 0 || !t->cutout || !st.depth || !st.zwrite || st.blend != 0)
+        return 0;
+    if (st.shade != 0)
+        for (i = 0; i < g_bn; i++)
+            if ((g_batch[i].color >> 24) < 0xff)
+                return 0;
+    return 1;
+}
+
 static void apply_state(void)
 {
     TTex *t = tex_get(st.tex);
     GLint wrap = st.clamp == 1 ? GL_REPEAT : st.clamp == 2 ? GL_MIRRORED_REPEAT : GL_CLAMP_TO_EDGE;
     GLint filt = st.filter ? GL_LINEAR : GL_NEAREST;
     int mip = st.filter && g_aniso > 0;
+    int a2c = batch_cutout(t);
 
     bind_target();
     glUseProgram(g_prog);
@@ -756,7 +790,7 @@ static void apply_state(void)
                 (st.fogcol & 0xff) / 255.0f);
     glUniform1i(u_tex, 0);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, t ? t->id : 0);
+    glBindTexture(GL_TEXTURE_2D, a2c ? t->cut_id : t ? t->id : 0);
     glBindSampler(0, g_sampler);
     glSamplerParameteri(g_sampler, GL_TEXTURE_WRAP_S, wrap);
     glSamplerParameteri(g_sampler, GL_TEXTURE_WRAP_T, wrap);
@@ -764,7 +798,12 @@ static void apply_state(void)
     if (g_aniso_ok)
         glSamplerParameteri(g_sampler, GL_MAX_ANISO_TEX, mip ? g_aniso : 1);
     glSamplerParameteri(g_sampler, GL_TEXTURE_MAG_FILTER, filt);
-    if (st.transp != 0) {
+    glUniform1i(u_a2c, a2c);
+    if (a2c)
+        glEnable(GL_SAMPLE_ALPHA_TO_COVERAGE);
+    else
+        glDisable(GL_SAMPLE_ALPHA_TO_COVERAGE);
+    if (st.transp != 0 && !a2c) {
         static const GLenum src[4] = { GL_SRC_ALPHA, GL_SRC_ALPHA, GL_ZERO, GL_DST_COLOR };
         static const GLenum dst[4] = { GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO };
         glEnable(GL_BLEND);
@@ -894,6 +933,7 @@ static void present(void)
 {
     int cw, ch, vw, vh;
 
+    glDisable(GL_SAMPLE_ALPHA_TO_COVERAGE);
     client_size(&cw, &ch);
     if (cw <= 0 || ch <= 0) {
         cw = g_W;
@@ -1069,6 +1109,8 @@ EXPORT int __stdcall THRASH_init(void)
         g_fxaa = atoi(buf) != 0;
     if (cfg("ANISOTROPY", buf, sizeof(buf)) != NULL && atoi(buf) >= 0)
         g_aniso = atoi(buf);
+    if (cfg("ALPHA_TO_COVERAGE", buf, sizeof(buf)) != NULL)
+        g_a2c = atoi(buf) != 0;
     if (cfg("RENDER", buf, sizeof(buf)) != NULL && sscanf(buf, "%dx%d", &g_render_cfg_w, &g_render_cfg_h) != 2)
         g_render_cfg_w = g_render_cfg_h = 0;
     /* built into the SDL build (spec R04): SDL is up and the window is the platform's, created with
@@ -1141,6 +1183,24 @@ EXPORT int __stdcall THRASH_setvideomode(int mode, int nbuf, int zbuf)
     return 1;
 }
 
+/* a texture with the storage of its mip levels */
+static GLuint tex_new(int w, int h)
+{
+    GLuint id;
+    int lv = 0;
+
+    glGenTextures(1, &id);
+    glBindTexture(GL_TEXTURE_2D, id);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, NULL);
+    while (g_aniso > 0 && (w > 1 || h > 1)) {
+        w = w > 1 ? w / 2 : 1;
+        h = h > 1 ? h / 2 : 1;
+        glTexImage2D(GL_TEXTURE_2D, ++lv, GL_RGBA8, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, NULL);
+    }
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, lv);
+    return id;
+}
+
 EXPORT int __stdcall THRASH_talloc(int w, int h, int fmt, int palfmt, int nmips)
 {
     TTex *t;
@@ -1164,18 +1224,9 @@ EXPORT int __stdcall THRASH_talloc(int w, int h, int fmt, int palfmt, int nmips)
     t->w = w;
     t->h = h;
     t->fmt = fmt;
-    glGenTextures(1, &t->id);
-    glBindTexture(GL_TEXTURE_2D, t->id);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, NULL);
-    {
-        int lv = 0;
-        while (g_aniso > 0 && (w > 1 || h > 1)) {
-            w = w > 1 ? w / 2 : 1;
-            h = h > 1 ? h / 2 : 1;
-            glTexImage2D(GL_TEXTURE_2D, ++lv, GL_RGBA8, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, NULL);
-        }
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, lv);
-    }
+    t->cutout = 0;
+    t->cut_id = 0;
+    t->id = tex_new(w, h);
     return g_ntex;
 }
 
@@ -1211,6 +1262,48 @@ static void mip_half(unsigned char *px, int w, int h)
     }
 }
 
+/* the transparent texels take the average color of their visible neighbors, so the bilinear filter does not bring the
+   color key (black) into the edge, which the coverage draws without blending */
+static void bleed_edges(unsigned char *px, int w, int h)
+{
+    int x, y, i, j, c;
+
+    for (y = 0; y < h; y++)
+        for (x = 0; x < w; x++) {
+            unsigned char *d = px + ((size_t)y * w + x) * 4;
+            int sum[3] = { 0, 0, 0 }, k = 0;
+
+            if (d[3] != 0)
+                continue;
+            for (j = y > 0 ? y - 1 : 0; j <= y + 1 && j < h; j++)
+                for (i = x > 0 ? x - 1 : 0; i <= x + 1 && i < w; i++) {
+                    const unsigned char *q = px + ((size_t)j * w + i) * 4;
+                    if (q[3] == 0)
+                        continue;
+                    for (c = 0; c < 3; c++)
+                        sum[c] += q[c];
+                    k++;
+                }
+            for (c = 0; c < 3 && k != 0; c++)
+                d[c] = (unsigned char)(sum[c] / k);
+        }
+}
+
+/* g_conv to every level of a texture; destroys g_conv */
+static void tex_upload(GLuint id, int w, int h)
+{
+    int lv = 0;
+
+    glBindTexture(GL_TEXTURE_2D, id);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, h, GL_BGRA, GL_UNSIGNED_BYTE, g_conv);
+    while (g_aniso > 0 && (w > 1 || h > 1)) {
+        mip_half((unsigned char *)g_conv, w, h);
+        w = w > 1 ? w / 2 : 1;
+        h = h > 1 ? h / 2 : 1;
+        glTexSubImage2D(GL_TEXTURE_2D, ++lv, 0, 0, w, h, GL_BGRA, GL_UNSIGNED_BYTE, g_conv);
+    }
+}
+
 EXPORT int __stdcall THRASH_tupdate(int h, void *pixels, unsigned *pal)
 {
     TTex *t = tex_get(h);
@@ -1231,16 +1324,23 @@ EXPORT int __stdcall THRASH_tupdate(int h, void *pixels, unsigned *pal)
         return 0;
     }
     flush();
-    glBindTexture(GL_TEXTURE_2D, t->id);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, t->w, t->h, GL_BGRA, GL_UNSIGNED_BYTE, g_conv);
-    if (g_aniso > 0) {
-        int w = t->w, hh = t->h, lv = 0;
-        while (w > 1 || hh > 1) {
-            mip_half((unsigned char *)g_conv, w, hh);
-            w = w > 1 ? w / 2 : 1;
-            hh = hh > 1 ? hh / 2 : 1;
-            glTexSubImage2D(GL_TEXTURE_2D, ++lv, 0, 0, w, hh, GL_BGRA, GL_UNSIGNED_BYTE, g_conv);
+    {
+        const unsigned char *a = (const unsigned char *)g_conv;
+        size_t i, clear = 0, solid = 0;
+
+        for (i = 0; i < n; i++) {
+            clear += a[i * 4 + 3] == 0;
+            solid += a[i * 4 + 3] == 0xff;
         }
+        t->cutout = clear != 0 && solid != 0 && (n - clear - solid) * 50 <= n;
+    }
+    tex_upload(t->id, t->w, t->h);
+    if (t->cutout && g_a2c != 0 && g_msaa > 1) {
+        if (t->cut_id == 0)
+            t->cut_id = tex_new(t->w, t->h);
+        convert(t->fmt, pixels, pal, (int)n, g_conv);   /* again: the mipmaps were made in place */
+        bleed_edges((unsigned char *)g_conv, t->w, t->h);
+        tex_upload(t->cut_id, t->w, t->h);
     }
     return h;
 }
@@ -1255,6 +1355,9 @@ EXPORT int __stdcall THRASH_treset(void)
     for (i = 0; i < g_ntex; i++)
         if (g_tex[i].id)
             glDeleteTextures(1, &g_tex[i].id);
+    for (i = 0; i < g_ntex; i++)
+        if (g_tex[i].cut_id)
+            glDeleteTextures(1, &g_tex[i].cut_id);
     g_ntex = 0;
     st.tex = 0;
     return 1;

@@ -407,6 +407,13 @@ INI functions), and `src/platform/` implements them on SDL3. The headers are in 
   The game turns the texture filter off for images of more than 10 tiles (the title screen, the background and the wide
   bars of the menus). The driver puts those tiles together at the mode's size and scales the whole image with a filter,
   so it has neither blocks nor seams.
+- **Texture packs (`sdl_texpack.c`, spec A15; [texture-packs.md](texture-packs.md)).** The driver gets pixels with no name, so a
+  texture is known by the hash of its size and its converted pixels, computed on `tupdate` only when there are packs or a
+  dump. Threads read the images (PNG or DDS); each flip sends some to the card, and they stay from one `treset` to the next
+  within `TextureCacheMB`. The original texture is always uploaded too: it is drawn until the image is ready and with
+  Alt+T. A car is painted by the game before the upload: `mrc_make_1555_image` (seg125) tells the driver the image before
+  the paint and the four colors (`sdlv_tex_painted`), which the driver finds again by the painted content, so
+  the dashboard, which uploads it by another path, works too.
 - **Sound (`sdl_snd.c`), network (`sdl_net.c`), files (`sdl_file.c`), INI (`sdl_ini.c`), system (`sdl_sys.c`),
   threads (`sdl_thread.c`).** The network layer implements the Winsock calls the game uses; the contract is the frozen
   trace `tests/unit/ref/sdl_net.txt`, the same on both systems. The game's import table is not present in the SDL
@@ -450,7 +457,8 @@ INI functions), and `src/platform/` implements them on SDL3. The headers are in 
     resolution), `Render`, `MSAA` (samples; 0 or 1 is off, FXAA is the default), `FXAA`, `Anisotropy` (default
     16; 1 is mipmaps only, 0 is no mipmaps, as the original), `AlphaToCoverage` (default 1; needs `MSAA`, best at 4 or
     more), `SmoothImages` (default 1; 0 leaves the big menu images unfiltered), `VSync` (swap interval, default 1),
-    `Dump` (a folder: write the presented frame as PNG) and `DumpEvery` (every N flips, default 30).
+    `Dump` (a folder: write the presented frame as PNG) and `DumpEvery` (every N flips, default 30). Texture packs
+    ([texture-packs.md](texture-packs.md)): `TexturePacks`, `TexturePackDir`, `TextureCacheMB`, `TextureDump`, `TextureDumpTag`.
   - `ThrashDll=<name>`: load the DLL of `drivers/<name>/` instead of the built-in driver (Windows).
   - `ConfigFile=<file>`: see the next item.
   - `[NFS4] ThrashDriver` is ignored by the SDL build (the file is shared with the original executable); in the

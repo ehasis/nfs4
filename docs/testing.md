@@ -524,6 +524,10 @@ compiler's builds are in `tests/unit/ref/`. Each script exits with 0 when everyt
   UDP, errors; the frozen trace `tests/unit/ref/sdl_net.txt` is the contract on both systems, `SDLNET_VERBOSE=1`
   prints it), and `tools/test_sdl_path.sh` (paths outside Windows: backslash to slash, drive removed, case-insensitive
   lookup, the text mode of `nfs4_fopen`; Linux only).
+- **Texture packs (`tools/test_sdl_texpack.sh`):** `sdl_texpack.c`: the identity of a texture, `pack.ini` (valid, broken and
+  hostile: paths that leave the pack), the priority of the packs and the reading of the images.
+- **Making a texture pack (`python -I tools/test_texpack.py`):** `texpack.py` on images made by the test, with small programs
+  in the place of the upscalers: the methods, what is made again, and every mistake it has to tell.
 - **Type layouts (`tools/test_types.sh`):** regenerates `nfs4_types.h` and `nfs4_types_check.c` from the type tables
   and compiles them with the game's flags; the build fails if a struct size or field offset differs (static asserts).
 - **`ptr64.h` macros (`tools/test_ptr64.sh`):** `PSLOT`, `PFIELD`, `PSLOTN` and `PSIZE` agree with each other, with the

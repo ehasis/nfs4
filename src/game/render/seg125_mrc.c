@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <strings.h>
+#include "sdl_video.h"          /* sdlv_tex_painted */
 
 /* offset helper: data tables of a model start 0x2038 bytes after the header */
 #define MB(mrc, off)   ((char *)(mrc) + 0x2038 + (off))
@@ -814,6 +815,8 @@ void mrc_make_1555_image(int *img, unsigned char *src, int src_w, int src_h, int
     img[0] = img[1];
     mrc_convert_rgba_to_1555((unsigned short *)(img + 2), src, src_w, src_h, img[0], img[1], flip_x, flip_y,
                              t0, t1, t2, t3);
+    if (t0 != NULL)             /* not in the original: the texture packs paint their own image (spec A15) */
+        sdlv_tex_painted(src, src_w, src_h, flip_x, flip_y, t0, t1, t2, t3, (unsigned short *)(img + 2), s, s);
 }
 
 /* runtime poly (part's poly `poly`) from its file face; no callers in the game */

@@ -35,6 +35,7 @@
 #include <ctype.h>
 #include <SDL3/SDL.h>
 #include "sdl_plat.h"
+#include "sdl_video.h"
 #include "autodrive.h"
 #ifdef NFS4_X87_SHIM   /* the x87 build of x86-64: the float result through the SSE shim (x87_shim.h, spec R09b) */
 #define SDL_GetWindowPixelDensity nfs4_x87_SDL_GetWindowPixelDensity
@@ -536,6 +537,17 @@ static void on_key(const SDL_KeyboardEvent *k)
     if (k->down && alt && (k->scancode == SDL_SCANCODE_RETURN || k->scancode == SDL_SCANCODE_KP_ENTER)) {
         if (!k->repeat)
             toggle_fullscreen();
+        return;
+    }
+    /* Alt+T: the game's own textures or those of the packs; Alt+R: the packs read again (spec A15). As above, the release
+       goes to the game: the key may have been down before Alt */
+    if (k->down && alt && (k->scancode == SDL_SCANCODE_T || k->scancode == SDL_SCANCODE_R)) {
+        if (!k->repeat) {
+            if (k->scancode == SDL_SCANCODE_T)
+                sdlv_tex_compare();
+            else
+                sdlv_tex_reload();
+        }
         return;
     }
     /* Pause/Break: the AI driver on or off in the race (spec A02 D5; every F key has a fixed use in the game, and the

@@ -9,6 +9,18 @@
    sets the driver up as the DLL's DllMain did */
 void *sdlv_thrash_proc(const char *name);
 
+/* the texture packs (spec A15): the game has painted a car. src: the image of the car (B, G, R, A) with the alpha that tells
+   the places of the paint; tint: the four colors (hue, saturation, value, gloss); img: the texture that came out, 1555. The
+   driver knows img by its content when the game sends it, now or later. Nothing without packs or a dump */
+void sdlv_tex_painted(const unsigned char *src, int src_w, int src_h, int flip_x, int flip_y, const unsigned char *tint0,
+                      const unsigned char *tint1, const unsigned char *tint2, const unsigned char *tint3,
+                      const unsigned short *img, int w, int h);
+
+/* the texture packs while the game runs, from any thread; done at the next flip. compare: the game's own textures, or back to
+   the images; reload: read the packs again from the start (Alt+T and Alt+R, src/platform/sdl_plat.c) */
+void sdlv_tex_compare(void);
+void sdlv_tex_reload(void);
+
 /* the frame the game has just drawn, before its flip, as a PNG (spec A13, --shot); 0 when it could not be written.
    Only on the main thread, with the driver running */
 int sdlv_save_frame(const char *path);

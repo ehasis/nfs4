@@ -54,7 +54,8 @@ Linux and ARM64: see [BUILDING.md](BUILDING.md).
   (`segnames.tsv`), structs (`types/`), data names (`static/datasyms.tsv`), the 64-bit pointer slots (`ptr64/`).
 - `tests/`: the headless scripts and reference traces, and the unit tests. `tools/`: build, generators, checks, test
   runners and debugging aids.
-- `docs/`: [architecture](docs/architecture.md), [testing](docs/testing.md), [history](docs/history.md), the
+- `docs/`: [architecture](docs/architecture.md), [testing](docs/testing.md), [texture packs](docs/texture-packs.md),
+  [history](docs/history.md), the
   [autopilot probe](docs/autodrive-probe.md) and, in `docs/platform/`, the contracts the platform layer implements:
   the THRASH video driver ([driver side](docs/platform/video-driver-contract.md),
   [game side](docs/platform/video-game-contract.md)), sound ([driver](docs/platform/sound-contract.md),

@@ -170,7 +170,8 @@ endif()
 # the platform on SDL3 (no -fshort-enums)
 add_library(nfs4_plat OBJECT src/platform/sdl_plat.c src/platform/sdl_snd.c src/platform/sdl_thread.c
             src/platform/sdl_file.c src/platform/sdl_sys.c src/platform/sdl_ini.c src/platform/sdl_win32.c
-            src/platform/sdl_posix.c src/platform/sdl_net.c src/platform/sdl_video.c)
+            src/platform/sdl_posix.c src/platform/sdl_net.c src/platform/sdl_video.c
+            src/platform/sdl_texpack.c)
 target_link_libraries(nfs4_plat PRIVATE nfs4_sdl3)
 # the sockets: no tail jump from a wrapper to wsock32, which would put its caller (seg311...) as the caller of the
 # import in the import audit (tools/build.sh gives Open Watcom -oc for the same reason)

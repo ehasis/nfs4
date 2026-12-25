@@ -50,6 +50,8 @@
                           racer, 2 the AI plans and a controller drives through the input ring; mode 1 takes effect
                           when a race loads (NFS4H_AUTODRIVE: the mode at start); autodrive toggle = the SDL
                           build's Pause/Break (off, or on again), done at the player's next tick
+     textures <compare|reload>  the texture packs, with the built-in video driver (spec A15): Alt+T and Alt+R of the
+                          SDL build
      seed <n>             set the race's random seed (g_rand_seed), as the record mode found it: a recorded race's AI
                           then runs as it did (the frontend sets the seed from the clock when it starts)
      atsim <n> [ms]       wait until the race's simulation tick reaches n (the record mode writes the keys of a race
@@ -86,6 +88,7 @@
 #include <stdarg.h>
 #include <time.h>
 #include "headless.h"
+#include "sdl_video.h"
 #include "plat_cc.h"             /* MEM_PUBLISH, MEM_CONSUME */
 /* src/platform/sdl_plat.c, the record and watch modes (spec R07 T03; sdl_plat.h needs the game's headers) */
 int sdlp_hl_post(unsigned int msg, unsigned int wparam, unsigned int lparam, int translated);
@@ -1324,6 +1327,11 @@ static int hl_script_line(char *line, int lineno)
         if (!hl_wait_for(hl_sim_reached, NULL, b ? atoi(b) : 120000))
             hl_fail(lineno, "waitsim", a);
         hl_log("line %d: sim tick %d", lineno, hl_sim_target);
+    } else if (stricmp(cmd, "textures") == 0 && a != NULL && (stricmp(a, "compare") == 0 || stricmp(a, "reload") == 0)) {
+        if (stricmp(a, "compare") == 0)
+            sdlv_tex_compare();
+        else
+            sdlv_tex_reload();
     } else if (stricmp(cmd, "autodrive") == 0 && a != NULL) {
         if (stricmp(a, "toggle") == 0)
             autodrive_toggle();     /* as Pause/Break in the SDL build */

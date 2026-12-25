@@ -82,6 +82,15 @@ if(WIN32)
     target_link_libraries(sdl_net PRIVATE wsock32)
 endif()
 
+# the texture packs of the video driver (spec A15), without OpenGL
+nfs4_test(sdl_texpack sdl_texpack tests/unit/src/sdl_texpack.c src/platform/sdl_texpack.c)
+set_target_properties(sdl_texpack PROPERTIES OUTPUT_NAME sdl_texpack_${NFS4_CC})
+target_link_libraries(sdl_texpack PRIVATE nfs4_sdl3)
+if(WIN32)
+    add_custom_command(TARGET sdl_texpack POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${NFS4_SDL3}/bin/SDL3.dll" "${NFS4_UNIT}/sdl_texpack/SDL3.dll")
+endif()
+
 # the layouts of nfs4_types.h (symbols/types, tools/merge_types.py): compiled only, the asserts are static
 file(WRITE "${CMAKE_BINARY_DIR}/t_types.c"
     "/* smoke test: nfs4_types.h compiles on its own */\n#include \"nfs4_types.h\"\nint main(void) { return 0; }\n")

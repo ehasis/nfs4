@@ -21,6 +21,12 @@
      SDL3THRASH_LOG=<file>        log (init, texture formats, errors); without it, the platform's log
      SDL3THRASH_VSYNC=0|1         swap interval (default 1)
      SDL3THRASH_DUMP=<dir>        write the presented frame as PNG every SDL3THRASH_DUMP_EVERY flips (default 30)
+     SDL3THRASH_TEXTURE_PACKS=a;b   texture packs, folders of SDL3THRASH_TEXTURE_PACK_DIR (default TexturePacks); the
+                                  first one with a texture wins
+     SDL3THRASH_TEXTURE_CACHE_MB=1024  the memory of the card for their images
+     SDL3THRASH_TEXTURE_WAIT=1    draw nothing before its image is read: the same frames every time, to compare
+     SDL3THRASH_TEXTURE_DUMP=<dir>  write the game's textures as PNG, to make a texture pack (docs/texture-packs.md);
+                                  SDL3THRASH_TEXTURE_DUMP_TAG names the session (default: the date and time)
 
    No C library of the compiler: the names of the C library below are SDL's, the window and the settings come from
    the platform (src/platform/sdl_plat.c). */
@@ -47,6 +53,7 @@
 #define EXPORT static
 #include "sdl_plat.h"             /* sdlp_log, sdlp_cfg_str, sdlp_sdl_window */
 #include "sdl_video.h"
+#include "sdl_texpack.h"
 #include "glcore.h"
 
 #define DIR_MAX 260
@@ -187,11 +194,48 @@ static unsigned short *g_lockbuf[3];
 static TLock g_lock[3];
 static int g_locked;                    /* logical window locked, 0 = none */
 
+/* an image of a texture pack (spec A15), kept from one screen to the next */
+typedef struct THd {
+    struct THd *next;
+    const TpEntry *e;
+    TpWant want;
+    int state;
+    GLuint id;
+    size_t bytes;
+    unsigned int used;          /* the flip that drew or asked for it last */
+} THd;
+enum { HD_OUT, HD_LOADING, HD_READY, HD_FAILED };       /* out: never read, or thrown out of the cache */
+static THd *g_hd;
+static int g_hdpacks;           /* TexturePacks names packs */
+static size_t g_hdbytes, g_hdlimit = (size_t)1024 << 20;
+static int g_hdwait, g_hdfull;
+static int g_hdleft, g_hdread;  /* asked for and not here yet; read since the log last told */
+static Uint64 g_hdsince, g_hdworst;     /* when the first of them was asked for; the longest flip spent on them (ns) */
+static int g_hdoff;             /* Alt+T: the game's own textures */
+static SDL_AtomicInt g_hdcompare, g_hdreload;   /* asked for by another thread, for the next flip */
+static GLint g_maxtex = 4096;
+static int g_texfmts = 1 << TP_BGRA;    /* what the card takes (TpWant) */
+#define HD_FLIP_BYTES (16u << 20)       /* sent to the card in a flip, and at least one image */
+#define HD_KEEP_FLIPS 600               /* drawn that recently, an image stays whatever the limit */
+#ifndef GL_TEXTURE_LOD_BIAS
+#define GL_TEXTURE_LOD_BIAS 0x8501
+#endif
+#ifndef GL_MAX_TEXTURE_SIZE
+#define GL_MAX_TEXTURE_SIZE 0x0D33
+#endif
+
+/* the painted textures of the cars: what each content came from */
+typedef struct TPainted { Uint64 hash, src; TpPaint paint; int rec; } TPainted;
+
 typedef struct TTex {
     GLuint id;
     int w, h, fmt;
     GLuint cut_id;  /* cutout with alpha-to-coverage: the copy with the edges bled, for the scene only */
     int cutout;     /* the alpha is a cut-out: 0 or 255 in nearly every texel, with some of each */
+    Uint64 hash;    /* its content (sdl_texpack.h), only with a dump or packs */
+    THd *hd;        /* its image of a pack, or NULL */
+    int rec;        /* its record in the dump, -1 when there is none */
+    int uploads;    /* contents it has had */
 } TTex;
 static TTex *g_tex;
 static int g_ntex, g_captex;
@@ -216,7 +260,7 @@ static int g_aniso_ok;                  /* the extension is there */
 #define GL_SAMPLE_ALPHA_TO_COVERAGE 0x809E
 #endif
 static int g_a2c = 1;                   /* [SDL] AlphaToCoverage: cut-out textures (trees, fences) by MSAA coverage */
-static GLint u_a2c;
+static GLint u_a2c, u_mul;
 static int g_fxaa = 1;                  /* FXAA: post-process anti-aliasing when presenting */
 static GLuint g_prog_blit;
 static GLint ub_rect, ub_uv, ub_tex;
@@ -359,6 +403,7 @@ static const char *k_fs =
     "in float v_w;\n"
     "uniform sampler2D u_tex;\n"
     "uniform int u_textured;\n"
+    "uniform vec3 u_mul;\n"
     "uniform int u_shade;\n"
     "uniform float u_aref;\n"
     "uniform int u_a2c;\n"
@@ -368,7 +413,7 @@ static const char *k_fs =
     "out vec4 o_col;\n"
     "void main() {\n"
     "    vec4 c = (u_shade != 0) ? v_col : vec4(1.0);\n"
-    "    if (u_textured != 0) c *= texture(u_tex, v_uv);\n"
+    "    if (u_textured != 0) c *= texture(u_tex, v_uv) * vec4(u_mul, 1.0);\n"
     /* the alpha becomes coverage: magnified, an edge one pixel wide; minified (mipmaps), the average as it is, so
        that distant leaves do not vanish */
     "    vec2 tc = v_uv * vec2(textureSize(u_tex, 0));\n"
@@ -539,6 +584,7 @@ static int gl_setup(void)
     u_half = glGetUniformLocation(g_prog, "u_half");
     u_textured = glGetUniformLocation(g_prog, "u_textured");
     u_shade = glGetUniformLocation(g_prog, "u_shade");
+    u_mul = glGetUniformLocation(g_prog, "u_mul");
     u_aref = glGetUniformLocation(g_prog, "u_aref");
     u_a2c = glGetUniformLocation(g_prog, "u_a2c");
     u_fog = glGetUniformLocation(g_prog, "u_fog");
@@ -783,11 +829,12 @@ static TTex *tex_get(int h)
 }
 
 /* the batch is a cut-out of the scene: opaque vertices, normal blend, depth written (not the HUD, smoke or glass) */
-static int batch_cutout(const TTex *t)
+static int batch_cutout(const TTex *t, const THd *hd)
 {
     int i;
 
-    if (g_a2c == 0 || g_msaa <= 1 || t == NULL || t->cut_id == 0 || !t->cutout || !st.depth || !st.zwrite || st.blend != 0)
+    if (g_a2c == 0 || g_msaa <= 1 || t == NULL || !st.depth || !st.zwrite || st.blend != 0
+        || !(hd != NULL ? hd->want.cutout : t->cut_id != 0 && t->cutout))
         return 0;
     if (st.shade != 0)
         for (i = 0; i < g_bn; i++)
@@ -796,13 +843,217 @@ static int batch_cutout(const TTex *t)
     return 1;
 }
 
+/* ---- the images of the texture packs ---- */
+
+static void hd_request(THd *d)
+{
+    d->state = HD_LOADING;
+    d->used = g_flips;
+    if (g_hdleft++ == 0) {
+        g_hdsince = SDL_GetTicksNS();
+        g_hdworst = 0;
+        g_hdread = 0;
+    }
+    tp_load_submit(d, d->e->path, &d->want);
+}
+
+/* the image of a pack for a content, asked for right away: the textures come during the loading screens */
+static THd *hd_get(Uint64 hash, int cutout, const TpPaint *paint)
+{
+    const TpEntry *e = g_hdpacks ? tp_find(hash) : NULL;
+    THd *d;
+
+    if (e == NULL)
+        return NULL;
+    if (e->alpha != TP_ALPHA_AUTO)
+        cutout = e->alpha == TP_ALPHA_CUTOUT;
+    else if (g_a2c == 0 || g_msaa <= 1)
+        cutout = 0;             /* no coverage: as the game's own, whose edges are bled only for it */
+    for (d = g_hd; d != NULL; d = d->next)
+        if (d->e == e && d->want.cutout == cutout && d->want.painted == (paint != NULL)
+            && (paint == NULL || SDL_memcmp(&d->want.paint, paint, sizeof(*paint)) == 0))
+            break;
+    if (d == NULL) {
+        d = calloc(1, sizeof(THd));
+        if (d == NULL)
+            return NULL;
+        d->e = e;
+        d->want.cutout = cutout;
+        d->want.maxsize = g_maxtex;
+        d->want.formats = g_texfmts;
+        if (paint != NULL) {
+            d->want.painted = 1;
+            d->want.paint = *paint;
+        }
+        d->next = g_hd;
+        g_hd = d;
+    }
+    if (d->state == HD_OUT)
+        hd_request(d);
+    d->used = g_flips;
+    return d;
+}
+
+/* over the limit: throw out the ones not drawn for the longest time */
+static void hd_trim(void)
+{
+    while (g_hdbytes > g_hdlimit) {
+        THd *d, *old = NULL;
+
+        for (d = g_hd; d != NULL; d = d->next)
+            if (d->state == HD_READY && g_flips - d->used > HD_KEEP_FLIPS
+                && (old == NULL || g_flips - d->used > g_flips - old->used))
+                old = d;
+        if (old == NULL) {
+            if (!g_hdfull)
+                lg("textures: %d MB in use, above TextureCacheMB", (int)(g_hdbytes >> 20));
+            g_hdfull = 1;
+            return;
+        }
+        glDeleteTextures(1, &old->id);
+        old->id = 0;
+        old->state = HD_OUT;
+        g_hdbytes -= old->bytes;
+    }
+}
+
+static void hd_upload(THd *d, const TpImage *img)
+{
+    int i;
+
+    glGenTextures(1, &d->id);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, d->id);
+    for (i = 0; i < img->nlevels; i++) {
+        if (img->fmt == TP_BGRA)
+            glTexImage2D(GL_TEXTURE_2D, i, GL_RGBA8, img->level[i].w, img->level[i].h, 0, GL_BGRA, GL_UNSIGNED_BYTE,
+                         img->level[i].px);
+        else                            /* GL_COMPRESSED_RGBA_S3TC_DXT1_EXT, _DXT5_EXT, GL_COMPRESSED_RGBA_BPTC_UNORM */
+            glCompressedTexImage2D(GL_TEXTURE_2D, i, img->fmt == TP_BC1 ? 0x83F1 : img->fmt == TP_BC3 ? 0x83F3 : 0x8E8C,
+                                   img->level[i].w, img->level[i].h, 0, (GLsizei)img->level[i].size, img->level[i].px);
+    }
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, img->nlevels - 1);
+    d->bytes = img->bytes;
+    d->state = HD_READY;
+    g_hdbytes += d->bytes;
+}
+
+/* the images the threads have read go to the card: a few in each flip, or all of them, waiting */
+static void hd_pump(int wait)
+{
+    TpImage img;
+    void *user;
+    size_t sent = 0;
+    Uint64 t0;
+    int r;
+
+    if (g_hdleft == 0)
+        return;
+    t0 = SDL_GetTicksNS();
+
+    while ((wait || sent < HD_FLIP_BYTES) && (r = tp_load_poll(&user, &img, wait)) != 0) {
+        THd *d = user;
+        g_hdleft--;
+        g_hdread++;
+        if (r < 0) {
+            d->state = HD_FAILED;
+            continue;
+        }
+        sent += img.bytes;
+        hd_upload(d, &img);
+        tp_image_free(&img);
+    }
+    if (sent != 0)
+        hd_trim();
+    g_hdworst = SDL_max(g_hdworst, SDL_GetTicksNS() - t0);
+    if (g_hdleft == 0 && g_hdread >= 16)        /* a screen of them, not the few in between */
+        lg("textures: %d images in %d ms, at most %d ms in a flip; %d MB on the card", g_hdread,
+           (int)((SDL_GetTicksNS() - g_hdsince) / 1000000), (int)(g_hdworst / 1000000), (int)(g_hdbytes >> 20));
+}
+
+/* the image to draw instead of a texture, when there is one and it is ready. Not with the filter off: the pieces of a big
+   image (image_begin) */
+static THd *hd_use(TTex *t)
+{
+    THd *d = t != NULL ? t->hd : NULL;
+
+    if (d == NULL || g_hdoff || st.filter == 0)
+        return NULL;
+    if (d->state == HD_OUT)
+        hd_request(d);
+    if (g_hdwait && d->state == HD_LOADING)
+        hd_pump(1);
+    d->used = g_flips;
+    return d->state == HD_READY ? d : NULL;
+}
+
+static void hd_open(void)
+{
+    char root[DIR_MAX * 2], buf[DIR_MAX], list[1024];
+
+    if (cfg("TEXTURE_PACKS", list, sizeof(list)) == NULL)
+        list[0] = 0;
+    g_hdpacks = list[0] != 0;
+    tp_absolute(root, sizeof(root), cfg("TEXTURE_PACK_DIR", buf, sizeof(buf)) != NULL ? buf : "TexturePacks");
+    if (g_hdpacks)
+        lg("texture packs: %d images", tp_packs_open(root, list));
+}
+
+static const TPainted *painted_find(Uint64 hash);
+
+/* the image of a texture, by its content: first that of a painted car, then its own */
+static void hd_find(TTex *t)
+{
+    const TPainted *p = painted_find(t->hash);
+
+    t->hd = p != NULL ? hd_get(p->src, t->cutout, &p->paint) : NULL;
+    if (t->hd == NULL)
+        t->hd = hd_get(t->hash, t->cutout, NULL);
+}
+
+void sdlv_tex_compare(void) { SDL_AddAtomicInt(&g_hdcompare, 1); }
+void sdlv_tex_reload(void) { SDL_SetAtomicInt(&g_hdreload, 1); }
+
+/* what the keys asked for, between two frames */
+static void hd_keys(void)
+{
+    THd *d;
+    int i;
+
+    if (SDL_SetAtomicInt(&g_hdcompare, 0) & 1) {
+        g_hdoff = !g_hdoff;
+        lg("textures: %s", g_hdoff ? "the game's own" : "those of the packs");
+    }
+    if (!SDL_SetAtomicInt(&g_hdreload, 0))
+        return;
+    tp_load_cancel();
+    g_hdleft = 0;
+    while ((d = g_hd) != NULL) {
+        g_hd = d->next;
+        if (d->id != 0)
+            glDeleteTextures(1, &d->id);
+        free(d);
+    }
+    g_hdbytes = 0;
+    g_hdfull = 0;
+    hd_open();
+    glSamplerParameterf(g_sampler, GL_TEXTURE_LOD_BIAS, 0.0f);  /* without packs, nothing sets it again */
+    for (i = 0; i < g_ntex; i++) {
+        g_tex[i].hd = NULL;
+        if (g_hdpacks && g_tex[i].uploads != 0)
+            hd_find(&g_tex[i]);
+    }
+}
+
 static void apply_state(void)
 {
     TTex *t = tex_get(st.tex);
+    THd *hd = hd_use(t);
     GLint wrap = st.clamp == 1 ? GL_REPEAT : st.clamp == 2 ? GL_MIRRORED_REPEAT : GL_CLAMP_TO_EDGE;
     GLint filt = st.filter ? GL_LINEAR : GL_NEAREST;
     int mip = st.filter && g_aniso > 0;
-    int a2c = batch_cutout(t);
+    int blocks = hd != NULL && hd->e->filter == TP_FILTER_BLOCKS;
+    int a2c = batch_cutout(t, hd);
 
     bind_target();
     glUseProgram(g_prog);
@@ -810,6 +1061,10 @@ static void apply_state(void)
     glUniform2f(u_half, 0.5f * g_W / g_RW, 0.5f * g_H / g_RH);
     glUniform1i(u_textured, t != NULL);
     glUniform1i(u_shade, st.shade != 0);
+    if (hd != NULL)
+        glUniform3f(u_mul, hd->e->color[0], hd->e->color[1], hd->e->color[2]);
+    else
+        glUniform3f(u_mul, 1.0f, 1.0f, 1.0f);
     glUniform1f(u_aref, st.alpharef ? (float)st.alpharef : -1.0f);
     glUniform1i(u_fog, st.fogon ? st.fogcurve : 0);
     glUniform1f(u_fogdens, st.fogdens);
@@ -817,14 +1072,16 @@ static void apply_state(void)
                 (st.fogcol & 0xff) / 255.0f);
     glUniform1i(u_tex, 0);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, a2c ? t->cut_id : t ? t->id : 0);
+    glBindTexture(GL_TEXTURE_2D, hd ? hd->id : a2c ? t->cut_id : t ? t->id : 0);
     glBindSampler(0, g_sampler);
     glSamplerParameteri(g_sampler, GL_TEXTURE_WRAP_S, wrap);
     glSamplerParameteri(g_sampler, GL_TEXTURE_WRAP_T, wrap);
     glSamplerParameteri(g_sampler, GL_TEXTURE_MIN_FILTER, mip ? GL_LINEAR_MIPMAP_LINEAR : filt);
     if (g_aniso_ok)
         glSamplerParameteri(g_sampler, GL_MAX_ANISO_TEX, mip ? g_aniso : 1);
-    glSamplerParameteri(g_sampler, GL_TEXTURE_MAG_FILTER, filt);
+    glSamplerParameteri(g_sampler, GL_TEXTURE_MAG_FILTER, blocks ? GL_NEAREST : filt);
+    if (g_hdpacks)
+        glSamplerParameterf(g_sampler, GL_TEXTURE_LOD_BIAS, hd != NULL ? hd->e->lodbias : 0.0f);
     glUniform1i(u_a2c, a2c);
     if (a2c)
         glEnable(GL_SAMPLE_ALPHA_TO_COVERAGE);
@@ -907,10 +1164,35 @@ static void image_end(void)
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
 
+/* the dump: how the batch uses its texture */
+static void dump_batch(void)
+{
+    const TTex *t = tex_get(st.tex);
+    float area = 0;
+    int i, rep = 0;
+
+    if (t == NULL || t->rec < 0)
+        return;
+    for (i = 0; i + 2 < g_bn; i += 3) {
+        const TVert *v = &g_batch[i];
+        float a = (v[1].x - v[0].x) * (v[2].y - v[0].y) - (v[2].x - v[0].x) * (v[1].y - v[0].y);
+        area += fabsf(a) * 0.5f;
+    }
+    for (i = 0; i < g_bn; i++) {
+        if (g_batch[i].u < -0.02f || g_batch[i].u > 1.02f)
+            rep |= 1;
+        if (g_batch[i].v < -0.02f || g_batch[i].v > 1.02f)
+            rep |= 2;
+    }
+    tp_dump_drawn(t->rec, area, st.clamp, st.blend, st.depth != 0, rep);
+}
+
 static void flush(void)
 {
     if (g_bn == 0)
         return;
+    if (tp_dump_on())
+        dump_batch();
     apply_state();
     if (g_smooth && st.filter == 0 && !st.depth && st.blend == 0 && (g_RW != g_W || g_RH != g_H))
         image_begin();
@@ -1242,6 +1524,22 @@ EXPORT int __stdcall THRASH_init(void)
         g_smooth = atoi(buf) != 0;
     if (cfg("RENDER", buf, sizeof(buf)) != NULL && sscanf(buf, "%dx%d", &g_render_cfg_w, &g_render_cfg_h) != 2)
         g_render_cfg_w = g_render_cfg_h = 0;
+    if (cfg("TEXTURE_CACHE_MB", buf, sizeof(buf)) != NULL && atoi(buf) > 0)
+        g_hdlimit = (size_t)atoi(buf) << 20;
+    if (cfg("TEXTURE_WAIT", buf, sizeof(buf)) != NULL)
+        g_hdwait = atoi(buf) != 0;
+    hd_open();
+    if (cfg("TEXTURE_DUMP", buf, sizeof(buf)) != NULL) {
+        char tag[64] = "";
+        SDL_Time now;
+        SDL_DateTime d;
+
+        if (cfg("TEXTURE_DUMP_TAG", tag, sizeof(tag)) == NULL && SDL_GetCurrentTime(&now)
+            && SDL_TimeToDateTime(now, &d, true))
+            snprintf(tag, sizeof(tag), "%04d%02d%02d-%02d%02d%02d", d.year, d.month, d.day, d.hour, d.minute, d.second);
+        if (!tp_dump_open(buf, tag))
+            fail("texture dump: %s: %s", buf, SDL_GetError());
+    }
     /* built into the SDL build (spec R04): SDL is up and the window is the platform's, created with
        SDL_WINDOW_OPENGL (src/platform/sdl_plat.c); its events are the exe's. No COM or affinity: no DirectSound,
        DirectInput or SingleProcAffinity in that build (spec R04, D8) */
@@ -1280,6 +1578,13 @@ EXPORT int __stdcall THRASH_init(void)
         if (g_msaa > ms)
             g_msaa = ms;
     }
+    glGetIntegerv(GL_MAX_TEXTURE_SIZE, &g_maxtex);
+    if (g_maxtex > TP_MAX_SIZE)
+        g_maxtex = TP_MAX_SIZE;
+    if (SDL_GL_ExtensionSupported("GL_EXT_texture_compression_s3tc"))
+        g_texfmts |= 1 << TP_BC1 | 1 << TP_BC3;
+    if (SDL_GL_ExtensionSupported("GL_ARB_texture_compression_bptc"))
+        g_texfmts |= 1 << TP_BC7;
     if (g_aniso > 0 && SDL_GL_ExtensionSupported("GL_EXT_texture_filter_anisotropic")) {
         GLint lim = 1;
         glGetIntegerv(GL_MAX_ANISO_LIMIT, &lim);
@@ -1355,67 +1660,12 @@ EXPORT int __stdcall THRASH_talloc(int w, int h, int fmt, int palfmt, int nmips)
     t->fmt = fmt;
     t->cutout = 0;
     t->cut_id = 0;
+    t->hash = 0;
+    t->hd = NULL;
+    t->rec = -1;
+    t->uploads = 0;
     t->id = tex_new(w, h);
     return g_ntex;
-}
-
-/* the next mip level, in place (each pixel written is never ahead of the ones still to read): 2x2 average with the
-   color weighted by alpha, so the color key of transparent texels does not bleed into the edges */
-static void mip_half(unsigned char *px, int w, int h)
-{
-    int nw = w > 1 ? w / 2 : 1, nh = h > 1 ? h / 2 : 1;
-    int x, y, i, c;
-    unsigned char *d = px;
-
-    for (y = 0; y < nh; y++) {
-        for (x = 0; x < nw; x++) {
-            int x0 = x * 2, y0 = y * 2;
-            int x1 = x0 + 1 < w ? x0 + 1 : w - 1, y1 = y0 + 1 < h ? y0 + 1 : h - 1;
-            unsigned char s[4][4];
-            int a;
-
-            memcpy(s[0], px + ((size_t)y0 * w + x0) * 4, 4);
-            memcpy(s[1], px + ((size_t)y0 * w + x1) * 4, 4);
-            memcpy(s[2], px + ((size_t)y1 * w + x0) * 4, 4);
-            memcpy(s[3], px + ((size_t)y1 * w + x1) * 4, 4);
-            a = s[0][3] + s[1][3] + s[2][3] + s[3][3];
-            for (c = 0; c < 3; c++) {
-                int sum = 0;
-                for (i = 0; i < 4; i++)
-                    sum += s[i][c] * (a != 0 ? s[i][3] : 1);
-                d[c] = (unsigned char)(a != 0 ? (sum + a / 2) / a : (sum + 2) / 4);
-            }
-            d[3] = (unsigned char)((a + 2) / 4);
-            d += 4;
-        }
-    }
-}
-
-/* the transparent texels take the average color of their visible neighbors, so the bilinear filter does not bring the
-   color key (black) into the edge, which the coverage draws without blending */
-static void bleed_edges(unsigned char *px, int w, int h)
-{
-    int x, y, i, j, c;
-
-    for (y = 0; y < h; y++)
-        for (x = 0; x < w; x++) {
-            unsigned char *d = px + ((size_t)y * w + x) * 4;
-            int sum[3] = { 0, 0, 0 }, k = 0;
-
-            if (d[3] != 0)
-                continue;
-            for (j = y > 0 ? y - 1 : 0; j <= y + 1 && j < h; j++)
-                for (i = x > 0 ? x - 1 : 0; i <= x + 1 && i < w; i++) {
-                    const unsigned char *q = px + ((size_t)j * w + i) * 4;
-                    if (q[3] == 0)
-                        continue;
-                    for (c = 0; c < 3; c++)
-                        sum[c] += q[c];
-                    k++;
-                }
-            for (c = 0; c < 3 && k != 0; c++)
-                d[c] = (unsigned char)(sum[c] / k);
-        }
 }
 
 /* g_conv to every level of a texture; destroys g_conv */
@@ -1426,11 +1676,95 @@ static void tex_upload(GLuint id, int w, int h)
     glBindTexture(GL_TEXTURE_2D, id);
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, h, GL_BGRA, GL_UNSIGNED_BYTE, g_conv);
     while (g_aniso > 0 && (w > 1 || h > 1)) {
-        mip_half((unsigned char *)g_conv, w, h);
+        tp_mip_half(g_conv, g_conv, w, h);
         w = w > 1 ? w / 2 : 1;
         h = h > 1 ? h / 2 : 1;
         glTexSubImage2D(GL_TEXTURE_2D, ++lv, 0, 0, w, h, GL_BGRA, GL_UNSIGNED_BYTE, g_conv);
     }
+}
+
+static TPainted *g_painted;
+static int g_npainted, g_cappainted;
+
+static const TPainted *painted_find(Uint64 hash)
+{
+    int i;
+
+    for (i = g_npainted - 1; i >= 0; i--)
+        if (g_painted[i].hash == hash)
+            return &g_painted[i];
+    return NULL;
+}
+
+void sdlv_tex_painted(const unsigned char *src, int src_w, int src_h, int flip_x, int flip_y, const unsigned char *tint0,
+                      const unsigned char *tint1, const unsigned char *tint2, const unsigned char *tint3,
+                      const unsigned short *img, int w, int h)
+{
+    TPainted *p;
+    unsigned *px;
+    Uint64 hash;
+    int x, y;
+
+    if (!g_ready || (!g_hdpacks && !tp_dump_on()) || src_w <= 0 || src_h <= 0)
+        return;
+    px = malloc(((size_t)src_w * src_h + (size_t)w * h) * 4);
+    if (px == NULL)
+        return;
+    convert(3, img, NULL, w * h, px);
+    hash = tp_hash(w, h, px);
+    if (painted_find(hash) == NULL) {
+        if (g_npainted == g_cappainted) {
+            int cap = g_cappainted ? g_cappainted * 2 : 64;
+            TPainted *n = realloc(g_painted, cap * sizeof(TPainted));
+            if (n == NULL) {
+                free(px);
+                return;
+            }
+            g_painted = n;
+            g_cappainted = cap;
+        }
+        /* as the texture stands: the first row at the top */
+        for (y = 0; y < src_h; y++) {
+            const unsigned char *row = src + (size_t)(flip_y ? src_h - 1 - y : y) * src_w * 4;
+            for (x = 0; x < src_w; x++)
+                memcpy(&px[(size_t)y * src_w + x], row + (size_t)(flip_x ? src_w - 1 - x : x) * 4, 4);
+        }
+        p = &g_painted[g_npainted++];
+        p->hash = hash;
+        p->src = tp_hash(src_w, src_h, px);
+        memcpy(p->paint.tint[0], tint0, 4);
+        memcpy(p->paint.tint[1], tint1, 4);
+        memcpy(p->paint.tint[2], tint2, 4);
+        memcpy(p->paint.tint[3], tint3, 4);
+        p->rec = tp_dump_on() ? tp_dump_texture(p->src, src_w, src_h, px, TPD_PAINT) : -1;
+    }
+    free(px);
+}
+
+/* a new content (g_conv) of a texture: its identity and its place in the dump. A texture that changes again and again is
+   a movie or the like: its frames are not worth a file each */
+static void tex_identify(TTex *t)
+{
+    Uint64 hash = tp_hash(t->w, t->h, g_conv);
+    const TPainted *p;
+
+    if (t->uploads != 0 && hash == t->hash)
+        return;
+    t->hash = hash;
+    t->uploads++;
+    p = painted_find(hash);
+    hd_find(t);
+    if (!tp_dump_on())
+        return;
+    if (p != NULL) {
+        t->rec = p->rec;
+        return;
+    }
+    if (t->uploads > 2) {
+        tp_dump_animated(t->rec);
+        return;
+    }
+    t->rec = tp_dump_texture(hash, t->w, t->h, g_conv, t->fmt == 4 && t->w == 32 && t->h == 32 ? TPD_TILE : 0);
 }
 
 EXPORT int __stdcall THRASH_tupdate(int h, void *pixels, unsigned *pal)
@@ -1453,22 +1787,15 @@ EXPORT int __stdcall THRASH_tupdate(int h, void *pixels, unsigned *pal)
         return 0;
     }
     flush();
-    {
-        const unsigned char *a = (const unsigned char *)g_conv;
-        size_t i, clear = 0, solid = 0;
-
-        for (i = 0; i < n; i++) {
-            clear += a[i * 4 + 3] == 0;
-            solid += a[i * 4 + 3] == 0xff;
-        }
-        t->cutout = clear != 0 && solid != 0 && (n - clear - solid) * 50 <= n;
-    }
+    t->cutout = tp_alpha_kind(g_conv, t->w, t->h) == TP_CUTOUT;
+    if (tp_dump_on() || g_hdpacks)
+        tex_identify(t);
     tex_upload(t->id, t->w, t->h);
     if (t->cutout && g_a2c != 0 && g_msaa > 1) {
         if (t->cut_id == 0)
             t->cut_id = tex_new(t->w, t->h);
         convert(t->fmt, pixels, pal, (int)n, g_conv);   /* again: the mipmaps were made in place */
-        bleed_edges((unsigned char *)g_conv, t->w, t->h);
+        tp_bleed_edges(g_conv, t->w, t->h);
         tex_upload(t->cut_id, t->w, t->h);
     }
     return h;
@@ -1481,6 +1808,7 @@ EXPORT int __stdcall THRASH_treset(void)
     if (!on_gl_thread())
         return 1;
     flush();
+    tp_dump_write();
     for (i = 0; i < g_ntex; i++)
         if (g_tex[i].id)
             glDeleteTextures(1, &g_tex[i].id);
@@ -1670,6 +1998,9 @@ EXPORT int __stdcall THRASH_pageflip(void)
     if (g_dump_dir[0] && g_flips % g_dump_every == 0)
         dump_frame("frame", g_flips);
     present();
+    hd_keys();
+    if (g_hdpacks)
+        hd_pump(0);
 #ifdef NFS4_HEADLESS
     hl_frame_shown();
 #endif

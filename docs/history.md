@@ -949,3 +949,24 @@ Decisions:
 - **D10**: It writes only while the game is stopped, and the session keeps what was written.
 - **D11**: Every session has a sandbox; the player's SaveData is never touched.
 - **D12**: The window is opened only after asking the user.
+
+## A15: High-resolution texture packs
+
+Goal: draw images from a folder in the place of the game's textures, and everything needed to make them: the dump, the building
+and checking of a pack, and a guide that an agent can follow alone.
+
+Decisions:
+- **D1**: Packs made from the game's art are private; the repository has only the code, the tools and the guide.
+- **D2**: Any method of making the images, chosen per texture; no program is required or included.
+- **D3**: Track, sky, cars, effects, HUD and dashboard. Menus and loading screens, which come in pieces of 32x32, are left out.
+- **D4**: A texture is known by its hash only; several packs with priority; PNG and DDS (BC1, BC3, BC7); read in the background.
+- **D5**: One image for every color of a car, with a mask of the paint.
+- **D6**: The dump, a key to reload and a key to compare.
+- **D8**: The checking is in `texpack.py`, so an agent finds its mistakes without the game.
+- **D9**: One call in the game code (`seg125_mrc.c`) for the paint; everything else is in the driver.
+- **D10**: The mask is the alpha of the game's own TGA files; the brightness of the paint comes from the blue channel.
+- **D11**: The painted images are PNG only, because the driver needs their pixels.
+- **D12**: The hash (FNV-1a, 64 bits) is of the converted pixels, so it can be computed again from a PNG of the dump.
+- **D13**: Alt+T and Alt+R: every F key has a use in the game.
+- **D14**: The images stay in a cache from one screen to the next.
+- **D15**: A pack comes from anybody: paths stay inside its folder, sizes are limited, and a bad file only gives a message.

@@ -105,6 +105,7 @@ typedef unsigned char GLubyte;
     X(void, glClearDepth, (GLdouble)) \
     X(void, glColorMask, (GLboolean, GLboolean, GLboolean, GLboolean)) \
     X(void, glCompileShader, (GLuint)) \
+    X(void, glCompressedTexImage2D, (GLenum, GLint, GLenum, GLsizei, GLsizei, GLint, GLsizei, const void *)) \
     X(GLuint, glCreateProgram, (void)) \
     X(GLuint, glCreateShader, (GLenum)) \
     X(void, glDeleteFramebuffers, (GLsizei, const GLuint *)) \
@@ -139,6 +140,7 @@ typedef unsigned char GLubyte;
     X(void, glRenderbufferStorage, (GLenum, GLenum, GLsizei, GLsizei)) \
     X(void, glRenderbufferStorageMultisample, (GLenum, GLsizei, GLenum, GLsizei, GLsizei)) \
     X(void, glSamplerParameteri, (GLuint, GLenum, GLint)) \
+    X(void, glSamplerParameterf, (GLuint, GLenum, GLfloat)) \
     X(void, glScissor, (GLint, GLint, GLsizei, GLsizei)) \
     X(void, glShaderSource, (GLuint, GLsizei, const GLchar *const *, const GLint *)) \
     X(void, glTexImage2D, (GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, const void *)) \

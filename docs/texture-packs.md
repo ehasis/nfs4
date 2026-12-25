@@ -20,21 +20,30 @@ them out of this repository and do not publish them. The work folder used here, 
 
 ## 1. Using a pack
 
-Put the folder of the pack in `TexturePacks` in the game folder and name it in `nfs4.ini`:
+Make a folder for the packs, `TexturePacks` in the game folder for instance, and tell it in `nfs4.ini`:
 
 ```ini
 [SDL]
-TexturePacks=uk_hd;cars_hd
+TexturePacks=TexturePacks
 ```
 
-The list goes in order: the first pack with a texture wins. In the game, **Alt+T** switches between the packs and the
+Each folder in it is a pack, and all of them are used. They load in alphabetical order (capital letters do not count) and **the
+last one with a texture wins**, as in the `.d` folders of Linux. A number in front of the name gives the order:
+
+```
+TexturePacks/
+    10_tracks_hd/
+    50_uk_hd/           over 10_tracks_hd
+    90_cars_hd/         over the two
+```
+
+To turn a pack off, take it out of there or put a point in front of its name (`.90_cars_hd`). In the game, **Alt+T** switches between the packs and the
 original textures, and **Alt+R** reads `nfs4.ini` and the packs again, so an image can be edited with the game open. When
 the game started with no pack, the first one shows from the next screen or race on.
 
 | Key of `[SDL]` | Meaning |
 |---|---|
-| `TexturePacks` | the packs, separated by `;`. Empty: none, and the picture is exactly the usual one |
-| `TexturePackDir` | the folder of the packs (default `TexturePacks`, in the game folder) |
+| `TexturePacks` | the folder of the packs; a relative path starts at the game folder. It may also be the folder of a single pack. Empty or `none`: no packs, and the picture is exactly the usual one |
 | `TextureCacheMB` | memory of the video card for the images (default 1024). Beyond it, the ones not drawn for the longest time go |
 | `TextureDump` | a folder: write the game's textures there while playing |
 | `TextureDumpTag` | the name of that session (default: date and time) |
@@ -42,8 +51,7 @@ the game started with no pack, the first one shows from the next screen or race 
 Images are read in the background: in the first moments of a race the original may show until its image arrives. The
 log (`nfs4_sdl.log`) says how many images each pack has, why an image was refused, how long they took and the memory they use.
 
-`SDL3THRASH_<KEY>` in the environment does the same as each key (`SDL3THRASH_TEXTURE_PACKS`,
-`SDL3THRASH_TEXTURE_PACK_DIR`, `SDL3THRASH_TEXTURE_CACHE_MB`, `SDL3THRASH_TEXTURE_DUMP`,
+`SDL3THRASH_<KEY>` in the environment does the same as each key (`SDL3THRASH_TEXTURE_PACKS`, `SDL3THRASH_TEXTURE_CACHE_MB`, `SDL3THRASH_TEXTURE_DUMP`,
 `SDL3THRASH_TEXTURE_DUMP_TAG`). `SDL3THRASH_TEXTURE_WAIT=1` waits for each image before drawing, so two runs give the same frames.
 
 ## 2. The whole procedure
@@ -81,11 +89,11 @@ python -I tools/texpack.py compare --tick 700 --tick 1500 -- --track Uk --camera
 Do this once with `copy` before anything else: it proves the path from end to end. Then replace `copy` by better methods,
 group by group (section 4), run steps 4 and 5 again, look at the pictures, and repeat. `build` makes again only what changed.
 
-To install the pack, copy `build/textures/packs/<name>` to `<game folder>/TexturePacks/<name>` and add it to
-`TexturePacks`. **An agent asks the person before writing in the game folder.** To see it without installing:
+To install the pack, copy `build/textures/packs/<name>` to `<game folder>/TexturePacks/<NN>_<name>`, with the number of its
+place in the order. **An agent asks the person before writing in the game folder.** To see it without installing:
 
 ```bash
-SDL3THRASH_TEXTURE_PACK_DIR="$PWD/build/textures/packs" SDL3THRASH_TEXTURE_PACKS=uk_hd \
+SDL3THRASH_TEXTURE_PACKS="$PWD/build/textures/packs/uk_hd" \
     python -I tools/headless_run.py --sdl -- --race --track Uk        # opens the game: ask first
 ```
 
@@ -308,7 +316,7 @@ alpha=opaque tile_v=yes`). When in doubt, put a plain red image in `manual/<hash
 
 ## 9. What goes wrong
 
-- **Nothing changes in the game:** the name in `TexturePacks` is that of the folder, not a path; look for `textures:` in the log.
+- **Nothing changes in the game:** `TexturePacks` is the folder where the packs are, not the name of a pack; look for `textures:` in the log.
 - **A texture stays original:** it is not in the dump of that race. Extract with that track, time of day or car. The
   driver's log names the images it refused.
 - **`failed`, see the log:** read `build/textures/logs/<tag>.log`; usually the headless build is missing or
@@ -321,14 +329,19 @@ alpha=opaque tile_v=yes`). When in doubt, put a plain red image in `manual/<hash
 
 ## 10. The format of a pack
 
-`texpack.py` writes it; it can also be written by hand. A pack is a folder with `pack.ini` and the images:
+A pack is a folder with images. One named `<hash>.png` or `<hash>.dds`, with the 16 digits in lower case, takes the place of that
+texture; with both, the DDS is used. Nothing else is needed: to add, change or remove a texture, do it to its file.
+
+`pack.ini` is optional, for what the name of a file cannot tell: one image for several textures, options, images in other
+folders or with other names. `texpack.py` writes it only when the recipe asks for one of these. The images it does not mention
+are still used.
 
 ```ini
 [pack]                      ; free: name, author...
 name = uk_hd
 
 [uk road]                   ; one section per image; the name is yours
-hash = 65b85f46e3cced25, 6c3bca96fa8c7e73   ; every texture it replaces
+hash = 65b85f46e3cced25, 6c3bca96fa8c7e73   ; every texture it is for
 file = uk/road.dds          ; PNG or DDS (BC1, BC3, BC7), inside the folder of the pack
 alpha = auto                ; auto (as the original), cutout or blend
 filter = auto               ; auto, smooth (the same today) or blocks (visible texels up close)
@@ -336,7 +349,8 @@ lodbias = -0.5              ; -8 to 8: below 0 sharper far away, above 0 softer
 color = 1.0 0.95 0.9        ; times red, green, blue
 ```
 
-Only `hash` and `file` are required. A path that leaves the folder of the pack is refused. On Linux the case of the file names
+Only `hash` is required. Without `file`, each texture of the section has the image of its own name, so a section can be only
+options. A path that leaves the folder of the pack is refused. On Linux the case of the file names
 matters.
 
 **The hash** is FNV-1a of 64 bits, over the width and the height (32 bits each, little-endian) and the pixels from the top left as

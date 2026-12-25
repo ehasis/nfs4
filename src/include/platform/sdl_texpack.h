@@ -36,10 +36,12 @@ void tp_dump_animated(int rec);                         /* its place in the game
 void tp_dump_drawn(int rec, float area, int clamp, int blend, int scene, int repeats);
 void tp_dump_write(void);
 
-/* ---- packs: <root>/<pack>/pack.ini, a section per image ([SDL] TexturePacks, the first pack with a texture wins)
+/* ---- packs: the folders of [SDL] TexturePacks, in alphabetical order; the last one with a texture wins, as in the .d folders
+   of Linux (10_tracks_hd, 90_cars_hd). In a pack, <hash>.png or <hash>.dds takes the place of that texture. pack.ini, which
+   a pack may not have, is for what a name cannot tell, a section per image:
      [name]
      hash = 65b85f46e3cced25, ...   the textures it takes the place of
-     file = folder/image.png        PNG or DDS, relative to the folder of the pack, with '/'
+     file = folder/image.png        PNG or DDS, relative to the folder of the pack, with '/'; without it, <hash>.dds or .png
      alpha = auto | cutout | blend  (auto: as the game's own)
      filter = auto | smooth | blocks
      lodbias = 0                    negative: sharper far away
@@ -53,8 +55,9 @@ typedef struct TpEntry {
     int alpha, filter;
     float lodbias, color[3];
 } TpEntry;
-/* reads the packs of a list ("a;b") again from the start; the number of images. The entries before it are gone */
-int tp_packs_open(const char *root, const char *list);
+/* reads the packs of a folder, or the only one when the folder is itself a pack, again from the start; the number of
+   images. The entries before it are gone */
+int tp_packs_open(const char *root);
 const TpEntry *tp_find(Uint64 hash);            /* NULL: no pack has it */
 extern void (*tp_warn)(const char *msg);        /* where the warnings go (default: the log) */
 

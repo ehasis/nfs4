@@ -970,3 +970,5 @@ Decisions:
 - **D13**: Alt+T and Alt+R: every F key has a use in the game.
 - **D14**: The images stay in a cache from one screen to the next.
 - **D15**: A pack comes from anybody: paths stay inside its folder, sizes are limited, and a bad file only gives a message.
+- **Afterwards**: `TexturePacks` is the folder of the packs, no longer a list, and `TexturePackDir` is gone. The packs load in
+  alphabetical order and the last one wins (`10_tracks_hd`, `90_cars_hd`). `pack.ini` is optional: `<hash>.png` is enough.

@@ -27,13 +27,21 @@ static void put(const char *name, const void *data, size_t n)
     }
 }
 
-/* reads one pack with this text; the number of images, and in g_warns the warnings */
+static int open_dir(const char *name)
+{
+    char path[1024];
+
+    snprintf(path, sizeof(path), "%s/%s", g_dir, name);
+    return tp_packs_open(path);
+}
+
+/* reads one pack with this pack.ini; the number of images, and in g_warns the warnings */
 static int pack(const char *text)
 {
     put("one/pack.ini", text, strlen(text));
     g_warns = 0;
     g_last[0] = 0;
-    return tp_packs_open(g_dir, "one");
+    return open_dir("one");
 }
 
 #define H1 0x65b85f46e3cced25ULL
@@ -106,34 +114,61 @@ static void test_ini(void)
     big[1] = 'x';
     CHECK(pack(big) == 0);
     put("one/pack.ini", SEC "file=x.png\n\0junk[b]\n", 45);                     /* a zero ends it */
-    CHECK(tp_packs_open(g_dir, "one") == 1);
+    CHECK(open_dir("one") == 1);
 }
 
 static void test_packs(void)
 {
-    static const char a[] = SEC "file=a.png\n", b[] = SEC "file=b.png\n[b]\nhash=6c3bca96fa8c7e73\nfile=b2.png\n";
+    static const char a[] = SEC "file=a.png\n", b[] = SEC "file=b.png\n[b]\nhash=6c3bca96fa8c7e73\nfile=b2.png\n",
+                      opt[] = "[a]\nhash=65b85f46e3cced25 6c3bca96fa8c7e73 0000000000000003\nlodbias=-1\n";
     const TpEntry *e;
     char *many;
     size_t n = 0;
     int i, ok = 1;
 
-    put("pa/pack.ini", a, strlen(a));
-    put("pb/pack.ini", b, strlen(b));
+    put("d/10_a/pack.ini", a, strlen(a));
+    put("d/90_b/pack.ini", b, strlen(b));
+    put("d/.99_hidden/pack.ini", a, strlen(a));
+    put("d/readme.txt", a, strlen(a));
     g_warns = 0;
-    CHECK(tp_packs_open(g_dir, "pa;pb") == 2);
-    CHECK((e = tp_find(H1)) != NULL && strstr(e->path, "/pa/a.png") != NULL);
-    CHECK((e = tp_find(H2)) != NULL && strstr(e->path, "/pb/b2.png") != NULL);
-    CHECK(tp_packs_open(g_dir, " pb ; pa ;;") == 2);
-    CHECK((e = tp_find(H1)) != NULL && strstr(e->path, "/pb/b.png") != NULL);
+    CHECK(open_dir("d") == 2);                                  /* the last one wins */
+    CHECK((e = tp_find(H1)) != NULL && strstr(e->path, "/90_b/b.png") != NULL);
+    CHECK((e = tp_find(H2)) != NULL && strstr(e->path, "/90_b/b2.png") != NULL);
+    put("d/95_C/pack.ini", a, strlen(a));
+    put("d/95_b/pack.ini", b, strlen(b));
+    CHECK(open_dir("d") == 2);                                  /* capital letters do not count */
+    CHECK((e = tp_find(H1)) != NULL && strstr(e->path, "/95_C/a.png") != NULL);
+    CHECK((e = tp_find(H2)) != NULL && strstr(e->path, "/95_b/b2.png") != NULL);
     CHECK(g_warns == 0);
-    CHECK(tp_packs_open(g_dir, "none;../pa;pa") == 1 && g_warns == 2);
-    CHECK(tp_packs_open(g_dir, "") == 0 && tp_find(H1) == NULL);
+    CHECK(open_dir("gone;d") == 0 && g_warns == 1 && tp_find(H1) == NULL);
+
+    /* images by their names, without pack.ini and with it */
+    put("n/10_a/65b85f46e3cced25.png", "x", 1);
+    put("n/10_a/6c3bca96fa8c7e73.png", "x", 1);
+    put("n/10_a/6c3bca96fa8c7e73.dds", "x", 1);
+    put("n/10_a/65b85f46e3cced2.png", "x", 1);                  /* these are not names of a texture */
+    put("n/10_a/65b85f46e3cced251.png", "x", 1);
+    put("n/10_a/0000000000000001.jpg", "x", 1);
+    put("n/10_a/0000000000000002.png.bak", "x", 1);
+    put("n/20_empty/readme.txt", "x", 1);
+    g_warns = 0;
+    CHECK(open_dir("n") == 2 && g_warns == 0);
+    CHECK((e = tp_find(H1)) != NULL && strstr(e->path, "/10_a/65b85f46e3cced25.png") != NULL && e->color[1] == 1.0f);
+    CHECK((e = tp_find(H2)) != NULL && strstr(e->path, "/10_a/6c3bca96fa8c7e73.dds") != NULL);
+    CHECK(open_dir("n/10_a") == 2 && g_warns == 0);             /* the folder is itself a pack */
+    put("n/10_a/pack.ini", opt, strlen(opt));
+    CHECK(open_dir("n") == 2 && g_warns == 1);                  /* its third hash has no image */
+    CHECK((e = tp_find(H1)) != NULL && strstr(e->path, "/65b85f46e3cced25.png") != NULL && e->lodbias == -1.0f);
+    CHECK((e = tp_find(H2)) != NULL && strstr(e->path, "/6c3bca96fa8c7e73.dds") != NULL && e->lodbias == -1.0f);
+    put("n/90_b/pack.ini", a, strlen(a));
+    CHECK(open_dir("n") == 2);
+    CHECK((e = tp_find(H1)) != NULL && strstr(e->path, "/90_b/a.png") != NULL && e->lodbias == 0.0f);
 
     many = SDL_malloc(5000 * 64);
     for (i = 0; i < 5000; i++)
         n += (size_t)snprintf(many + n, 64, "[t%d]\nhash=%08x00000000\nfile=%d.png\n", i, (unsigned)i, i);
     put("many/pack.ini", many, n);
-    CHECK(tp_packs_open(g_dir, "many") == 5000);
+    CHECK(open_dir("many") == 5000);
     for (i = 0; i < 5000; i++) {
         char name[32];
         snprintf(name, sizeof(name), "/many/%d.png", i);

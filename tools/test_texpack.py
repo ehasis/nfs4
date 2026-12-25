@@ -185,6 +185,15 @@ def main():
     check(tool('build')[0] == 0 and calls() == 1, 'one image gone')
     check(tool('build', '--force')[0] == 0 and calls() == 4, 'force')
 
+    # without options the names of the images say it all: no pack.ini, and the pack is still known as one
+    path = os.path.join(W, 'recipe.ini')
+    text = ''.join(x for x in open(path) if not x.startswith('lodbias'))
+    texpack.write_text(path, text)
+    for _ in range(2):
+        rc, out = tool('build')
+        check(rc == 0 and sorted(os.listdir(os.path.join(W, 'packs', 't'))) == sorted(H[k] + '.png' for k in kinds),
+              'no pack.ini: ' + out)
+
     # groups: the first one has the texture; skip; same; a folder at a time; the scale
     recipe('[method.all]\ntype = command\nrun = %s %s {indir} {outdir}\n'
            '[no]\nmatch = alpha=blend paint=no\nmethod = skip\n[one]\nhash = %s\nmethod = all\nscale = 2\n'

@@ -44,6 +44,7 @@ DRIVER = b'\xbe\x96\x64\xff'           # the clothes of the driver, which the ga
 DRIVERS = ('ffd573', '7d5415', 'fff9a0', 'b97a04', 'd2ca56', '965b5c', 'fffdfd', '80fffc')         # g_ai_assets_b
 BANDS = (0x40, 0x80, 0xc4, 0xff)        # the paint of a car, by the alpha (src/include/platform/sdl_texpack.h)
 PASS = ('alpha', 'filter', 'lodbias', 'color')          # from the recipe to pack.ini
+IMAGE = re.compile(r'[0-9a-f]{16}\.(png|dds)')
 
 
 class Error(Exception):
@@ -181,7 +182,7 @@ def run_game(name, env, args, log, build):
     for k in list(e):
         if k.startswith('SDL3THRASH_TEXTURE'):
             del e[k]
-    e['SDL3THRASH_TEXTURE_PACKS'] = ';'      # none: the sandbox has the player's nfs4.ini, with the packs installed
+    e['SDL3THRASH_TEXTURE_PACKS'] = 'none'   # the sandbox has the player's nfs4.ini, with the packs installed
     e.update(env)
     cmd = [sys.executable, '-I', os.path.join(ROOT, 'tools', 'headless_run.py'), '--sandbox', name, '--det', '--driver',
            'builtin', '--timeout', '280'] + (['--build', build] if build else []) + ['--', '--race', '--exit'] + args
@@ -892,13 +893,16 @@ def check_all(work, ts, jobs):
     return bad
 
 
+def is_pack(path):
+    return os.path.isdir(path) and any(f == 'pack.ini' or IMAGE.fullmatch(f) for f in os.listdir(path))
+
+
 def write_pack(work, r, good, jobs):
     dest = os.path.join(work, 'packs', r['name'])
-    if os.path.exists(dest) and os.listdir(dest) and not os.path.exists(os.path.join(dest, 'pack.ini')):
+    if os.path.exists(dest) and os.listdir(dest) and not is_pack(dest):
         die('%s is not a pack: not touched' % dest)
     os.makedirs(dest, exist_ok=True)
-    ini = ['[pack]\nname = %s\n' % r['name']]
-    keep = {'pack.ini'}
+    ini, keep = [], set()
 
     def put(item):
         t, g = item
@@ -923,13 +927,18 @@ def write_pack(work, r, good, jobs):
         die(str(e))
     for (t, g), name in zip(good, files):
         keep.add(name)
-        s = '\n[%s %s]\nhash = %s\nfile = %s\n' % (g['name'], t['hash'], ', '.join([t['hash']]
-                                                                                  + r['same'].get(t['hash'], [])), name)
-        ini.append(s + ''.join('%s = %s\n' % (k, g[k]) for k in PASS if k in g))
+        same, opts = r['same'].get(t['hash'], []), ['%s = %s\n' % (k, g[k]) for k in PASS if k in g]
+        if same or opts:                        # the name of the image tells the rest
+            ini.append('\n[%s %s]\nhash = %s\n%s%s' % (g['name'], t['hash'], ', '.join([t['hash']] + same),
+                                                      'file = %s\n' % name if same else '', ''.join(opts)))
     for f in os.listdir(dest):                  # images of an earlier build of this pack
-        if f not in keep and re.fullmatch(r'[0-9a-f]{16}\.(png|dds)', f):
+        if f not in keep and IMAGE.fullmatch(f):
             os.remove(os.path.join(dest, f))
-    write_text(os.path.join(dest, 'pack.ini'), ''.join(ini))
+    path = os.path.join(dest, 'pack.ini')
+    if ini:
+        write_text(path, '[pack]\nname = %s\n' % r['name'] + ''.join(ini))
+    elif os.path.exists(path):
+        os.remove(path)
     return dest
 
 
@@ -946,9 +955,9 @@ def cmd_compare(a):
         name = a.pack or read_recipe(a.work, a.recipe)['name']
     except Error as e:
         die(str(e))
-    packs = os.path.join(a.work, 'packs')
-    if not os.path.exists(os.path.join(packs, name, 'pack.ini')):
-        die('no pack %s in %s' % (name, packs))
+    pack = os.path.join(a.work, 'packs', name)
+    if not is_pack(pack):
+        die('no pack in %s' % pack)
     race = a.race[1:] if a.race[:1] == ['--'] else a.race
     os.makedirs(a.out, exist_ok=True)
     shots = {}
@@ -963,7 +972,7 @@ def cmd_compare(a):
             args += ['--shot', '%d:%s' % (tick, p)]
         env = {'SDL3THRASH_SCALE': str(a.scale), 'SDL3THRASH_MSAA': '4', 'SDL3THRASH_TEXTURE_WAIT': '1'}
         if side == 'after':
-            env.update(SDL3THRASH_TEXTURE_PACK_DIR=packs, SDL3THRASH_TEXTURE_PACKS=name)
+            env.update(SDL3THRASH_TEXTURE_PACKS=os.path.abspath(pack))
         log = os.path.join(a.out, side + '.log')
         rc = run_game('tex' + side, env, race + ['--auto', '--ticks', str(max(a.tick) + 20)] + args, log, a.build)
         shots[side] = files

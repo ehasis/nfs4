@@ -21,8 +21,8 @@
      SDL3THRASH_LOG=<file>        log (init, texture formats, errors); without it, the platform's log
      SDL3THRASH_VSYNC=0|1         swap interval (default 1)
      SDL3THRASH_DUMP=<dir>        write the presented frame as PNG every SDL3THRASH_DUMP_EVERY flips (default 30)
-     SDL3THRASH_TEXTURE_PACKS=a;b   texture packs, folders of SDL3THRASH_TEXTURE_PACK_DIR (default TexturePacks); the
-                                  first one with a texture wins
+     SDL3THRASH_TEXTURE_PACKS=<dir>  the folder of the texture packs, read in alphabetical order: the last one with a
+                                  texture wins; "none" or empty: no packs
      SDL3THRASH_TEXTURE_CACHE_MB=1024  the memory of the card for their images
      SDL3THRASH_TEXTURE_WAIT=1    draw nothing before its image is read: the same frames every time, to compare
      SDL3THRASH_TEXTURE_DUMP=<dir>  write the game's textures as PNG, to make a texture pack (docs/texture-packs.md);
@@ -206,7 +206,7 @@ typedef struct THd {
 } THd;
 enum { HD_OUT, HD_LOADING, HD_READY, HD_FAILED };       /* out: never read, or thrown out of the cache */
 static THd *g_hd;
-static int g_hdpacks;           /* TexturePacks names packs */
+static int g_hdpacks;           /* there are images of packs */
 static size_t g_hdbytes, g_hdlimit = (size_t)1024 << 20;
 static int g_hdwait, g_hdfull;
 static int g_hdleft, g_hdread;  /* asked for and not here yet; read since the log last told */
@@ -989,14 +989,16 @@ static THd *hd_use(TTex *t)
 
 static void hd_open(void)
 {
-    char root[DIR_MAX * 2], buf[DIR_MAX], list[1024];
+    char root[DIR_MAX * 2], buf[DIR_MAX];
+    int n;
 
-    if (cfg("TEXTURE_PACKS", list, sizeof(list)) == NULL)
-        list[0] = 0;
-    g_hdpacks = list[0] != 0;
-    tp_absolute(root, sizeof(root), cfg("TEXTURE_PACK_DIR", buf, sizeof(buf)) != NULL ? buf : "TexturePacks");
-    if (g_hdpacks)
-        lg("texture packs: %d images", tp_packs_open(root, list));
+    g_hdpacks = 0;
+    if (cfg("TEXTURE_PACKS", buf, sizeof(buf)) == NULL || SDL_strcasecmp(buf, "none") == 0)
+        return;
+    tp_absolute(root, sizeof(root), buf);
+    n = tp_packs_open(root);
+    lg("texture packs: %d images", n);
+    g_hdpacks = n != 0;
 }
 
 static const TPainted *painted_find(Uint64 hash);

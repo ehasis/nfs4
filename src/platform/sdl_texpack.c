@@ -405,34 +405,70 @@ static void section_reset(Section *s)
     s->e.color[0] = s->e.color[1] = s->e.color[2] = 1.0f;
 }
 
-static void section_end(Section *s, const char *pack)
+/* the first of the hashes to come stays: 0 when e takes the place of none. With 1, e->path is the entry's */
+static int entry_add(const TpEntry *e, const Uint64 *hash, int nhash)
 {
     int i, used = 0;
+
+    if (p_n == p_cap) {
+        int cap = p_cap ? p_cap * 2 : 256;
+        TpEntry *n = SDL_realloc(p_ent, cap * sizeof(TpEntry));
+        if (n == NULL)
+            return 0;
+        p_ent = n;
+        p_cap = cap;
+    }
+    for (i = 0; i < nhash; i++)
+        used += map_add(hash[i], p_n);
+    if (used == 0)
+        return 0;
+    p_ent[p_n++] = *e;
+    return 1;
+}
+
+static const char *const g_ext[] = { "dds", "png" };    /* with both, the one that is ready for the card */
+
+/* the image of a pack that has the hash for a name; NULL: none */
+static char *own_image(const char *dir, Uint64 hash)
+{
+    SDL_PathInfo info;
+    char *path;
+    int i;
+
+    for (i = 0; i < (int)SDL_arraysize(g_ext); i++) {
+        if (SDL_asprintf(&path, "%s/%08x%08x.%s", dir, (unsigned)(hash >> 32), (unsigned)hash, g_ext[i]) < 0)
+            return NULL;
+        if (SDL_GetPathInfo(path, &info) && info.type == SDL_PATHTYPE_FILE)
+            return path;
+        SDL_free(path);
+    }
+    return NULL;
+}
+
+static void section_end(Section *s, const char *dir, const char *pack)
+{
+    TpEntry e;
+    int i;
 
     if (s->name[0] == 0 || SDL_strcasecmp(s->name, "pack") == 0) {      /* [pack]: name, author... for people */
         section_reset(s);
         return;
     }
-    if (s->nhash == 0 || s->e.path == NULL) {
-        warnf("%s, [%s]: no %s: left out", pack, s->name, s->nhash == 0 ? "hash" : "file");
-        section_reset(s);
-        return;
-    }
-    if (p_n == p_cap) {
-        int cap = p_cap ? p_cap * 2 : 256;
-        TpEntry *n = SDL_realloc(p_ent, cap * sizeof(TpEntry));
-        if (n == NULL) {
-            section_reset(s);
-            return;
+    if (s->nhash == 0) {
+        warnf("%s, [%s]: no hash: left out", pack, s->name);
+    } else if (s->e.path != NULL) {
+        if (entry_add(&s->e, s->hash, s->nhash))
+            s->e.path = NULL;
+    } else {                    /* without file, each hash has the image of its name */
+        for (i = 0; i < s->nhash; i++) {
+            e = s->e;
+            e.path = own_image(dir, s->hash[i]);
+            if (e.path == NULL)
+                warnf("%s, [%s]: no file, nor an image %08x%08x: left out", pack, s->name, (unsigned)(s->hash[i] >> 32),
+                      (unsigned)s->hash[i]);
+            else if (!entry_add(&e, &s->hash[i], 1))
+                SDL_free(e.path);
         }
-        p_ent = n;
-        p_cap = cap;
-    }
-    for (i = 0; i < s->nhash; i++)
-        used += map_add(s->hash[i], p_n);
-    if (used != 0) {
-        p_ent[p_n++] = s->e;
-        s->e.path = NULL;
     }
     section_reset(s);
 }
@@ -487,21 +523,22 @@ static void section_key(Section *s, const char *dir, const char *pack, int line,
         warnf("%s, line %d: %s: bad value %.80s", pack, line, key, v);
 }
 
-static void pack_read(const char *root, const char *pack)
+/* 0: the pack has no pack.ini */
+static int ini_read(const char *dir, const char *pack)
 {
-    char dir[TP_PATH], path[TP_PATH + 16];
+    char path[TP_PATH + 16];
     char *text, *p, *next, *c;
     Section s;
     SDL_PathInfo info;
     size_t size;
-    int line = 0, n0 = p_n;
+    int line = 0;
 
-    SDL_snprintf(dir, sizeof(dir), "%s/%s", root, pack);
     SDL_snprintf(path, sizeof(path), "%s/pack.ini", dir);
-    if (!SDL_GetPathInfo(path, &info) || info.type != SDL_PATHTYPE_FILE || info.size > INI_MAX
-        || (text = SDL_LoadFile(path, &size)) == NULL) {
+    if (!SDL_GetPathInfo(path, &info))
+        return 0;
+    if (info.type != SDL_PATHTYPE_FILE || info.size > INI_MAX || (text = SDL_LoadFile(path, &size)) == NULL) {
         warnf("pack %s: cannot read %s", pack, path);
-        return;
+        return 1;
     }
     SDL_zero(s);
     section_reset(&s);
@@ -522,7 +559,7 @@ static void pack_read(const char *root, const char *pack)
         if (*p == 0)
             continue;
         if (*p == '[') {
-            section_end(&s, pack);
+            section_end(&s, dir, pack);
             c = SDL_strchr(p, ']');
             if (c == NULL || c == p + 1) {
                 warnf("%s, line %d: bad section", pack, line);
@@ -540,15 +577,84 @@ static void pack_read(const char *root, const char *pack)
         *c = 0;
         section_key(&s, dir, pack, line, trim(p), trim(c + 1));
     }
-    section_end(&s, pack);
+    section_end(&s, dir, pack);
     SDL_free(s.hash);
     SDL_free(text);
-    sdlp_log("textures: pack %s: %d images", pack, p_n - n0);
+    return 1;
 }
 
-int tp_packs_open(const char *root, const char *list)
+typedef struct Names { char **name; int n, cap; } Names;
+
+/* the folders of the folder of the packs; one with a point in front is hidden */
+static SDL_EnumerationResult SDLCALL dir_seen(void *user, const char *dir, const char *name)
 {
-    char name[256];
+    Names *l = user;
+    SDL_PathInfo info;
+    char path[TP_PATH];
+
+    if (name[0] == '.' || SDL_snprintf(path, sizeof(path), "%s%s", dir, name) >= (int)sizeof(path)
+        || !SDL_GetPathInfo(path, &info) || info.type != SDL_PATHTYPE_DIRECTORY)
+        return SDL_ENUM_CONTINUE;
+    if (l->n == l->cap) {
+        int cap = l->cap ? l->cap * 2 : 16;
+        char **n = SDL_realloc(l->name, cap * sizeof(char *));
+        if (n == NULL)
+            return SDL_ENUM_FAILURE;
+        l->name = n;
+        l->cap = cap;
+    }
+    if ((l->name[l->n] = SDL_strdup(name)) != NULL)
+        l->n++;
+    return SDL_ENUM_CONTINUE;
+}
+
+/* the images named by their hash (16 digits, lower case) that pack.ini does not tell about */
+static SDL_EnumerationResult SDLCALL image_seen(void *user, const char *dir, const char *name)
+{
+    TpEntry e;
+    Uint64 hash;
+
+    (void)dir;
+    if (strspn(name, "0123456789abcdef") != 16 || name[16] != '.'
+        || (SDL_strcmp(name + 17, g_ext[0]) != 0 && SDL_strcmp(name + 17, g_ext[1]) != 0))
+        return SDL_ENUM_CONTINUE;
+    hash = SDL_strtoull(name, NULL, 16);
+    if (tp_find(hash) != NULL)
+        return SDL_ENUM_CONTINUE;
+    SDL_zero(e);
+    e.color[0] = e.color[1] = e.color[2] = 1.0f;
+    e.path = own_image(user, hash);
+    if (e.path != NULL && !entry_add(&e, &hash, 1))
+        SDL_free(e.path);
+    return SDL_ENUM_CONTINUE;
+}
+
+/* 0: the folder has nothing of a pack */
+static int pack_read(const char *dir, const char *pack)
+{
+    int n0 = p_n, ini = ini_read(dir, pack);
+
+    if (!SDL_EnumerateDirectory(dir, image_seen, (void *)dir))
+        warnf("pack %s: cannot read %s", pack, dir);
+    if (!ini && p_n == n0)
+        return 0;
+    sdlp_log("textures: pack %s: %d images", pack, p_n - n0);
+    return 1;
+}
+
+static int SDLCALL name_cmp(const void *a, const void *b)
+{
+    const char *x = *(char *const *)a, *y = *(char *const *)b;
+    int c = SDL_strcasecmp(x, y);
+
+    return c != 0 ? c : SDL_strcmp(x, y);
+}
+
+int tp_packs_open(const char *root)
+{
+    char dir[TP_PATH];
+    Names l;
+    SDL_PathInfo info;
     int i;
 
     for (i = 0; i < p_n; i++)
@@ -557,20 +663,23 @@ int tp_packs_open(const char *root, const char *list)
     p_map = NULL;
     p_mapsize = p_mapn = 0;
     p_n = 0;
-    while (*list != 0) {
-        size_t n = strcspn(list, ";");
-        char *t;
-
-        SDL_strlcpy(name, list, SDL_min(n + 1, sizeof(name)));
-        list += n + (list[n] == ';');
-        t = trim(name);
-        if (*t == 0)
-            continue;
-        if (!path_ok(t))
-            warnf("pack %s: bad name", t);
-        else
-            pack_read(root, t);
+    if (!SDL_GetPathInfo(root, &info) || info.type != SDL_PATHTYPE_DIRECTORY) {
+        warnf("no folder %s (TexturePacks is the folder of the packs)", root);
+        return 0;
     }
+    if (pack_read(root, root))
+        return p_n;
+    SDL_zero(l);
+    if (!SDL_EnumerateDirectory(root, dir_seen, &l))
+        warnf("cannot read all of %s", root);
+    if (l.n > 1)
+        SDL_qsort(l.name, l.n, sizeof(char *), name_cmp);
+    for (i = l.n - 1; i >= 0; i--) {            /* from the last: the first entry of a hash stays */
+        if (SDL_snprintf(dir, sizeof(dir), "%s/%s", root, l.name[i]) < (int)sizeof(dir) && !pack_read(dir, l.name[i]))
+            sdlp_log("textures: pack %s: 0 images, or all of them in the packs after it", l.name[i]);
+        SDL_free(l.name[i]);
+    }
+    SDL_free(l.name);
     return p_n;
 }
 

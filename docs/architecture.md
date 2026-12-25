@@ -458,7 +458,7 @@ INI functions), and `src/platform/` implements them on SDL3. The headers are in 
     16; 1 is mipmaps only, 0 is no mipmaps, as the original), `AlphaToCoverage` (default 1; needs `MSAA`, best at 4 or
     more), `SmoothImages` (default 1; 0 leaves the big menu images unfiltered), `VSync` (swap interval, default 1),
     `Dump` (a folder: write the presented frame as PNG) and `DumpEvery` (every N flips, default 30). Texture packs
-    ([texture-packs.md](texture-packs.md)): `TexturePacks`, `TexturePackDir`, `TextureCacheMB`, `TextureDump`, `TextureDumpTag`.
+    ([texture-packs.md](texture-packs.md)): `TexturePacks`, `TextureCacheMB`, `TextureDump`, `TextureDumpTag`.
   - `ThrashDll=<name>`: load the DLL of `drivers/<name>/` instead of the built-in driver (Windows).
   - `ConfigFile=<file>`: see the next item.
   - `[NFS4] ThrashDriver` is ignored by the SDL build (the file is shared with the original executable); in the

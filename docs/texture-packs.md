@@ -118,6 +118,14 @@ More material:
 - `--track` and `--variant` repeat; a variant is `night`, `weather`, `night+weather`, `mirror` or `reverse`. Night and rain
   use other textures for the sky and some of the scenery: 29 of about 550 in Uk at night.
 - `--car NAME` puts that car in every place of the grid. `nfs4_sdl --list` names tracks and cars.
+- `--camera incar` extracts the instruments of the car of the race.
+- **All the cars at once:** `python -I tools/texpack.py --work build/textures-cars cars` takes the pictures from the files of the
+  cars, in a few seconds, without running the game and only reading its folder. The tag says what each one is: `file-P911`,
+  `file-P911-dash` (instruments), `file-P911-upgrade2` (career), `file-PBMW-fran` (police of a country), `file-TRAFFIC-BUS`. It
+  also makes the forms the game derives from a picture, which have hashes of their own:
+  - `-plain`: a police car driven by the game. It is not painted, so its alpha is plain transparency; the traffic has only this form;
+  - `-driver1` to `-driver8`: the cars of the opponents, with the clothes of the driver in one of eight colors. Everything
+    else is the same picture, so make one image and change only those texels.
 - Sessions add up: extract another track into the same work folder, or use `--work build/textures-cars` for another one.
 - To collect while playing, set `TextureDump` to `<work>/dump` and run `texpack.py index` afterwards.
 

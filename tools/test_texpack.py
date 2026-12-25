@@ -116,6 +116,49 @@ def main():
     rc, out = tool('sheet')
     check(rc == 0 and Img.load(os.path.join(W, 'sheet.png')).w > 500, 'sheet')
 
+    # the pictures of the cars, from an archive made here
+    def tga(px, desc):
+        return struct.pack('<3B9x2H2B', 2, 0, 2, 2, 2, 32, desc) + b'id' + b''.join(px)
+    A, B, C2, D = b'\1\2\3\xff', b'\4\5\6\x20', b'\7\x08\x09\0', b'\x0a\x0b\x0c\xe0'      # blue, green, red, alpha
+
+    def viv(files):
+        head, body = 16 + sum(9 + len(n) for n in files), b''
+        table = b''
+        for n, d in files.items():
+            table += struct.pack('>2I', head + len(body), len(d)) + n.encode() + b'\0'
+            body += d
+        return b'BIGF' + struct.pack('>3I', head + len(body), len(files), head) + table + body
+    up, down = tga((A, B, C2, D), 0x20), tga((C2, D, A, B), 0)
+    game, cw = os.path.join(W, 'game'), os.path.join(W, 'cars')
+    for d, n, files in (('AAAA', 'CAR.VIV', {'car.fce': b'x', 'car00.tga': up, 'DASH00.TGA': tga((B, A, D, C2), 0x30),
+                                             'car200.tga': tga((A, A, A, A), 0x20), 'uk.tga': tga((B, B, B, B), 0x20), 'dash.tga': b'x'}),
+                        ('TRAFFIC/BUS', 'car.viv', {'car00.tga': down}), ('COPS', 'CAR.VIV', {'cop.fce': b'x', 'car00.tga': down}),
+                        ('DRIV', 'car.viv', {'car00.tga': tga((A, b'\x64\x96\xbe\xff', C2, D), 0x20)}), ('OFF', '--car.viv', {'car00.tga': up})):
+        os.makedirs(os.path.join(game, 'Data', 'Cars', d))
+        with open(os.path.join(game, 'Data', 'Cars', d, n), 'wb') as f:
+            f.write(viv(files))
+    rc, out = tool('--work', cw, 'cars', '--game', game)
+    check(rc == 0 and '4 cars, 16 pictures, 13 different' in out, 'cars: ' + out)
+    t = {x['hash']: x for x in json.load(open(os.path.join(cw, 'textures.json')))}
+    h = texpack.texture_hash(2, 2, A + B + C2 + D)
+    check(t[h]['tags'] == ['file-AAAA', 'file-AAAA-dash', 'file-COPS'] and t[h]['paint'], 'cars: the same picture, turned')
+    check(bytes(Img.load(os.path.join(cw, 'dump', 'original', h + '.png')).px[:4]) == b'\3\2\1\xff', 'cars: the colors')
+    check({g for x in t.values() for g in x['tags']} == {'file-AAAA', 'file-AAAA-dash', 'file-AAAA-upgrade2', 'file-AAAA-uk',
+                                                         'file-TRAFFIC-BUS', 'file-COPS', 'file-COPS-plain', 'file-DRIV'}
+          | {'file-DRIV-driver%d' % n for n in range(1, 9)}, 'cars: tags')
+    by = {g: x for x in t.values() for g in x['tags']}
+    p = Img.load(os.path.join(cw, 'dump', 'original', by['file-COPS-plain']['hash'] + '.png')).px
+    check(by['file-TRAFFIC-BUS'] is by['file-COPS-plain'] and not by['file-COPS-plain']['paint'] and p[3::4] == b'\xff\xff\0\xff'
+          and by['file-COPS-plain']['alpha'] == 'cutout' and p[8:11] == b'\x08\x08\0', 'cars: not painted')
+    p = Img.load(os.path.join(cw, 'dump', 'original', by['file-DRIV-driver1']['hash'] + '.png')).px
+    check(p[4:8] == b'\xff\xd5\x73\xff' and p[:4] == b'\3\2\1\xff' and by['file-DRIV-driver1']['paint'], 'cars: a driver')
+    for what, d in (('not a BIGF', b'BIGX' + bytes(20)), ('damaged', viv({'car00.tga': up})[:-3]),
+                    ('car00.tga: a truncated', viv({'car00.tga': up[:-3]})), ('car00.tga: not an uncompressed', viv({'car00.tga': b'\0' * 40}))):
+        with open(os.path.join(game, 'Data', 'Cars', 'AAAA', 'CAR.VIV'), 'wb') as f:
+            f.write(d)
+        rc, out = tool('--work', cw, 'cars', '--game', game, '--car', 'aaaa')
+        check(rc == 1 and what in out and 'Traceback' not in out, 'cars: %s: %s' % (what, out))
+
     # every kind through copy and through a command
     for m, n in (('copy', 0), ('up', 4)):
         recipe('[all]\nmatch = area>=1\nmethod = %s\nlodbias = -0.5\n' % m)

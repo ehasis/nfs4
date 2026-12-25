@@ -3,6 +3,7 @@
 docs/texture-packs.md; `texpack.py <command> --help` has the options.
 
     extract   run races without a window and write the game's textures and how they are used
+    cars      take the pictures of every installed car from its file, in the game folder
     index     put the sessions of a dump together (after playing with [SDL] TextureDump)
     list      the textures, the ones that fill more of the screen first
     sheet     a picture with many textures and their names, to look at them together
@@ -34,10 +35,13 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import localcfg  # noqa: E402
 from sdlimg import LINEAR, NEAREST, Img  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX = 4096
+DRIVER = b'\xbe\x96\x64\xff'           # the clothes of the driver, which the game paints for each AI driver (cardraw_recolor_texture)
+DRIVERS = ('ffd573', '7d5415', 'fff9a0', 'b97a04', 'd2ca56', '965b5c', 'fffdfd', '80fffc')         # g_ai_assets_b
 BANDS = (0x40, 0x80, 0xc4, 0xff)        # the paint of a car, by the alpha (src/include/platform/sdl_texpack.h)
 PASS = ('alpha', 'filter', 'lodbias', 'color')          # from the recipe to pack.ini
 
@@ -193,7 +197,7 @@ def cmd_extract(a):
             opts = ['--' + x for x in v.split('+') if x]
             for car in a.car or [None]:
                 tag = '-'.join(x for x in (track, v.replace('+', '-'), car and 'car' + car) if x)
-                runs.append((tag, ['--track', track, '--auto', '--ticks', str(a.ticks), '--camera', 'chase'] + opts
+                runs.append((tag, ['--track', track, '--auto', '--ticks', str(a.ticks), '--camera', a.camera] + opts
                              + (['--car', car, '--opponent-car', car] if car else [])))
     dump = os.path.join(a.work, 'dump')
     os.makedirs(dump, exist_ok=True)
@@ -211,6 +215,132 @@ def cmd_extract(a):
     n = index(a.work)
     print('%d textures, %d of them for a pack: %s' % (len(n), sum(map(usable, n)), os.path.join(a.work, 'textures.json')))
     return 0 if ok else 1
+
+
+def texture_hash(w, h, bgra):
+    q = 0xcbf29ce484222325
+    for b in struct.pack('<2I', w, h) + bytes(bgra):
+        q = (q ^ b) * 0x100000001b3 & 0xffffffffffffffff
+    return '%016x' % q
+
+
+def viv_files(path):
+    """{name: bytes} of a .viv archive"""
+    with open(path, 'rb') as f:
+        d = f.read()
+    if d[:4] != b'BIGF':
+        raise Error('%s: not a BIGF archive' % path)
+    out, p = {}, 16
+    try:
+        for _ in range(struct.unpack_from('>I', d, 8)[0]):
+            at, size = struct.unpack_from('>2I', d, p)
+            end = d.index(b'\0', p + 8)
+            if at + size > len(d):
+                raise ValueError
+            out[d[p + 8:end].decode('latin-1').lower()] = d[at:at + size]
+            p = end + 1
+    except (struct.error, ValueError):
+        raise Error('%s: a damaged archive' % path) from None
+    return out
+
+
+def read_tga(d):
+    """an uncompressed 32-bit TGA, turned as the game does (mrc_init_object_tga)"""
+    if len(d) < 18 or d[2] != 2 or d[16] != 32:
+        raise Error('not an uncompressed 32-bit TGA')
+    w, h = struct.unpack_from('<2H', d, 12)
+    px = d[18 + d[0]:18 + d[0] + w * h * 4]
+    if not w or not h or len(px) != w * h * 4:
+        raise Error('a truncated TGA')
+    rows = [px[y * w * 4:(y + 1) * w * 4] for y in range(h)]
+    if not d[17] & 0x20:
+        rows.reverse()
+    if d[17] & 0x10:
+        rows = [b''.join(r[x * 4:x * 4 + 4] for x in range(w - 1, -1, -1)) for r in rows]
+    im = Img(w, h, bytearray(b''.join(rows)))
+    im.px[0::4], im.px[2::4] = im.px[2::4], im.px[0::4]
+    return im
+
+
+def plain(im):
+    """the picture of a car the game does not paint, as the driver gets it: 5 bits a color, and the texels there or not"""
+    five = bytes(v & 0xf8 | v >> 5 for v in range(256))
+    out = Img(im.w, im.h)
+    for c in range(3):
+        out.set_plane(c, im.plane(c).translate(five))
+    out.set_plane(3, im.plane(3).translate(bytes(255 if v else 0 for v in range(256))))
+    return out
+
+
+def as_in_game(im, traffic, police):
+    """[(end of the tag, picture, painted)]: the forms in which the driver sees the picture of a car file"""
+    out = [] if traffic else [('', im, True)]
+    if traffic or police:                       # traffic, and the police that the game drives
+        out.append(('' if traffic else '-plain', plain(im), False))
+    at = [i for i in range(0, len(im.px), 4) if im.px[i:i + 4] == DRIVER] if not traffic and not police else []
+    for n, color in enumerate(DRIVERS if at else (), 1):
+        o = Img(im.w, im.h, bytearray(im.px))
+        for i in at:
+            o.px[i:i + 3] = bytes.fromhex(color)
+        out.append(('-driver%d' % n, o, True))
+    return out
+
+
+def one_car(args):
+    """the pictures of a car.viv: [(tag, what is known of it, picture)]"""
+    name, path = args
+    out = []
+    files = viv_files(path)
+    for f, d in sorted(files.items()):
+        m = re.fullmatch(r'(?:(car|hel|dash)(\d?)00|(uk|fran|germ|aus))\.tga', f)
+        if not m:
+            continue
+        part = m.group(3) or ('dash' if m.group(1) == 'dash' else m.group(2) and 'upgrade' + m.group(2))
+        tag = 'file-' + name + ('-' + part if part else '')
+        try:
+            im = read_tga(d)
+        except Error as e:
+            raise Error('%s: %s: %s' % (path, f, e)) from None
+        for end, im, paint in as_in_game(im, name.upper().startswith('TRAFFIC'), 'cop.fce' in files and part != 'dash'):
+            px = bytearray(im.px)
+            px[0::4], px[2::4] = px[2::4], px[0::4]
+            h = texture_hash(im.w, im.h, px)
+            a = set(im.plane(3))
+            t = dict(hash=h, w=im.w, h=im.h, alpha='opaque' if a == {255} else 'cutout' if a <= {0, 255} else 'blend',
+                     paint=paint, tile=False, animated=False, scene=True, flat=False, repeat_u=False, repeat_v=False,
+                     mirror=False, blends=0, area=1)
+            out.append((tag + end, t, im))
+    return out
+
+
+def cmd_cars(a):
+    game = a.game or localcfg.get('game_dir')
+    if not game:
+        die('no game folder: set game_dir in local.cfg')
+    base = os.path.join(localcfg.native(game), 'Data', 'Cars')
+    todo = []
+    for d, _, files in os.walk(base):
+        todo += [('-'.join(os.path.relpath(d, base).split(os.sep)), os.path.join(d, f)) for f in files if f.lower() == 'car.viv']
+    if a.car:
+        todo = [t for t in todo if any(fnmatch.fnmatch(t[0].lower(), c.lower()) for c in a.car)]
+    if not todo:
+        die('no car.viv in %s' % base)
+    dump = os.path.join(a.work, 'dump')
+    os.makedirs(os.path.join(dump, 'original'), exist_ok=True)
+    try:
+        with cf.ProcessPoolExecutor(a.jobs) as ex:
+            got = [x for r in ex.map(one_car, sorted(todo)) for x in r]
+    except Error as e:
+        die(str(e))
+    done = set()
+    for tag, t, im in got:                      # written here: two cars may have the same picture
+        if t['hash'] not in done:
+            im.save(os.path.join(dump, 'original', t['hash'] + '.png'))
+        done.add(t['hash'])
+        write_text(os.path.join(dump, 'session-%s.json' % tag), json.dumps({'tag': tag, 'textures': [t]}))
+    index(a.work)
+    print('%d cars, %d pictures, %d different' % (len(todo), len(got), len(done)))
+    return 0
 
 
 def cmd_index(a):
@@ -874,6 +1004,12 @@ def main():
     p.add_argument('--ticks', type=int, default=6000, help='the length of each race, 64 a second')
     p.add_argument('--jobs', type=int, default=max(1, min(6, cpu // 3)))
     p.add_argument('--build', help='of headless_run.py')
+    p.add_argument('--camera', default='chase', help='incar shows the instruments of the car (default chase)')
+    p = cmd('cars', cmd_cars, 'take the pictures of the installed cars from their files, only reading the game folder: outside, '
+                              'instruments, upgrades, police of each country, traffic')
+    p.add_argument('--car', action='append', help='a folder of Data/Cars (P911, TRAFFIC-*); repeatable; default all')
+    p.add_argument('--game', help='the game folder (default: game_dir of local.cfg)')
+    p.add_argument('--jobs', type=int, default=max(1, min(12, cpu // 2)))
     cmd('index', cmd_index, 'put the sessions of a dump together in textures.json')
     for name, fn, text in (('list', cmd_list, 'the textures, the ones that fill more of the screen first'),
                            ('sheet', cmd_sheet, 'a picture with many textures and their names')):

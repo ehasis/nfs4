@@ -164,6 +164,54 @@ static void test_packs(void)
     CHECK(open_dir("n") == 2);
     CHECK((e = tp_find(H1)) != NULL && strstr(e->path, "/90_b/a.png") != NULL && e->lodbias == 0.0f);
 
+    /* folders in a pack, and names for people */
+    put("t/50_t/Cars/FF50/body.65b85f46e3cced25.png", "x", 1);
+    put("t/50_t/Cars/FF50/dash.6c3bca96fa8c7e73.png", "x", 1);
+    put("t/50_t/Cars/FF50/dash.6c3bca96fa8c7e73.dds", "x", 1);
+    put("t/50_t/Tracks/Uk/0000000000000003.png", "x", 1);
+    put("t/50_t/a.b c.0000000000000004.dds", "x", 1);
+    put("t/50_t/Cars/FF50/x0000000000000005.png", "x", 1);      /* these are not names of a texture */
+    put("t/50_t/Cars/FF50/x.a0000000000000005.png", "x", 1);
+    put("t/50_t/Cars/FF50/x.000000000000005.png", "x", 1);
+    put("t/50_t/Cars/FF50/x.00000000000000AB.png", "x", 1);
+    put("t/50_t/Cars/FF50/0000000000000005.x.png", "x", 1);
+    put("t/50_t/Cars/.LDIA/body.0000000000000006.png", "x", 1);  /* hidden */
+    put("t/50_t/Cars/f.0000000000000007.png/readme.txt", "x", 1);        /* a folder */
+    g_warns = 0;
+    CHECK(open_dir("t") == 4 && g_warns == 0);
+    CHECK((e = tp_find(H1)) != NULL && strstr(e->path, "/50_t/Cars/FF50/body.65b85f46e3cced25.png") != NULL);
+    CHECK((e = tp_find(H2)) != NULL && strstr(e->path, "/50_t/Cars/FF50/dash.6c3bca96fa8c7e73.dds") != NULL);
+    CHECK((e = tp_find(3)) != NULL && strstr(e->path, "/50_t/Tracks/Uk/0000000000000003.png") != NULL && tp_find(4) != NULL);
+    CHECK(tp_find(5) == NULL && tp_find(6) == NULL && tp_find(7) == NULL && tp_find(0xab) == NULL);
+    CHECK(open_dir("t/50_t") == 4 && g_warns == 0);             /* itself a pack: an image right in it */
+    CHECK(open_dir("t/50_t/Cars") == 2 && g_warns == 0);        /* and this one is of packs */
+    put("t/50_t/pack.ini", opt, strlen(opt));                   /* a section without file finds them in the folders */
+    CHECK(open_dir("t") == 4 && g_warns == 0);
+    CHECK((e = tp_find(H1)) != NULL && strstr(e->path, "/FF50/body.") != NULL && e->lodbias == -1.0f);
+    CHECK((e = tp_find(3)) != NULL && strstr(e->path, "/Uk/") != NULL && e->lodbias == -1.0f && tp_find(4)->lodbias == 0.0f);
+    put("t/50_t/Cars/fzr/BODY.65b85f46e3cced25.png", "x", 1);   /* the last path, capital letters do not count */
+    put("t/50_t/Cars/ELNI/z.65b85f46e3cced25.dds", "x", 1);
+    CHECK(open_dir("t") == 4 && g_warns == 2);
+    CHECK((e = tp_find(H1)) != NULL && strstr(e->path, "/Cars/fzr/BODY.") != NULL);
+    g_warns = 0;
+    put("t/50_t/Tracks/pack.ini", a, strlen(a));                /* only the one of the pack is read */
+    CHECK(open_dir("t") == 4 && g_warns == 3 && strstr(tp_find(H1)->path, "/fzr/") != NULL);
+    put("t/90_u/Cars/FF50/65b85f46e3cced25.png", "x", 1);       /* a pack over the other */
+    CHECK(open_dir("t") == 4 && strstr(tp_find(H1)->path, "/90_u/Cars/FF50/65b85f46e3cced25.png") != NULL);
+    put("hid/10_a/65b85f46e3cced25.png", "x", 1);               /* a hidden image does not make the folder of the packs a pack */
+    put("hid/.6c3bca96fa8c7e73.png", "x", 1);
+    put("hid/10_a/pack.ini", a, strlen(a));
+    g_warns = 0;
+    CHECK(open_dir("hid") == 1 && g_warns == 0 && strstr(tp_find(H1)->path, "/10_a/a.png") != NULL && tp_find(H2) == NULL);
+    put("ord/p/a.0000000000000001.png", "x", 1);                /* the DDS wins only over its own name */
+    put("ord/p/a.0000000000000001.dds", "x", 1);
+    put("ord/p/a.0000000000000001.e.0000000000000001.png", "x", 1);
+    CHECK(open_dir("ord") == 1 && strstr(tp_find(1)->path, "/a.0000000000000001.e.") != NULL);
+    put("deep/p/1/2/3/4/5/6/7/8/0000000000000008.png", "x", 1);
+    put("deep/p/1/2/3/4/5/6/7/8/9/0000000000000009.png", "x", 1);
+    g_warns = 0;
+    CHECK(open_dir("deep") == 1 && g_warns == 1 && tp_find(8) != NULL && tp_find(9) == NULL);
+
     many = SDL_malloc(5000 * 64);
     for (i = 0; i < 5000; i++)
         n += (size_t)snprintf(many + n, 64, "[t%d]\nhash=%08x00000000\nfile=%d.png\n", i, (unsigned)i, i);

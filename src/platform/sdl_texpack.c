@@ -426,23 +426,60 @@ static int entry_add(const TpEntry *e, const Uint64 *hash, int nhash)
     return 1;
 }
 
-static const char *const g_ext[] = { "dds", "png" };    /* with both, the one that is ready for the card */
+/* the images of the pack being read that are named by a hash, in any folder of it, by hash and then by path */
+typedef struct Image { Uint64 hash; char *path; size_t stem; int dds; } Image;     /* path: from the pack, stem: without .png */
 
-/* the image of a pack that has the hash for a name; NULL: none */
+#define TREE_DEPTH 8            /* folders inside folders: a link may go around */
+
+static Image *t_img;
+static int t_n, t_cap;
+
+/* <hash>.png, <hash>.dds, or a name for people and a point before it (body.<hash>.png), the 16 digits in lower case */
+static int image_name(const char *name, Uint64 *hash)
+{
+    size_t n = SDL_strlen(name);
+    const char *h;
+
+    if (n < 20 || (SDL_strcmp(name + n - 4, ".png") != 0 && SDL_strcmp(name + n - 4, ".dds") != 0))
+        return 0;
+    h = name + n - 20;
+    if (strspn(h, "0123456789abcdef") != 16 || (h != name && h[-1] != '.'))
+        return 0;
+    *hash = SDL_strtoull(h, NULL, 16);
+    return 1;
+}
+
+/* the last one of a hash is the one used: the last path in alphabetical order, and of a name with both, the DDS, which is
+   ready for the card */
+static int SDLCALL image_cmp(const void *a, const void *b)
+{
+    const Image *x = a, *y = b;
+    size_t n = SDL_min(x->stem, y->stem);
+    int c;
+
+    if (x->hash != y->hash)
+        return x->hash < y->hash ? -1 : 1;
+    if ((c = SDL_strncasecmp(x->path, y->path, n)) != 0 || (c = SDL_strncmp(x->path, y->path, n)) != 0)
+        return c;
+    return x->stem != y->stem ? (x->stem < y->stem ? -1 : 1) : x->dds - y->dds;
+}
+
+/* the image of the pack for a hash: its path, to free; NULL: none */
 static char *own_image(const char *dir, Uint64 hash)
 {
-    SDL_PathInfo info;
     char *path;
-    int i;
+    int lo = 0, hi = t_n;
 
-    for (i = 0; i < (int)SDL_arraysize(g_ext); i++) {
-        if (SDL_asprintf(&path, "%s/%08x%08x.%s", dir, (unsigned)(hash >> 32), (unsigned)hash, g_ext[i]) < 0)
-            return NULL;
-        if (SDL_GetPathInfo(path, &info) && info.type == SDL_PATHTYPE_FILE)
-            return path;
-        SDL_free(path);
+    while (lo < hi) {           /* the first one after the hash */
+        int mid = lo + (hi - lo) / 2;
+        if (t_img[mid].hash <= hash)
+            lo = mid + 1;
+        else
+            hi = mid;
     }
-    return NULL;
+    if (lo == 0 || t_img[lo - 1].hash != hash || SDL_asprintf(&path, "%s/%s", dir, t_img[lo - 1].path) < 0)
+        return NULL;
+    return path;
 }
 
 static void section_end(Section *s, const char *dir, const char *pack)
@@ -608,34 +645,98 @@ static SDL_EnumerationResult SDLCALL dir_seen(void *user, const char *dir, const
     return SDL_ENUM_CONTINUE;
 }
 
-/* the images named by their hash (16 digits, lower case) that pack.ini does not tell about */
-static SDL_EnumerationResult SDLCALL image_seen(void *user, const char *dir, const char *name)
-{
-    TpEntry e;
-    Uint64 hash;
+typedef struct Walk { const char *pack, *rel; int depth; } Walk;      /* rel: the folder, from the pack, with a '/' at the end */
 
-    (void)dir;
-    if (strspn(name, "0123456789abcdef") != 16 || name[16] != '.'
-        || (SDL_strcmp(name + 17, g_ext[0]) != 0 && SDL_strcmp(name + 17, g_ext[1]) != 0))
+/* the images of a folder of a pack and of the folders in it; one with a point in front is hidden */
+static SDL_EnumerationResult SDLCALL tree_seen(void *user, const char *dir, const char *name)
+{
+    const Walk *w = user;
+    SDL_PathInfo info;
+    Uint64 hash;
+    char path[TP_PATH], *rel;
+
+    if (name[0] == '.' || SDL_snprintf(path, sizeof(path), "%s%s", dir, name) >= (int)sizeof(path)
+        || !SDL_GetPathInfo(path, &info))
         return SDL_ENUM_CONTINUE;
-    hash = SDL_strtoull(name, NULL, 16);
-    if (tp_find(hash) != NULL)
+    if (info.type == SDL_PATHTYPE_DIRECTORY) {
+        if (w->depth == TREE_DEPTH) {
+            warnf("%s: %s%s: too many folders one inside the other: left out", w->pack, w->rel, name);
+        } else if (SDL_asprintf(&rel, "%s%s/", w->rel, name) >= 0) {
+            Walk in = { w->pack, rel, w->depth + 1 };
+            if (!SDL_EnumerateDirectory(path, tree_seen, &in))
+                warnf("%s: cannot read all of %s", w->pack, rel);
+            SDL_free(rel);
+        }
         return SDL_ENUM_CONTINUE;
-    SDL_zero(e);
-    e.color[0] = e.color[1] = e.color[2] = 1.0f;
-    e.path = own_image(user, hash);
-    if (e.path != NULL && !entry_add(&e, &hash, 1))
-        SDL_free(e.path);
+    }
+    if (info.type != SDL_PATHTYPE_FILE)
+        return SDL_ENUM_CONTINUE;
+    if (w->depth > 0 && SDL_strcasecmp(name, "pack.ini") == 0)
+        warnf("%s: %s%s: only the one in the folder of the pack is read", w->pack, w->rel, name);
+    if (!image_name(name, &hash))
+        return SDL_ENUM_CONTINUE;
+    if (t_n == t_cap) {
+        int cap = t_cap ? t_cap * 2 : 256;
+        Image *n = SDL_realloc(t_img, cap * sizeof(Image));
+        if (n == NULL)
+            return SDL_ENUM_FAILURE;
+        t_img = n;
+        t_cap = cap;
+    }
+    if (SDL_asprintf(&rel, "%s%s", w->rel, name) >= 0) {
+        t_img[t_n].hash = hash;
+        t_img[t_n].path = rel;
+        t_img[t_n].stem = SDL_strlen(rel) - 4;
+        t_img[t_n++].dds = SDL_strcmp(rel + SDL_strlen(rel) - 4, ".dds") == 0;
+    }
     return SDL_ENUM_CONTINUE;
+}
+
+/* is it a pack: an image or pack.ini in the folder itself, not in the ones inside */
+static SDL_EnumerationResult SDLCALL pack_seen(void *user, const char *dir, const char *name)
+{
+    SDL_PathInfo info;
+    Uint64 hash;
+    char path[TP_PATH];
+
+    if (name[0] == '.' || (SDL_strcmp(name, "pack.ini") != 0 && !image_name(name, &hash))
+        || SDL_snprintf(path, sizeof(path), "%s%s", dir, name) >= (int)sizeof(path)
+        || !SDL_GetPathInfo(path, &info) || info.type != SDL_PATHTYPE_FILE)
+        return SDL_ENUM_CONTINUE;
+    *(int *)user = 1;
+    return SDL_ENUM_SUCCESS;
 }
 
 /* 0: the folder has nothing of a pack */
 static int pack_read(const char *dir, const char *pack)
 {
-    int n0 = p_n, ini = ini_read(dir, pack);
+    Walk w = { pack, "", 0 };
+    TpEntry e;
+    int n0 = p_n, ini, i;
 
-    if (!SDL_EnumerateDirectory(dir, image_seen, (void *)dir))
-        warnf("pack %s: cannot read %s", pack, dir);
+    if (!SDL_EnumerateDirectory(dir, tree_seen, &w))
+        warnf("pack %s: cannot read all of %s", pack, dir);
+    if (t_n > 1)
+        SDL_qsort(t_img, t_n, sizeof(Image), image_cmp);
+    for (i = 1; i < t_n; i++)
+        if (t_img[i].hash == t_img[i - 1].hash
+            && (t_img[i].stem != t_img[i - 1].stem || SDL_strncmp(t_img[i].path, t_img[i - 1].path, t_img[i].stem) != 0))
+            warnf("%s: %s is used, not %s: the same texture", pack, t_img[i].path, t_img[i - 1].path);
+    ini = ini_read(dir, pack);
+    for (i = 0; i < t_n; i++) {                 /* the ones that pack.ini does not tell about */
+        if (tp_find(t_img[i].hash) != NULL)
+            continue;
+        SDL_zero(e);
+        e.color[0] = e.color[1] = e.color[2] = 1.0f;
+        e.path = own_image(dir, t_img[i].hash);
+        if (e.path != NULL && !entry_add(&e, &t_img[i].hash, 1))
+            SDL_free(e.path);
+    }
+    for (i = 0; i < t_n; i++)
+        SDL_free(t_img[i].path);
+    SDL_free(t_img);
+    t_img = NULL;
+    t_n = t_cap = 0;
     if (!ini && p_n == n0)
         return 0;
     sdlp_log("textures: pack %s: %d images", pack, p_n - n0);
@@ -655,7 +756,7 @@ int tp_packs_open(const char *root)
     char dir[TP_PATH];
     Names l;
     SDL_PathInfo info;
-    int i;
+    int i, one = 0;
 
     for (i = 0; i < p_n; i++)
         SDL_free(p_ent[i].path);
@@ -667,8 +768,11 @@ int tp_packs_open(const char *root)
         warnf("no folder %s (TexturePacks is the folder of the packs)", root);
         return 0;
     }
-    if (pack_read(root, root))
+    SDL_EnumerateDirectory(root, pack_seen, &one);
+    if (one) {
+        pack_read(root, root);
         return p_n;
+    }
     SDL_zero(l);
     if (!SDL_EnumerateDirectory(root, dir_seen, &l))
         warnf("cannot read all of %s", root);

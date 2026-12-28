@@ -17,7 +17,8 @@ The work folder (--work, default build/textures; never in git, it holds pictures
     recipe.ini                                       how to make the images (yours)
     manual/<hash>.png, svg/<hash>.svg                images and drawings made by hand or by another program
     made/<hash>.png                                  the images made
-    packs/<name>/                                    the pack, ready for TexturePacks
+    packs/<name>/                                    the pack, ready for TexturePacks: Cars/<car>/<part>.<hash>.png,
+                                                     Tracks/<track>/<hash>.png, as in the game's Data
 """
 import argparse
 import concurrent.futures as cf
@@ -25,6 +26,7 @@ import fnmatch
 import glob
 import hashlib
 import json
+import operator
 import os
 import re
 import shlex
@@ -44,7 +46,7 @@ DRIVER = b'\xbe\x96\x64\xff'           # the clothes of the driver, which the ga
 DRIVERS = ('ffd573', '7d5415', 'fff9a0', 'b97a04', 'd2ca56', '965b5c', 'fffdfd', '80fffc')         # g_ai_assets_b
 BANDS = (0x40, 0x80, 0xc4, 0xff)        # the paint of a car, by the alpha (src/include/platform/sdl_texpack.h)
 PASS = ('alpha', 'filter', 'lodbias', 'color')          # from the recipe to pack.ini
-IMAGE = re.compile(r'[0-9a-f]{16}\.(png|dds)')
+IMAGE = re.compile(r'(?:.*\.)?[0-9a-f]{16}\.(png|dds)')    # as image_name of src/platform/sdl_texpack.c
 
 
 class Error(Exception):
@@ -73,17 +75,21 @@ def index(work):
     for path in sorted(glob.glob(os.path.join(work, 'dump', 'session-*.json'))):
         d = read_json(path)
         for t in d['textures']:
-            o = out.setdefault(t['hash'], dict(t, tags=[], area=0))
+            o = out.setdefault(t['hash'], dict(t, tags=[], area=0, places=[]))
             for k in ('paint', 'animated', 'scene', 'flat', 'repeat_u', 'repeat_v', 'mirror'):
                 o[k] = bool(o[k] or t[k])
             o['blends'] |= t['blends']
             o['area'] += t['area']
             if d['tag'] not in o['tags']:
                 o['tags'].append(d['tag'])
+            p = [d.get('folder', ''), d.get('name', '')]        # where it is in Data; a session of playing does not know
+            if p[0] and p not in o['places']:
+                o['places'].append(p)
     if not out:
         die('no session in %s: run extract, or play with TextureDump' % os.path.join(work, 'dump'))
     for t in out.values():
         t['tags'].sort()
+        t['places'].sort(key=lambda p: (p[0].lower(), p))
         if not t['tile'] and os.path.exists(original(work, t)):
             tileable(Img.load(original(work, t)), t)
     rows = sorted(out.values(), key=lambda t: (-t['area'], t['hash']))
@@ -94,6 +100,8 @@ def index(work):
 def textures(work):
     path = os.path.join(work, 'textures.json')
     ts = read_json(path) if os.path.exists(path) else index(work)
+    if any('places' not in t for t in ts):      # of an earlier version
+        ts = index(work)
     d = os.path.join(work, 'manual')
     have = {os.path.splitext(f)[0] for f in os.listdir(d)} if os.path.isdir(d) else set()
     for t in ts:
@@ -191,6 +199,25 @@ def run_game(name, env, args, log, build):
         return subprocess.run(cmd, env=e, cwd=ROOT, stdout=f, stderr=f, check=False).returncode
 
 
+def place(t):
+    """(folder in the pack, name before the hash or ''): a car, a track, or Shared for what several tracks have"""
+    cars = [p for p in t['places'] if p[0].startswith('Cars/')]
+    if cars:                                    # the same picture in several cars is there once, in the first
+        return tuple(cars[0])
+    if t['paint']:
+        return 'Cars/Shared', ''
+    folders = {p[0] for p in t['places']}
+    return ('Shared' if not folders else folders.pop() if len(folders) == 1 else 'Tracks/Shared'), ''
+
+
+def track_folder(track):
+    """the folder of a track, with the capital letters it has in the game; '' when --track is a number"""
+    game = localcfg.get('game_dir')
+    base = os.path.join(localcfg.native(game), 'Data', 'Tracks') if game else ''
+    names = os.listdir(base) if os.path.isdir(base) else []
+    return next(('Tracks/' + n for n in names if n.lower() == track.lower()), '')
+
+
 def cmd_extract(a):
     runs = []
     for track in a.track or ['Uk']:
@@ -198,17 +225,20 @@ def cmd_extract(a):
             opts = ['--' + x for x in v.split('+') if x]
             for car in a.car or [None]:
                 tag = '-'.join(x for x in (track, v.replace('+', '-'), car and 'car' + car) if x)
-                runs.append((tag, ['--track', track, '--auto', '--ticks', str(a.ticks), '--camera', a.camera] + opts
+                runs.append((tag, track_folder(track), ['--track', track, '--auto', '--ticks', str(a.ticks), '--camera', a.camera] + opts
                              + (['--car', car, '--opponent-car', car] if car else [])))
     dump = os.path.join(a.work, 'dump')
     os.makedirs(dump, exist_ok=True)
 
     def one(i):
-        tag, args = runs[i]
+        tag, folder, args = runs[i]
         log = os.path.join(a.work, 'logs', tag + '.log')
         rc = run_game('tex%d' % i, {'SDL3THRASH_TEXTURE_DUMP': dump, 'SDL3THRASH_TEXTURE_DUMP_TAG': tag}, args, log,
                       a.build)
-        ok = rc == 0 and os.path.exists(os.path.join(dump, 'session-%s.json' % re.sub(r'[^A-Za-z0-9-]', '_', tag)))
+        path = os.path.join(dump, 'session-%s.json' % re.sub(r'[^A-Za-z0-9-]', '_', tag))
+        ok = rc == 0 and os.path.exists(path)
+        if ok:
+            write_text(path, json.dumps(dict(read_json(path), folder=folder)))
         print('%s: %s' % (tag, 'ok' if ok else 'failed (%d), see %s' % (rc, log)), flush=True)
         return ok
     with cf.ThreadPoolExecutor(a.jobs) as ex:
@@ -288,8 +318,9 @@ def as_in_game(im, traffic, police):
 
 
 def one_car(args):
-    """the pictures of a car.viv: [(tag, what is known of it, picture)]"""
-    name, path = args
+    """the pictures of a car.viv: [(tag, folder, name, what is known of it, picture)]"""
+    folder, path = args
+    name = folder.replace('/', '-')
     out = []
     files = viv_files(path)
     for f, d in sorted(files.items()):
@@ -310,7 +341,7 @@ def one_car(args):
             t = dict(hash=h, w=im.w, h=im.h, alpha='opaque' if a == {255} else 'cutout' if a <= {0, 255} else 'blend',
                      paint=paint, tile=False, animated=False, scene=True, flat=False, repeat_u=False, repeat_v=False,
                      mirror=False, blends=0, area=1)
-            out.append((tag + end, t, im))
+            out.append((tag + end, 'Cars/' + folder, (part or '') + end.replace('-', '' if not part else '-') or 'body', t, im))
     return out
 
 
@@ -321,9 +352,9 @@ def cmd_cars(a):
     base = os.path.join(localcfg.native(game), 'Data', 'Cars')
     todo = []
     for d, _, files in os.walk(base):
-        todo += [('-'.join(os.path.relpath(d, base).split(os.sep)), os.path.join(d, f)) for f in files if f.lower() == 'car.viv']
+        todo += [(os.path.relpath(d, base).replace(os.sep, '/'), os.path.join(d, f)) for f in files if f.lower() == 'car.viv']
     if a.car:
-        todo = [t for t in todo if any(fnmatch.fnmatch(t[0].lower(), c.lower()) for c in a.car)]
+        todo = [t for t in todo if any(fnmatch.fnmatch(t[0].lower().replace('/', '-'), c.lower()) for c in a.car)]
     if not todo:
         die('no car.viv in %s' % base)
     dump = os.path.join(a.work, 'dump')
@@ -334,11 +365,11 @@ def cmd_cars(a):
     except Error as e:
         die(str(e))
     done = set()
-    for tag, t, im in got:                      # written here: two cars may have the same picture
+    for tag, folder, name, t, im in got:                      # written here: two cars may have the same picture
         if t['hash'] not in done:
             im.save(os.path.join(dump, 'original', t['hash'] + '.png'))
         done.add(t['hash'])
-        write_text(os.path.join(dump, 'session-%s.json' % tag), json.dumps({'tag': tag, 'textures': [t]}))
+        write_text(os.path.join(dump, 'session-%s.json' % tag), json.dumps({'tag': tag, 'folder': folder, 'name': name, 'textures': [t]}))
     index(a.work)
     print('%d cars, %d pictures, %d different' % (len(todo), len(got), len(done)))
     return 0
@@ -453,7 +484,7 @@ def read_recipe(work, path=None):
             r['methods'][name[7:]] = kv
         else:
             for k in kv:
-                if k not in ('method', 'match', 'hash', 'scale', 'pad', 'keep_alpha', 'match_color') + PASS:
+                if k not in ('method', 'match', 'hash', 'scale', 'pad', 'keep_alpha', 'match_color', 'resize') + PASS:
                     raise Error('%s: unknown key %s' % (where, k))
             if ('match' in kv) == ('hash' in kv):
                 raise Error('%s: needs match or hash (one of them)' % where)
@@ -461,6 +492,8 @@ def read_recipe(work, path=None):
                 raise Error('%s: keep_alpha takes yes or no' % where)
             if kv.get('match_color', 'no') not in ('yes', 'no'):
                 raise Error('%s: match_color takes yes or no' % where)
+            if kv.get('resize', 'no') not in ('yes', 'no') or ('resize' in kv and kv.get('method') != 'manual'):
+                raise Error('%s: resize takes yes or no, and is for method = manual' % where)
             kv['name'] = name
             r['groups'].append(kv)
     for g in r['groups']:
@@ -585,6 +618,50 @@ def run_tool(run, subst, where):
                                                   p.stdout.decode('utf-8', 'replace')[-1500:]))
 
 
+def resized(im, w, h, paint):
+    """a finished image at another size. Transparent texels give no color to the edges; the alpha of a paint is a number of a
+    color, not to be mixed: each texel takes the class with most weight there, and no value that was not in the image"""
+    if (w, h) == (im.w, im.h):
+        return im
+    out, a, n = im.scaled(w, h), im.plane(3), im.w * im.h
+
+    def cut(plane, mask):
+        return (int.from_bytes(plane, 'little') & int.from_bytes(mask, 'little')).to_bytes(len(mask), 'little')
+
+    def weight(mask):
+        m = Img(im.w, im.h)
+        m.set_plane(0, mask)
+        return m.scaled(w, h).plane(0)
+    if min(a) == 0 and max(a) > 0:
+        seen, part = a.translate(bytes(1) + b'\xff' * 255), Img(im.w, im.h)
+        for c in range(3):
+            part.set_plane(c, cut(im.plane(c), seen))
+        part.set_plane(3, seen)
+        part = part.scaled(w, h)
+        for i, v in enumerate(part.plane(3)):
+            if 0 < v < 255:
+                for c in range(i * 4, i * 4 + 3):
+                    out.px[c] = min(255, (part.px[c] * 255 + v // 2) // v)
+    if not paint:
+        return out
+    near = im.scaled(w, h, NEAREST).plane(3)
+    best, res = bytes(w * h), near
+    classes = {}
+    for v in sorted(set(a), reverse=True):
+        classes.setdefault(paint_class(v), []).append(v)
+    for vs in classes.values():
+        inside = bytes(255 if i in vs else 0 for i in range(256))
+        m = weight(a.translate(inside))
+        won = bytes(map(operator.gt, m, best)).translate(b'\0' + b'\xff' * 255)
+        lost = won.translate(b'\xff' + bytes(255))
+        fill = max(vs, key=a.count)             # where the nearest texel is of another class
+        mine = near.translate(bytes(i if i in vs else fill for i in range(256)))
+        best = bytes(map(max, m, best))
+        res = bytes(map(operator.or_, cut(mine, won), cut(res, lost)))
+    out.set_plane(3, res)
+    return out
+
+
 def target(t, g, r):
     k = min(int(g.get('scale', r['scale'])), max(1, r['max'] // max(t['w'], t['h'])))
     return t['w'] * k, t['h'] * k, k
@@ -599,6 +676,8 @@ def job_key(work, t, g, r):
     m = r['methods'].get(g['method'], {})
     h = hashlib.sha256(repr((t['hash'], kind_of(t), t['tile_u'], t['tile_v'], g['method'], m.get('run'), m.get('type'),
                              target(t, g, r), g.get('pad'), g.get('keep_alpha'), g.get('match_color'), 5)).encode())
+    if g.get('resize') == 'yes':
+        h.update(b'resize 1')
     src = source_file(work, t, g, r)
     if src and os.path.exists(src):
         with open(src, 'rb') as f:
@@ -652,6 +731,8 @@ def finish(work, t, g, r, im, own_alpha):
     w, h, _ = target(t, g, r)
     if g['method'] != 'manual':
         im = im.scaled(w, h)
+    elif g.get('resize') == 'yes' and im.w * t['h'] == im.h * t['w'] and im.w >= t['w']:       # else check says what is wrong
+        im = resized(im, w, h, t['paint'])
     by_program = r['methods'].get(g['method'], {}).get('type') == 'command'
     o = Img.load(original(work, t))
     if g.get('match_color', 'yes' if by_program else 'no') == 'yes':
@@ -659,6 +740,24 @@ def finish(work, t, g, r, im, own_alpha):
     if not own_alpha:
         im.set_plane(3, big_alpha(o, kind_of(t), im.w, im.h))
     im.save(os.path.join(work, 'made', t['hash'] + '.png'))
+
+
+def _manual(args):
+    """(hash, error or None) of an image made by hand"""
+    work, t, g, r = args
+    src = source_file(work, t, g, r)
+    try:
+        if not os.path.exists(src):
+            raise Error('%s is not there yet' % src)
+        if not src.endswith('.dds'):
+            finish(work, t, g, r, Img.load(src), own_alpha=g.get('keep_alpha', 'yes') == 'yes')
+        elif g.get('resize') == 'yes':
+            raise Error('[%s]: resize needs a PNG' % g['name'])
+        else:
+            shutil.copyfile(src, os.path.join(work, 'made', t['hash'] + '.dds'))
+    except (Error, OSError) as e:
+        return t['hash'], str(e)
+    return t['hash'], None
 
 
 def make_group(work, jobs, g, r):
@@ -675,24 +774,21 @@ def make_group(work, jobs, g, r):
             f()
         except (Error, OSError) as e:
             errors[t['hash']] = str(e)
-    if g['method'] == 'manual' or m.get('type') == 'svg':
+    if g['method'] == 'manual':
+        with cf.ProcessPoolExecutor(max(1, min(8, len(jobs), (os.cpu_count() or 4) // 2))) as ex:
+            return {h: e for h, e in ex.map(_manual, [(work, t, g, r) for t in jobs]) if e}
+    if m.get('type') == 'svg':
         for t in jobs:
             src = source_file(work, t, g, r)
 
             def one(t=t, src=src):
                 if not os.path.exists(src):
                     raise Error('%s is not there yet' % src)
-                if src.endswith('.dds'):
-                    shutil.copyfile(src, os.path.join(made, t['hash'] + '.dds'))
-                    return
-                if m:
-                    w, h, k = target(t, g, r)
-                    out = os.path.join(made, t['hash'] + '.tmp.png')
-                    run_tool(m['run'], {'in': src, 'out': out, 'w': w, 'h': h, 'scale': k}, where)
-                    im = Img.load(out)
-                    os.remove(out)
-                else:
-                    im = Img.load(src)
+                w, h, k = target(t, g, r)
+                out = os.path.join(made, t['hash'] + '.tmp.png')
+                run_tool(m['run'], {'in': src, 'out': out, 'w': w, 'h': h, 'scale': k}, where)
+                im = Img.load(out)
+                os.remove(out)
                 finish(work, t, g, r, im, own_alpha=g.get('keep_alpha', 'yes') == 'yes')
             attempt(t, one)
         return errors
@@ -759,6 +855,14 @@ def dds_size(path):
     if struct.unpack_from('<I', d, 28)[0] < 2:
         raise Error('a DDS without mip levels: it would shimmer far away')
     return w, h
+
+
+def image_size(base):
+    """(w, h) of the .dds or .png made"""
+    if os.path.exists(base + '.dds'):
+        return dds_size(base + '.dds')
+    with open(base + '.png', 'rb') as f:
+        return struct.unpack('>2I', f.read(24)[16:24])
 
 
 def paint_class(v):
@@ -872,6 +976,13 @@ def cmd_build(a):
         shown.add(e)
     bad = check_all(a.work, [t for t, _ in todo if t['hash'] not in errors], a.jobs)
     good = [(t, g) for t, g in todo if t['hash'] not in errors and t['hash'] not in bad]
+    for g in r['groups']:
+        sizes = {}
+        for t in (t for t, x in good if x is g):
+            sizes.setdefault(image_size(os.path.join(made, t['hash']))[0] / t['w'], []).append(t['hash'])
+        if len(sizes) > 1:
+            print('warning [%s]: images of several sizes: %s (for method = manual, resize = yes makes them one)' % (g['name'], ', '.join(
+                '%d of %g times the original' % (len(v), k) for k, v in sorted(sizes.items()))))
     dest = write_pack(a.work, r, good, a.jobs)
     print('%d made now, %d in the pack, %d left out: %s' % (count, len(good), len(todo) - len(good), dest))
     return 0 if len(good) == len(todo) else 1
@@ -894,7 +1005,15 @@ def check_all(work, ts, jobs):
 
 
 def is_pack(path):
-    return os.path.isdir(path) and any(f == 'pack.ini' or IMAGE.fullmatch(f) for f in os.listdir(path))
+    return os.path.isfile(os.path.join(path, 'pack.ini')) or any(True for _ in pack_images(path))
+
+
+def pack_images(path):
+    """the images in a pack, 'Cars/FF50/dash.<hash>.png'; not those in a hidden folder, which the game does not read"""
+    for d, dirs, files in os.walk(path):
+        dirs[:] = [x for x in dirs if x[0] != '.']
+        yield from (os.path.relpath(os.path.join(d, f), path).replace(os.sep, '/') for f in files
+                    if f[0] != '.' and IMAGE.fullmatch(f))
 
 
 def write_pack(work, r, good, jobs):
@@ -908,18 +1027,24 @@ def write_pack(work, r, good, jobs):
         t, g = item
         src = os.path.join(work, 'made', t['hash'])
         ext = '.dds' if os.path.exists(src + '.dds') else '.png'
+        folder, name = place(t)
+        rel = folder + '/' + (name + '.' if name else '') + t['hash']
+        os.makedirs(os.path.join(dest, folder), exist_ok=True)
         if r['dds'] and ext == '.png' and not t['paint']:
-            out = os.path.join(dest, t['hash'] + '.dds')
+            out = os.path.join(dest, rel + '.dds')
             if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(src + ext):
-                run_tool(r['dds'], {'in': src + ext, 'out': out, 'outdir': dest}, '[pack] dds')
-                if not os.path.exists(out):
-                    raise Error('[pack] dds: the command left no %s' % out)
-                dds_size(out)
-            return t['hash'] + '.dds'
-        out = os.path.join(dest, t['hash'] + ext)
+                with tempfile.TemporaryDirectory(dir=work) as tmp:      # some programs choose the name themselves
+                    new = os.path.join(tmp, t['hash'] + '.dds')
+                    run_tool(r['dds'], {'in': src + ext, 'out': new, 'outdir': tmp}, '[pack] dds')
+                    if not os.path.exists(new):
+                        raise Error('[pack] dds: the command left no %s' % os.path.basename(new))
+                    dds_size(new)
+                    os.replace(new, out)
+            return rel + '.dds'
+        out = os.path.join(dest, rel + ext)
         if not os.path.exists(out) or os.path.getmtime(out) != os.path.getmtime(src + ext):
             shutil.copy2(src + ext, out)
-        return t['hash'] + ext
+        return rel + ext
     try:
         with cf.ThreadPoolExecutor(jobs) as ex:
             files = list(ex.map(put, good))
@@ -931,9 +1056,16 @@ def write_pack(work, r, good, jobs):
         if same or opts:                        # the name of the image tells the rest
             ini.append('\n[%s %s]\nhash = %s\n%s%s' % (g['name'], t['hash'], ', '.join([t['hash']] + same),
                                                       'file = %s\n' % name if same else '', ''.join(opts)))
-    for f in os.listdir(dest):                  # images of an earlier build of this pack
-        if f not in keep and IMAGE.fullmatch(f):
-            os.remove(os.path.join(dest, f))
+    keep = {os.path.normcase(f) for f in keep}
+    for f in [f for f in pack_images(dest) if os.path.normcase(f) not in keep]:     # images of an earlier build of this pack
+        os.remove(os.path.join(dest, f))
+        d = os.path.dirname(f)
+        while d and not os.listdir(os.path.join(dest, d)):      # and the folders they leave empty
+            os.rmdir(os.path.join(dest, d))
+            d = os.path.dirname(d)
+    lost = sum(place(t)[0] in ('Shared', 'Cars/Shared') for t, _ in good)
+    if lost:
+        print('%d images in Shared, of no known car or track: run cars or extract in this work folder to know them' % lost)
     path = os.path.join(dest, 'pack.ini')
     if ini:
         write_text(path, '[pack]\nname = %s\n' % r['name'] + ''.join(ini))

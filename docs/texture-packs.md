@@ -37,7 +37,19 @@ TexturePacks/
     90_cars_hd/         over the two
 ```
 
-To turn a pack off, take it out of there or put a point in front of its name (`.90_cars_hd`). In the game, **Alt+T** switches between the packs and the
+Inside, a pack may have its images in folders, as in the game's `Data`:
+
+```
+90_cars_hd/
+    Cars/FF50/body.e3d577d4d2e57b7f.png
+    Cars/FF50/dash.62f0af9e9a792c29.png
+    Cars/TRAFFIC/BUS/body.<hash>.png
+    Tracks/UK/<hash>.png
+    Tracks/Shared/<hash>.png        in more than one track
+```
+
+To turn a pack off, take it out of there or put a point in front of its name (`.90_cars_hd`). The same goes for a folder in it:
+`Cars/.FF50` turns that car off. In the game, **Alt+T** switches between the packs and the
 original textures, and **Alt+R** reads `nfs4.ini` and the packs again, so an image can be edited with the game open. When
 the game started with no pack, the first one shows from the next screen or race on.
 
@@ -90,7 +102,8 @@ Do this once with `copy` before anything else: it proves the path from end to en
 group by group (section 4), run steps 4 and 5 again, look at the pictures, and repeat. `build` makes again only what changed.
 
 To install the pack, copy `build/textures/packs/<name>` to `<game folder>/TexturePacks/<NN>_<name>`, with the number of its
-place in the order. **An agent asks the person before writing in the game folder.** To see it without installing:
+place in the order. A game older than the folders in a pack (spec A17) shows none of its images: update it too.
+**An agent asks the person before writing in the game folder.** To see it without installing:
 
 ```bash
 SDL3THRASH_TEXTURE_PACKS="$PWD/build/textures/packs/uk_hd" \
@@ -112,6 +125,7 @@ same hash in every race and on every computer. The dump writes `dump/original/<h
 | `tile_u`, `tile_v` | the opposite edges meet: repeated, or alike in the original. The new image must keep them alike |
 | `area` | pixels drawn with it, over all the races: how much it matters |
 | `tags` | the races where it was: `Uk`, `Uk-night` |
+| `places` | its folders in `Data` and its name there: `Cars/FF50`, `dash`; `Tracks/UK`. `build` makes the folders of the pack from them |
 | `tile`, `animated` | pieces of the images of menus and loading screens, and movies: not for packs, always left out |
 
 `list` and `sheet` take tests, all of which must hold: `list scene=yes alpha=cutout w>=64 tag=Uk*`. The keys are the ones above
@@ -135,7 +149,8 @@ More material:
   - `-driver1` to `-driver8`: the cars of the opponents, with the clothes of the driver in one of eight colors. Everything
     else is the same picture, so make one image and change only those texels.
 - Sessions add up: extract another track into the same work folder, or use `--work build/textures-cars` for another one.
-- To collect while playing, set `TextureDump` to `<work>/dump` and run `texpack.py index` afterwards.
+- To collect while playing, set `TextureDump` to `<work>/dump` and run `texpack.py index` afterwards. Such a session does not know
+  its track: what is only there goes to the folder `Shared` of the pack. `extract` of the same track, or `cars`, tells the place.
 
 ## 4. The recipe: choosing how each image is made
 
@@ -204,7 +219,10 @@ The programs above are examples: use what you have, and see its own help for the
   the program enlarges more than asked, the result is reduced.
 - **`match_color`:** the colors go back to those of the original, by large areas: upscalers and models make images darker or
   shift them. `yes` for a command, `no` for the others unless the group says it; use it with the images of a model.
-- **Keys of a group:** `match` or `hash`, `method`, `scale`, `pad`, `keep_alpha`, `match_color`, and the settings that go to the
+- **`resize = yes`:** only for `manual`, whose images otherwise stay as they are: takes them to the size of `scale`, so a pack has
+  them all alike (`scale = 4`: 1024x1024 for a car). The files in `manual/` do not change. In the paint of a car each texel
+  keeps a whole class of color, never a mixture. `build` warns when the images of a group have several sizes.
+- **Keys of a group:** `match` or `hash`, `method`, `scale`, `pad`, `keep_alpha`, `match_color`, `resize`, and the settings that go to the
   pack: `alpha`, `filter`, `lodbias`, `color` (section 10).
 - **`dds`:** a program that turns `{in}` into `{out}` or leaves `<hash>.dds` in `{outdir}`, for example
   `texconv -f BC7_UNORM -y -l -o {outdir} {in}`. BC7 takes a quarter of the memory of a PNG and loads faster; use it for packs
@@ -330,11 +348,25 @@ alpha=opaque tile_v=yes`). When in doubt, put a plain red image in `manual/<hash
 ## 10. The format of a pack
 
 A pack is a folder with images. One named `<hash>.png` or `<hash>.dds`, with the 16 digits in lower case, takes the place of that
-texture; with both, the DDS is used. Nothing else is needed: to add, change or remove a texture, do it to its file.
+texture; with both, the DDS is used. A name for people may come before, with a point: `dash.62f0af9e9a792c29.png`. Nothing else is
+needed: to add, change or remove a texture, do it to its file.
 
-`pack.ini` is optional, for what the name of a file cannot tell: one image for several textures, options, images in other
-folders or with other names. `texpack.py` writes it only when the recipe asks for one of these. The images it does not mention
-are still used.
+The images may be in the folder of the pack or in any folder in it, up to 8 deep. The names of the folders mean nothing to the game,
+which only looks at the hash; `texpack.py build` makes these:
+
+| Folder | What goes there |
+|---|---|
+| `Cars/<car>`, `Cars/TRAFFIC/<vehicle>` | what `texpack.py cars` found in that `car.viv`: `body`, `dash`, `upgrade1` to `upgrade3`, `driver1` to `driver8`, `plain`, `fran`... A picture that is the same in several cars is only in the first one |
+| `Tracks/<track>` | what `extract` saw in that track only |
+| `Tracks/Shared` | what it saw in several tracks |
+| `Cars/Shared`, `Shared` | the paint of a car, and the rest, of no known place |
+
+A folder with a point in front is left out. When a pack has the same texture twice, the last path in alphabetical order is used, and the
+log says so. A folder is itself a pack when it has an image or `pack.ini` right in it; otherwise each folder in it is a pack.
+
+`pack.ini` is optional, for what the name of a file cannot tell: one image for several textures, options, images with other
+names. It is only read in the folder of the pack itself. `texpack.py` writes it only when the recipe asks for one of these. The
+images it does not mention are still used.
 
 ```ini
 [pack]                      ; free: name, author...
@@ -349,9 +381,8 @@ lodbias = -0.5              ; -8 to 8: below 0 sharper far away, above 0 softer
 color = 1.0 0.95 0.9        ; times red, green, blue
 ```
 
-Only `hash` is required. Without `file`, each texture of the section has the image of its own name, so a section can be only
-options. A path that leaves the folder of the pack is refused. On Linux the case of the file names
-matters.
+Only `hash` is required. Without `file`, each texture of the section has the image with its own hash, in any folder, so a section can be
+only options. A path that leaves the folder of the pack is refused. On Linux the case of the file names matters.
 
 **The hash** is FNV-1a of 64 bits, over the width and the height (32 bits each, little-endian) and the pixels from the top left as
 bytes blue, green, red, alpha:
@@ -365,4 +396,4 @@ def texture_hash(w, h, bgra):
 ```
 
 The code is `src/platform/sdl_texpack.c` (packs, images, dump), `src/platform/sdl_video.c` (what is drawn) and
-`tools/texpack.py`; the decisions are in [history.md](history.md), A15.
+`tools/texpack.py`; the decisions are in [history.md](history.md), A15 and A17.

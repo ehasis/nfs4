@@ -37,11 +37,14 @@ void tp_dump_drawn(int rec, float area, int clamp, int blend, int scene, int rep
 void tp_dump_write(void);
 
 /* ---- packs: the folders of [SDL] TexturePacks, in alphabetical order; the last one with a texture wins, as in the .d folders
-   of Linux (10_tracks_hd, 90_cars_hd). In a pack, <hash>.png or <hash>.dds takes the place of that texture. pack.ini, which
-   a pack may not have, is for what a name cannot tell, a section per image:
+   of Linux (10_tracks_hd, 90_cars_hd). In a pack, <hash>.png or <hash>.dds takes the place of that texture. A name for people
+   may come before (dash.<hash>.png), and the image may be in any folder of the pack (Cars/FF50/dash.<hash>.png; spec A17):
+   the folders mean nothing to the game, and one with a point in front is hidden. With a texture twice, the last path in
+   alphabetical order is used. pack.ini, in the folder of the pack, which may not have one, is for what a name cannot tell, a
+   section per image:
      [name]
      hash = 65b85f46e3cced25, ...   the textures it takes the place of
-     file = folder/image.png        PNG or DDS, relative to the folder of the pack, with '/'; without it, <hash>.dds or .png
+     file = folder/image.png        PNG or DDS, relative to the folder of the pack, with '/'; without it, the one named by the hash
      alpha = auto | cutout | blend  (auto: as the game's own)
      filter = auto | smooth | blocks
      lodbias = 0                    negative: sharper far away
@@ -55,7 +58,7 @@ typedef struct TpEntry {
     int alpha, filter;
     float lodbias, color[3];
 } TpEntry;
-/* reads the packs of a folder, or the only one when the folder is itself a pack, again from the start; the number of
+/* reads the packs of a folder, or the only one when the folder is itself a pack (an image or pack.ini right in it), again from the start; the number of
    images. The entries before it are gone */
 int tp_packs_open(const char *root);
 const TpEntry *tp_find(Uint64 hash);            /* NULL: no pack has it */

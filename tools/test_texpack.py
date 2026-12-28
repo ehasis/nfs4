@@ -65,6 +65,16 @@ def recipe(text):
                        % (PY, os.path.join(W, 'up.py').replace('\\', '/'), text))
 
 
+def packed(k, pack=os.path.join(W, 'packs', 't')):
+    """the image of a hash in the pack"""
+    got = [f for f in texpack.pack_images(pack) if k + '.' in f]
+    return os.path.join(pack, got[0] if len(got) == 1 else 'none')
+
+
+def pack_files(pack=os.path.join(W, 'packs', 't')):
+    return sorted(os.path.relpath(os.path.join(d, f), pack).replace(os.sep, '/') for d, _, fs in os.walk(pack) for f in fs)
+
+
 def calls():
     p = os.path.join(W, 'calls.txt')
     n = len(open(p).read().split()) if os.path.exists(p) else 0
@@ -101,7 +111,7 @@ def main():
     ts.append(dict(ts[0], hash='%016x' % 2, area=0))
     for tag in ('Uk', 'Uk-night'):
         texpack.write_text(os.path.join(W, 'dump', 'session-%s.json' % tag),
-                           json.dumps({'tag': tag, 'textures': ts if tag == 'Uk' else ts[:1]}))
+                           json.dumps({'tag': tag, 'folder': 'Tracks/UK', 'textures': ts if tag == 'Uk' else ts[:1]}))
 
     rc, out = tool('index')
     t = {x['hash']: x for x in json.load(open(os.path.join(W, 'textures.json')))}
@@ -147,6 +157,10 @@ def main():
                                                          'file-TRAFFIC-BUS', 'file-COPS', 'file-COPS-plain', 'file-DRIV'}
           | {'file-DRIV-driver%d' % n for n in range(1, 9)}, 'cars: tags')
     by = {g: x for x in t.values() for g in x['tags']}
+    check(t[h]['places'] == [['Cars/AAAA', 'body'], ['Cars/AAAA', 'dash'], ['Cars/COPS', 'body']]
+          and by['file-TRAFFIC-BUS']['places'] == [['Cars/COPS', 'plain'], ['Cars/TRAFFIC/BUS', 'body']]
+          and by['file-DRIV-driver3']['places'] == [['Cars/DRIV', 'driver3']]
+          and ['Cars/AAAA', 'upgrade2'] in by['file-AAAA-upgrade2']['places'], 'cars: places')
     p = Img.load(os.path.join(cw, 'dump', 'original', by['file-COPS-plain']['hash'] + '.png')).px
     check(by['file-TRAFFIC-BUS'] is by['file-COPS-plain'] and not by['file-COPS-plain']['paint'] and p[3::4] == b'\xff\xff\0\xff'
           and by['file-COPS-plain']['alpha'] == 'cutout' and p[8:11] == b'\x08\x08\0', 'cars: not painted')
@@ -165,7 +179,7 @@ def main():
         rc, out = tool('build')
         check(rc == 0 and '4 in the pack' in out and 'ERROR' not in out and '0 with warnings' in out, 'build %s: %s' % (m, out))
         check(calls() == n, 'calls of %s' % m)
-        a = {k: Img.load(os.path.join(W, 'packs', 't', H[k] + '.png')) for k in kinds}
+        a = {k: Img.load(packed(H[k])) for k in kinds}
         check(all(i.w == 256 and i.h == 256 for i in a.values()), 'sizes %s' % m)
         check(set(a['opaque'].plane(3)) == {255}, 'opaque %s' % m)
         check(set(a['paint'].plane(3)) == {0, 32, 100, 150, 224, 255}, 'the classes of the paint %s' % m)
@@ -191,7 +205,7 @@ def main():
     texpack.write_text(path, text)
     for _ in range(2):
         rc, out = tool('build')
-        check(rc == 0 and sorted(os.listdir(os.path.join(W, 'packs', 't'))) == sorted(H[k] + '.png' for k in kinds),
+        check(rc == 0 and pack_files() == sorted(('Cars/Shared/' if k == 'paint' else 'Tracks/UK/') + H[k] + '.png' for k in kinds),
               'no pack.ini: ' + out)
 
     # groups: the first one has the texture; skip; same; a folder at a time; the scale
@@ -203,9 +217,60 @@ def main():
     ini = open(os.path.join(W, 'packs', 't', 'pack.ini')).read()
     check(rc == 0 and '2 in the pack' in out and '%s, %s' % (H['opaque'], H['paint']) in ini and ini.count('blocks') == 1, 'groups: '
           + out)
-    check(Img.load(os.path.join(W, 'packs', 't', H['opaque'] + '.png')).w == 128, 'scale')
-    check(sorted(os.listdir(os.path.join(W, 'packs', 't'))) == sorted([H['opaque'] + '.png', H['cutout'] + '.png', 'pack.ini']),
+    check(Img.load(packed(H['opaque'])).w == 128, 'scale')
+    check(pack_files() == sorted(['Tracks/UK/' + H['opaque'] + '.png', 'Tracks/UK/' + H['cutout'] + '.png', 'pack.ini']),
           'old images leave the pack')
+
+    check('file = Tracks/UK/%s.png' % H['opaque'] in ini, 'the path in pack.ini')
+
+    # the folders of a pack: cars, tracks, what several have; and a pack of before, with all in one folder
+    fw = os.path.join(W, 'folders')
+    pk = os.path.join(fw, 'packs', 't')
+
+    def session(tag, hs, **more):
+        texpack.write_text(os.path.join(fw, 'dump', 'session-%s.json' % tag),
+                           json.dumps(dict({'tag': tag, 'textures': [t for t in ts if t['hash'] in hs]}, **more)))
+    for k in kinds:
+        os.makedirs(os.path.join(fw, 'dump', 'original'), exist_ok=True)
+        shutil.copy(os.path.join(W, 'dump', 'original', H[k] + '.png'), os.path.join(fw, 'dump', 'original'))
+    session('Uk', [H['opaque'], H['cutout'], H['paint']], folder='Tracks/UK')
+    session('Hills', [H['opaque'], H['paint']], folder='Tracks/Hills')
+    session('played', [H['blend'], H['cutout']])
+    session('file-b', [H['paint']], folder='Cars/TRAFFIC/Pursuit_HOT/x', name='body')
+    session('file-a', [H['paint']], folder='Cars/TRAFFIC/PURSUIT/X', name='body-plain')
+    texpack.write_text(os.path.join(fw, 'recipe.ini'), '[pack]\nname = t\n[all]\nmatch = area>=1\nmethod = copy\n')
+    for f in (H['opaque'] + '.png', 'notes.txt', 'Old/x.%s.png' % H['cutout'], 'Mine/notes.txt', 'Mine/y.%s.dds' % H['blend'],
+              'Cars/.off/body.%s.png' % H['paint']):
+        texpack.write_text(os.path.join(pk, f), 'x')
+    want = sorted(['Tracks/Shared/%s.png' % H['opaque'], 'Tracks/UK/%s.png' % H['cutout'], 'Shared/%s.png' % H['blend'],
+                   'Cars/TRAFFIC/PURSUIT/X/body-plain.%s.png' % H['paint'], 'notes.txt', 'Mine/notes.txt',
+                   'Cars/.off/body.%s.png' % H['paint']])
+    for _ in range(2):
+        rc, out = tool('--work', fw, 'build')
+        check(rc == 0 and pack_files(pk) == want and '1 images in Shared' in out, 'folders: %s %s' % (pack_files(pk), out))
+    check(not os.path.exists(os.path.join(pk, 'Old')), 'folders: an empty one goes')
+    if os.name == 'nt':                         # the file system there takes uk for UK
+        os.rename(os.path.join(pk, 'Tracks', 'UK'), os.path.join(pk, 'Tracks', 'tmp'))
+        os.rename(os.path.join(pk, 'Tracks', 'tmp'), os.path.join(pk, 'Tracks', 'uk'))
+        rc, out = tool('--work', fw, 'build')
+        check(rc == 0 and sorted(f.lower() for f in pack_files(pk)) == sorted(f.lower() for f in want),
+              'folders: other capital letters: %s' % pack_files(pk))
+        shutil.rmtree(os.path.join(pk, 'Tracks'))
+    texpack.write_text(os.path.join(fw, 'textures.json'), json.dumps([{k: v for k, v in x.items() if k != 'places'}
+                                                                      for x in texpack.read_json(os.path.join(fw, 'textures.json'))]))
+    check(tool('--work', fw, 'build')[0] == 0 and pack_files(pk) == want, 'folders: textures.json of before')
+    dd = os.path.join(W, 'dds.py').replace('\\', '/')        # as texconv: it chooses the name, in the folder given
+    texpack.write_text(dd, 'import os, struct, sys\nd = bytearray(16512)\nd[:4], d[84:88] = b"DDS ", b"DXT1"\n'
+                       'for at, v in ((4, 124), (12, 128), (16, 128), (28, 8), (76, 32), (80, 4)): struct.pack_into("<I", d, at, v)\n'
+                       'open(os.path.join(sys.argv[2], os.path.basename(sys.argv[1])[:-3] + "dds"), "wb").write(d)\n')
+    texpack.write_text(os.path.join(fw, 'recipe.ini'), '[pack]\nname = t\ndds = %s %s {in} {outdir}\n[all]\nmatch = area>=1\nmethod = copy\n'
+                       % (PY, dd))
+    rc, out = tool('--work', fw, 'build')
+    check(rc == 0 and pack_files(pk) == sorted(f if 'Cars' in f or 'notes' in f else f[:-3] + 'dds' for f in want), 'folders: DDS: %s' % out)
+    texpack.write_text(os.path.join(fw, 'packs', 'other', 'a', 'x.txt'), 'x')
+    texpack.write_text(os.path.join(fw, 'recipe.ini'), '[pack]\nname = other\n[all]\nmatch = area>=1\nmethod = copy\n')
+    rc, out = tool('--work', fw, 'build')
+    check(rc == 1 and 'is not a pack' in out and pack_files(os.path.join(fw, 'packs', 'other')) == ['a/x.txt'], 'folders: not a pack')
 
     # what goes wrong is told, and the rest is done
     def bad(what, rec, text, inpack=0):
@@ -231,6 +296,7 @@ def main():
     for text, what in (('[x]\nmethod = up\n', 'match or hash'), ('[x]\nhash = 12\nmethod = up\n', 'no texture 12'),
                        ('[x]\nmatch = w>=1\nmethod = none\n', 'no method none'),
                        ('[x]\nmatch = w>=1\nmethod = up\nsize = 3\n', 'unknown key size'),
+                       ('[x]\nmatch = w>=1\nmethod = up\nresize = yes\n', 'resize takes'),
                        ('[method.q]\ntype = magic\nrun = x\n', 'type = command or svg'), ('nothing\n', 'line ')):
         bad(what, text, 'texpack|' + what)
 
@@ -254,7 +320,7 @@ def main():
     r, o = by_hand('opaque', None)
     check(r == 1 and 'not there yet' in o, 'manual: missing')
     r, o = by_hand('opaque', orig('opaque').scaled(200, 200))
-    check(r == 0 and Img.load(os.path.join(W, 'packs', 't', H['opaque'] + '.png')).w == 200, 'manual: ' + o)
+    check(r == 0 and Img.load(packed(H['opaque'])).w == 200, 'manual: ' + o)
     recipe('[hand]\nmatch = manual=yes\nmethod = manual\n[rest]\nmatch = area>=1\nmethod = skip\n')
     r, o = tool('build')
     check(r == 0 and '1 in the pack' in o, 'match = manual=yes: ' + o)
@@ -282,6 +348,42 @@ def main():
     im.set_plane(3, bytes(im.plane(3)[::-1]))
     r, o = by_hand('paint', im)
     check(r == 1 and 'places of the paint' in o, 'manual: another paint')
+    # to the size of the recipe
+    def back(k):
+        return Img.load(packed(H[k]))
+    big = orig('paint').scaled(512, 512, NEAREST)
+    big.set_plane(0, big.plane(3))                              # red tells the class: it must go with the alpha
+    r, o = by_hand('paint', big, 'resize = yes\n')
+    im = back('paint')
+    check(r == 0 and (im.w, im.h) == (256, 256) and set(im.plane(3)) == set(big.plane(3)), 'resize: paint: ' + o)
+    check(im.plane(3) == big.scaled(256, 256, NEAREST).plane(3), 'resize: the places of the paint')
+    r, o = by_hand('paint', big, 'resize = yes\nscale = 2\n')
+    check(r == 0 and back('paint').w == 128, 'resize: the scale of the group: ' + o)
+    same = orig('paint').scaled(256, 256, NEAREST)
+    r, o = by_hand('paint', same, 'resize = yes\n')
+    check(r == 0 and back('paint').px == same.px, 'resize: the same size, the same image')
+    tie = Img(4, 2, bytearray(b'\x64\x64\x64\x20' * 8))        # 3 to 1 wins; the key color of the transparent stays out
+    for i in (0, 1, 4):
+        tie.px[i * 4:i * 4 + 4] = b'\xc8\xc8\xc8\xe0'
+    tie.px[7 * 4:7 * 4 + 4] = b'\0\0\0\0'
+    im = texpack.resized(tie, 2, 1, True)
+    check(im.plane(3) == b'\xe0\x20' and im.px[4] in (99, 100, 101), 'resize: most weight: %s' % bytes(im.px))
+    big = orig('cutout').scaled(512, 512, NEAREST)
+    for i in range(0, len(big.px), 4):
+        big.px[i:i + 3] = b'\xc8\xc8\xc8' if big.px[i + 3] else b'\0\0\0'
+    im = texpack.resized(big, 100, 100, False)
+    check(all(im.px[i] > 190 for i in range(0, len(im.px), 4) if im.px[i + 3] >= 16) and 0 in im.plane(3),
+          'resize: no dark edge')
+    r, o = by_hand('opaque', orig('opaque').scaled(512, 512), 'resize = yes\n')
+    check(r == 0 and back('opaque').w == 256 and set(back('opaque').plane(3)) == {255}, 'resize: opaque: ' + o)
+    r, o = by_hand('opaque', orig('opaque').scaled(512, 256), 'resize = yes\n')
+    check(r == 1 and 'not the shape' in o, 'resize: another shape: ' + o)
+    orig('cutout').scaled(128, 128).save(os.path.join(man, H['cutout'] + '.png'))
+    orig('opaque').scaled(512, 512).save(os.path.join(man, H['opaque'] + '.png'))
+    for more, warns in (('', True), ('resize = yes\n', False)):
+        recipe('[x]\nmatch = manual=yes\nmethod = manual\n' + more)
+        r, o = tool('build')
+        check(r == 0 and ('1 of 2 times the original, 1 of 8 times' in o) == warns, 'several sizes: ' + o)
     im = orig('opaque').scaled(256, 256)
     for y in range(256):
         for x in range(200, 256):
@@ -315,7 +417,7 @@ def main():
     check('transparency of the original is gone' in tool('build')[1], 'svg: its own alpha')
     recipe(svg + 'keep_alpha = no\n')
     r, o = tool('build')
-    im = Img.load(os.path.join(W, 'packs', 't', H['cutout'] + '.png'))
+    im = Img.load(packed(H['cutout']))
     check(r == 0 and im.w == 256 and min(im.plane(3)) == 0, 'svg: ' + o)
 
     print('test_texpack: %d checks, %d failures' % (checks, fails))

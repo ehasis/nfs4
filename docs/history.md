@@ -972,3 +972,18 @@ Decisions:
 - **D15**: A pack comes from anybody: paths stay inside its folder, sizes are limited, and a bad file only gives a message.
 - **Afterwards**: `TexturePacks` is the folder of the packs, no longer a list, and `TexturePackDir` is gone. The packs load in
   alphabetical order and the last one wins (`10_tracks_hd`, `90_cars_hd`). `pack.ini` is optional: `<hash>.png` is enough.
+
+## A17: Texture packs in folders
+
+Goal: find, change or take out the textures of one car or track without opening hundreds of files named by a hash.
+
+Decisions:
+- **D1**: A name for people may come before the hash: `dash.<hash>.png`. `<hash>.png` alone still works.
+- **D2**, **D4**: `texpack.py` writes `Cars/<car>` and `Tracks/<track>`, as in the game's `Data`; what several tracks have is in
+  `Tracks/Shared`.
+- **D5**, **D7**: The game reads any folder, up to 8 deep, and gives no meaning to its name; a point in front hides it.
+- **D6**: A texture twice in a pack: the last path in alphabetical order, with a message in the log.
+- **D8**, **D9**: `pack.ini` is only read in the folder of the pack, and only that folder tells whether it is a pack.
+- **D10**: A picture that several cars have is there once, in the first of them.
+- **D12**: Each form of a picture (the clothes of the drivers, the police not painted) keeps an image of its own.
+- **D14**, **D15**: The size of the images made by hand is a setting of the recipe (`resize`); the files in `manual/` keep theirs.
